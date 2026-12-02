@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 /* Die Eingrenzung einer Liste auf einen Kader (#452 AK 8, 9; #447) — in den
    Reitern «Spieler:innen» an Trainings und Spielen: Chips nur mit dem Namen
    des Kaders, ohne Zahl (PO 2026-12-02), einer zur Zeit (PO 2026-10-18), ein
-   zweiter Klick hebt die Eingrenzung auf. Trifft sie niemanden, steht statt der Liste das Leerfeld
-   mit «Eingrenzung aufheben». Die Spielerliste des Teams grenzt seit #601
+   zweiter Klick hebt die Eingrenzung auf. Trifft sie niemanden, steht statt
+   der Liste das Leerfeld mit «Eingrenzung aufheben». Die Spielerliste des Teams grenzt seit #601
    über eine Filterleiste ein (`TeamSpielerFilter`) und teilt nur das
    Leerfeld, dort mit «Zurücksetzen» wie die Leiste. */
 
