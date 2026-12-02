@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Leerzustand, ListenGruppen, Switch } from "@/components/ui";
@@ -68,12 +68,6 @@ export function SpielerReiter({ teamId, daten }: { teamId: string; daten: Termin
   // Der Name des Kaders, auf den die Liste eingegrenzt ist. Der Reiter hängt
   // am Termin (`key` in TerminSpalte): Ein anderer Termin beginnt ohne.
   const [gewaehlterKader, setKader] = useState<string | null>(null);
-  // Wie viele Spieler:innen am Termin welchem Kader angehören — einmal gezählt.
-  const jeKader = useMemo(() => {
-    const zahl = new Map<string, number>();
-    for (const s of daten.spieler) for (const k of s.kader) zahl.set(k, (zahl.get(k) ?? 0) + 1);
-    return zahl;
-  }, [daten.spieler]);
 
   // Bei Beginn war die Liste leer: Dort bleibt es so, auch wenn sie inzwischen jemanden führt.
   if (!daten.mitListe && daten.begonnen)
@@ -171,7 +165,7 @@ export function SpielerReiter({ teamId, daten }: { teamId: string; daten: Termin
           <span className="type-body-medium text-on-surface-mittel">Gilt für</span>
           <KaderChips
             label="Spieler:innen eingrenzen"
-            chips={kaderNamen.map((name) => ({ schluessel: name, name, anzahl: jeKader.get(name) ?? 0 }))}
+            chips={kaderNamen.map((name) => ({ schluessel: name, name }))}
             gewaehlt={eingrenzung}
             onWahl={setKader}
           />
