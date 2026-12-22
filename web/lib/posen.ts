@@ -37,7 +37,7 @@ type SpielPose =
   | "passen"
   | "schiessen"
   | "graetschen";
-export type SkelettPose = SkelettHaltung;
+export type SkelettPose = SkelettHaltung | `${SkelettHaltung}-${"vorne" | "hinten"}`;
 export type SpielerPose = SpielPose | SkelettPose;
 
 export const ANSICHTEN = ["seitlich", "vorne", "hinten"] as const;
@@ -110,6 +110,9 @@ const spiel = (
   posen: Haltung["posen"],
 ): Haltung => ({ label, beschreibung, auch: [], posen });
 
+/** Aus einem Skelett gibt es jede Ansicht. */
+const ausSkelett = (h: SkelettHaltung): Haltung["posen"] => ({ seitlich: h, vorne: `${h}-vorne`, hinten: `${h}-hinten` });
+
 /** Alle Haltungen in Gruppen, in der Reihenfolge der Auswahl. */
 export const HALTUNGS_GRUPPEN: readonly { label: string; haltungen: readonly Haltung[] }[] = [
   {
@@ -125,7 +128,7 @@ export const HALTUNGS_GRUPPEN: readonly { label: string; haltungen: readonly Hal
   },
   {
     label: "Stütz und Boden",
-    haltungen: BODEN.map((h) => ({ ...BODEN_TEXT[h], posen: { seitlich: h } })),
+    haltungen: BODEN.map((h) => ({ ...BODEN_TEXT[h], posen: ausSkelett(h) })),
   },
 ];
 
