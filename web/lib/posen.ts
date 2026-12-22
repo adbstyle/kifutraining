@@ -198,10 +198,10 @@ export function poseTeile(pose: SpielerPose = STANDARD_POSE): { haltung: Haltung
   return JE_POSE.get(pose)!;
 }
 
-/** Die Pose einer Haltung in der gewünschten Ansicht, sonst in ihrer ersten:
- *  Wer die Haltung wechselt, behält die Ansicht, wo es sie gibt. */
-export function poseIn(haltung: Haltung, ansicht: Ansicht): SpielerPose {
-  return haltung.posen[ansicht] ?? ANSICHTEN.flatMap((a) => haltung.posen[a] ?? [])[0];
+/** Die Grundansicht einer Haltung: seitlich, wo es sie gibt — dort erkennt man
+ *  sie am besten. */
+export function grundPose(haltung: Haltung): SpielerPose {
+  return ANSICHTEN.flatMap((a) => haltung.posen[a] ?? [])[0];
 }
 
 /** Voller Name einer Pose, z. B. «Stehen, von hinten». */

@@ -62,8 +62,10 @@ export function Dialog({
       // Nur die eigenen Ereignisse: React reicht `close` und `cancel` eines
       // darin geschachtelten Dialogs (etwa einer Rückfrage) an die äusseren
       // weiter, sonst schlösse Abbrechen oder Escape dort beide.
+      // Das Ereignis kommt verzögert: Ist der Dialog inzwischen wieder offen,
+      // gilt es dem früheren Schliessen und darf ihn nicht zuklappen.
       onClose={(e) => {
-        if (e.target === ref.current) onClose();
+        if (e.target === ref.current && !ref.current.open) onClose();
       }}
       onCancel={(e) => {
         if (e.target !== ref.current) return;
