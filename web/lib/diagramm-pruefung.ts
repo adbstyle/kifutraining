@@ -440,7 +440,7 @@ function elementMaengel(roh: Roh, art: ElementArt, { stelle, e }: Eintrag): Befu
       if (e.spiegeln === true && !FIGUR_TYPEN.has(e.typ))
         mangel("wirkungslos", "spiegeln", `«spiegeln» wirkt nur an den Figuren ${[...FIGUR_TYPEN].join(", ")}. Lass «spiegeln» weg.`);
 
-      const { breite, hoehe } = symbolMasse(e.typ, e.rotation);
+      const { breite, hoehe } = symbolMasse(e);
       const raender = [
         e.x - breite / 2 < -RAND_TOLERANZ && "linken",
         e.y - hoehe / 2 < -RAND_TOLERANZ && "oberen",
@@ -498,8 +498,12 @@ function leibchenMaengel(eintraege: readonly Eintrag[]): Befund[] {
     let figur = Infinity;
     let hand = { abstand: Infinity, x: 0, y: 0, von: "" };
     for (const f of figuren) {
+      // Im Stütz und am Boden hält eine Figur nichts: Ein Leibchen daneben
+      // liegt einfach da (#723).
+      const haendeDer = haende(f.e.typ as FigurArt, f.e.pose, f.e.spiegeln);
+      if (haendeDer.length === 0) continue;
       figur = Math.min(figur, Math.hypot(e.x - f.e.x, e.y - f.e.y));
-      for (const h of haende(f.e.typ as FigurArt, f.e.pose, f.e.spiegeln)) {
+      for (const h of haendeDer) {
         const x = f.e.x + h.x;
         const y = f.e.y + h.y;
         const abstand = Math.hypot(e.x - x, e.y - y);

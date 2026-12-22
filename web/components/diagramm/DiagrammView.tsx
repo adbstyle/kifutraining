@@ -451,7 +451,7 @@ function inhaltBox(element: DiagrammElement): { x: number; y: number; b: number;
     case "symbol": {
       // Gedrehte Symbole brauchen ihre gedrehten Masse, sonst passt die Vorschau
       // eine hochkante Box um eine liegende Stange ein.
-      const m = symbolMasse(element.typ, element.rotation);
+      const m = symbolMasse(element);
       return { x: element.x - m.breite / 2, y: element.y - m.hoehe / 2, b: m.breite, h: m.hoehe };
     }
     case "pfad": {

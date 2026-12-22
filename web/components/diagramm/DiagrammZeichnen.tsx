@@ -16,7 +16,6 @@ import {
   MAX_TEXT_LAENGE,
   FIGUR_TYPEN,
   POSEN_TYPEN,
-  SPIELER_POSEN,
   bbox,
   dreieckEcken,
   farbSlugs,
@@ -35,7 +34,8 @@ import {
 import { gruppenVersatz } from "@/lib/diagramm-pruefung";
 import { VorlagePicker } from "./VorlagePicker";
 import type { VorlageItem } from "@/lib/queries/exercises";
-import { SYMBOLE, symbolDef, symbolMasse, symbolRotation } from "./symbols";
+import { SYMBOLE, symbolDef, symbolMasse, symbolRahmen, symbolRotation } from "./symbols";
+import { HaltungWahl } from "./HaltungWahl";
 import {
   Rasen,
   ElementGrafik,
@@ -1313,7 +1313,7 @@ function TrefferFlaeche({
 }: {
   element: Extract<DiagrammElement, { art: "symbol" }>;
 }) {
-  const def = symbolDef(element.typ);
+  const { breite, hoehe } = symbolRahmen(element.typ, element.pose);
   // Figuren und perspektivische Symbole (Minitor) drehen sich nicht flach —
   // ihre Box bleibt achsenparallel, also auch die Trefferfläche. Das Rechteck
   // selbst wird mitgedreht, deckt die Zeichnung also genauer als die
@@ -1321,10 +1321,10 @@ function TrefferFlaeche({
   const rot = symbolRotation(element.typ, element.rotation);
   return (
     <rect
-      x={element.x - def.breite / 2}
-      y={element.y - def.hoehe / 2}
-      width={def.breite}
-      height={def.hoehe}
+      x={element.x - breite / 2}
+      y={element.y - hoehe / 2}
+      width={breite}
+      height={hoehe}
       fill="transparent"
       transform={`rotate(${rot} ${element.x} ${element.y})`}
     />
@@ -1343,7 +1343,7 @@ function elementBBox(element: DiagrammElement): {
   if (element.art === "symbol") {
     // Gedrehte Symbole: die Masse drehen mit, sonst liegt um eine waagrechte
     // Stange ein hochkanter Auswahlrahmen.
-    const { breite, hoehe } = symbolMasse(element.typ, element.rotation);
+    const { breite, hoehe } = symbolMasse(element);
     return { x: element.x - breite / 2, y: element.y - hoehe / 2, breite, hoehe };
   }
   if (element.art === "pfad") {
@@ -1546,27 +1546,7 @@ const ElementLeiste = forwardRef<
       )}
 
       {poseWaehlbar && element.art === "symbol" && (
-        <div className="flex items-center gap-1" role="group" aria-label="Pose der Figur">
-          {SPIELER_POSEN.map((p) => {
-            const aktiv = (element.pose ?? "stehen") === p;
-            return (
-              <button
-                key={p}
-                type="button"
-                onClick={() => onPose(p)}
-                aria-label={`Pose ${p}`}
-                aria-pressed={aktiv}
-                className={`focus-ring flex size-9 items-center justify-center rounded-flaeche border ${
-                  aktiv
-                    ? "border-on-surface bg-elev-08"
-                    : "border-linie"
-                }`}
-              >
-                <GlyphVorschau element={{ ...element, pose: p }} groesse={28} />
-              </button>
-            );
-          })}
-        </div>
+        <HaltungWahl element={element} onPose={onPose} />
       )}
 
       {figur && element.art === "symbol" && (

@@ -9,7 +9,7 @@ import {
   FIGUR_TYPEN,
 } from "@/lib/diagramm";
 import { dv } from "@/lib/diagramm-farben";
-import { FigurGrafik, TORWART_TRIKOT } from "./figur";
+import { FigurGrafik, TORWART_TRIKOT, spielerRahmen } from "./figur";
 
 /**
  * Zentrales Symbol-Register (Decision Record Spike #48, Gate 3).
@@ -332,8 +332,8 @@ export const SYMBOLE: Record<SymbolTyp, SymbolDef> = {
   },
   spieler: {
     label: "Spieler",
-    breite: 75,
-    hoehe: 145,
+    // Rahmen der stehenden Figur; je Haltung gilt `symbolRahmen`.
+    ...spielerRahmen(),
     drehbar: DREHBARE_TYPEN.has("spieler"),
     faerbbar: true,
     defaultFarbe: "rot",
@@ -474,14 +474,24 @@ export function symbolRotation(typ: string, rotation?: Rotation): number {
   return rotation ?? 0;
 }
 
+/** Ungedrehter Rahmen eines Symbols. Die Spieler-Figur hat je Haltung einen
+ *  eigenen: Ein Liegestütz ist breiter als hoch (#723). */
+export function symbolRahmen(typ: string, pose?: SpielerPose): { breite: number; hoehe: number } {
+  return typ === "spieler" ? spielerRahmen(pose) : symbolDef(typ);
+}
+
 /** Achsenparallele Masse eines Symbols in seiner Drehlage. Der Anker bleibt der
  *  Mittelpunkt (Anker-Vertrag), die Rotation dreht um ihn — Auswahl-Rahmen,
  *  Rand-Begrenzung und Vorschau-Einpassung müssen sie darum mitdrehen, sonst
  *  liegt etwa um eine waagrecht gedrehte Stange ein hochkanter Rahmen.
  *  45°-Schritte: 90/270 tauschen die Masse, die Diagonalen ergeben das
  *  umschliessende Quadrat mit Seite (b + h) / √2. */
-export function symbolMasse(typ: string, rotation?: Rotation): { breite: number; hoehe: number } {
-  const { breite, hoehe } = symbolDef(typ);
+export function symbolMasse({ typ, rotation, pose }: {
+  typ: string;
+  rotation?: Rotation;
+  pose?: SpielerPose;
+}): { breite: number; hoehe: number } {
+  const { breite, hoehe } = symbolRahmen(typ, pose);
   switch (symbolRotation(typ, rotation)) {
     case 0:
     case 180:
