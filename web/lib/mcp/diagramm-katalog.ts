@@ -210,7 +210,8 @@ export function baueDiagrammKatalog(): DiagrammKatalog {
     haltungen: {
       hinweis:
         "Die Haltung einer Spieler-Figur (spieler) setzt «pose» mit einem Wert aus «ansichten». Nennt eine Übung " +
-        "eine Haltung mit einem Namen aus «auch», ist dieselbe gemeint. «seitlich» blickt nach rechts, mit " +
+        "eine Haltung mit einem Namen aus «auch», ist dieselbe gemeint. Fehlt eine Haltung, nimm die " +
+        "ähnlichste und sag dem Trainer, welche du ersetzt hast. «seitlich» blickt nach rechts, mit " +
         "«spiegeln»: true nach links; «vorne» zeigt die Figur mit Kopf oder Gesicht zum Betrachter, «hinten» von " +
         "ihm weg. «masse» ist der Rahmen in dieser Haltung und gilt statt der «masse» des Symbols.",
       liste: HALTUNGS_GRUPPEN.flatMap((gruppe) =>

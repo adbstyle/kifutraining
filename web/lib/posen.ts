@@ -121,7 +121,7 @@ const BALANCE_TEXT: Record<BalanceHaltung, Omit<Haltung, "posen">> = {
   standwaage: {
     label: "Standwaage",
     beschreibung: "auf einem Bein, Oberkörper und anderes Bein waagrecht",
-    auch: ["Waage"],
+    auch: ["Waage", "Flieger"],
   },
   kniebeuge: { label: "Kniebeuge", beschreibung: "tief, Gesäss nach hinten", auch: ["tiefe Hocke", "Squat"] },
   ausfallschritt: {
@@ -134,7 +134,7 @@ const BALANCE_TEXT: Record<BalanceHaltung, Omit<Haltung, "posen">> = {
 
 const SPRUNG_TEXT: Record<SprungHaltung, Omit<Haltung, "posen">> = {
   huepfen: { label: "Einbeinig hüpfen", beschreibung: "in der Luft, ein Bein angezogen", auch: ["Hüpfen"] },
-  springen: { label: "Beidbeinig springen", beschreibung: "in der Luft, beide Beine", auch: ["Springen"] },
+  springen: { label: "Beidbeinig springen", beschreibung: "beide Füsse in der Luft, Arme hoch", auch: ["Springen"] },
   froschsprung: { label: "Froschsprung", beschreibung: "aus der tiefen Hocke nach vorne", auch: ["Froschhüpfen"] },
 };
 
