@@ -133,8 +133,8 @@ const BALANCE_TEXT: Record<BalanceHaltung, Omit<Haltung, "posen">> = {
 };
 
 const SPRUNG_TEXT: Record<SprungHaltung, Omit<Haltung, "posen">> = {
-  huepfen: { label: "Einbeinig hüpfen", beschreibung: "in der Luft, ein Bein angezogen", auch: ["Hüpfen", "Hopserlauf"] },
-  springen: { label: "Beidbeinig springen", beschreibung: "in der Luft, beide Beine", auch: ["Springen", "Strecksprung"] },
+  huepfen: { label: "Einbeinig hüpfen", beschreibung: "in der Luft, ein Bein angezogen", auch: ["Hüpfen"] },
+  springen: { label: "Beidbeinig springen", beschreibung: "in der Luft, beide Beine", auch: ["Springen"] },
   froschsprung: { label: "Froschsprung", beschreibung: "aus der tiefen Hocke nach vorne", auch: ["Froschhüpfen"] },
 };
 

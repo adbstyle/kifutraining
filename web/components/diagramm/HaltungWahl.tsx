@@ -61,7 +61,7 @@ export function HaltungWahl({
             <Tooltip key={a} label={ANSICHT_LABEL[a]}>
               <button
                 type="button"
-                onClick={() => onPose(pose)}
+                onClick={() => a !== ansicht && onPose(pose)}
                 aria-label={ANSICHT_LABEL[a]}
                 aria-pressed={a === ansicht}
                 className={cn(
@@ -77,8 +77,9 @@ export function HaltungWahl({
       )}
 
       <Dialog open={offen} onClose={() => setOffen(false)} title="Haltung wählen" breit>
+        {/* Erst beim Öffnen zeichnen: Es sind über zwanzig Bilder. */}
         <div className="flex flex-col gap-5">
-          {HALTUNGS_GRUPPEN.map((gruppe) => (
+          {offen && HALTUNGS_GRUPPEN.map((gruppe) => (
             <section key={gruppe.label} aria-label={gruppe.label}>
               <h3 className="type-title-small mb-2 text-on-surface">{gruppe.label}</h3>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
