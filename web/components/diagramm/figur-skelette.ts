@@ -40,6 +40,9 @@ export type Skelett = Gelenke & {
   hochkant?: boolean;
   /** Blickwinkel von oben in Grad, je Ansicht. */
   neigung?: Partial<Record<Ansicht, number>>;
+  /** Wie weit sich der Körper von vorne und hinten zur Seite dreht, in Grad:
+   *  Was sich nur nach vorne und hinten bewegt, sähe man sonst nicht. */
+  wendung?: Partial<Record<Ansicht, number>>;
   /** Wie stark Nahes grösser wird (nur vorne und hinten). */
   tiefenwirkung?: number;
   /** Rückt den Kopf in der Zeichenreihenfolge nach hinten (+) oder vorne (−). */
@@ -214,6 +217,52 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
     zehen: p(0.15, 1),
     neigung: { vorne: 26, hinten: 30 },
     frontal: { arme: beide([-10, 34], [-12, 7], 38, 42), beine: beide([38, 24], [74, 11], 20, 32) },
+    kopflage: AUFRECHT,
+  },
+  einbeinstand: {
+    lage: "stand",
+    schulter: p(0, 120), huefte: p(0, 84), kopf: p(2, 170),
+    arme: { l: [p(26, 112, 20), p(50, 118, 20)], r: [p(-22, 112, -20), p(-44, 118, -20)] },
+    beine: { l: [p(0, 46, 8), p(0, 12, 6)], r: [p(36, 78, -10), p(30, 42, -10)] },
+    zehen: p(1, -0.1),
+    wendung: { vorne: -38, hinten: 42 },
+    frontal: { arme: beide([4, 112], [6, 120], 46, 68) },
+    kopflage: AUFRECHT,
+  },
+  standwaage: {
+    lage: "stand",
+    schulter: p(36, 90), huefte: p(0, 84), kopf: p(78, 108),
+    arme: { l: [p(42, 92, 46), p(44, 96, 68)], r: [p(42, 84, -46), p(44, 78, -68)] },
+    beine: { l: [p(0, 46, 4), p(0, 12, 3)], r: [p(-38, 94, -8), p(-76, 106, -8)] },
+    zehen: { l: p(1, -0.1), r: p(-1, 0.1) },
+    wendung: { vorne: 58, hinten: 58 },
+    kopflage: kopf({ ansicht: "profil", drehung: 10 }),
+  },
+  kniebeuge: {
+    lage: "stand",
+    schulter: p(4, 78), huefte: p(-16, 44), kopf: p(14, 126),
+    arme: beide([32, 78], [60, 80], 20),
+    beine: beide([26, 46], [2, 12], 30, 26),
+    zehen: p(1, -0.1),
+    wendung: { vorne: 45, hinten: 45 },
+    kopflage: AUFRECHT,
+  },
+  ausfallschritt: {
+    lage: "stand",
+    schulter: p(2, 92), huefte: p(0, 56), kopf: p(4, 142),
+    arme: beide([-16, 78], [4, 60], 40),
+    beine: { l: [p(-26, 18, 10), p(-62, 18, 10)], r: [p(42, 52, -12), p(44, 12, -12)] },
+    zehen: { l: p(0.3, -1), r: p(1, -0.1) },
+    wendung: { vorne: 50, hinten: 50 },
+    kopflage: AUFRECHT,
+  },
+  knien: {
+    lage: "stand",
+    schulter: p(0, 86), huefte: p(0, 50), kopf: p(2, 136),
+    arme: beide([2, 64], [8, 44], 28),
+    beine: beide([4, 11], [-36, 10], 12),
+    zehen: p(-1, -0.1),
+    wendung: { vorne: 50, hinten: 50 },
     kopflage: AUFRECHT,
   },
 };

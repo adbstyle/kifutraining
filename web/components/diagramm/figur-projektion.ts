@@ -59,8 +59,11 @@ export function projiziere(
   const [cos, sin] = [Math.cos(winkel), Math.sin(winkel)];
 
   /** Abstand vom Betrachter weg; quer zu ihm. */
-  const tiefe = ([x, , z]: Raumpunkt) => (seitlich ? z : ansicht === "vorne" ? -x : x);
-  const quer = ([x, , z]: Raumpunkt) => (seitlich ? x : ansicht === "vorne" ? z : -z);
+  const wendung = ((s.wendung?.[ansicht] ?? 0) * Math.PI) / 180;
+  const [vor, seit] = [Math.cos(wendung), Math.sin(wendung)];
+  const blick = ansicht === "vorne" ? 1 : -1;
+  const tiefe = ([x, , z]: Raumpunkt) => (seitlich ? z : z * seit - blick * x * vor);
+  const quer = ([x, , z]: Raumpunkt) => (seitlich ? x : x * seit + blick * z * vor);
   const rumpf = zwischen(huefte, schulter, 0.5);
   const wirkung = seitlich ? 0 : (s.tiefenwirkung ?? (amBoden ? 0.0042 : 0.002));
   const mass = (q: Raumpunkt) => klemme(1 - wirkung * (tiefe(q) - tiefe(rumpf)), 0.62, 1.45);

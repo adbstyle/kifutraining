@@ -23,10 +23,14 @@ const BODEN = [
   "rueckenlage",
   "sitzen",
 ] as const;
-export type BodenHaltung = (typeof BODEN)[number];
+type BodenHaltung = (typeof BODEN)[number];
+
+/** Haltungen für Balance und Beinkraft (#725). */
+const BALANCE = ["einbeinstand", "standwaage", "kniebeuge", "ausfallschritt", "knien"] as const;
+type BalanceHaltung = (typeof BALANCE)[number];
 
 /** Haltungen, die aus einem Skelett gerechnet werden (`figur-skelette.ts`). */
-export type SkelettHaltung = BodenHaltung;
+export type SkelettHaltung = BodenHaltung | BalanceHaltung;
 
 type SpielPose =
   | "stehen"
@@ -104,6 +108,26 @@ const BODEN_TEXT: Record<BodenHaltung, Omit<Haltung, "posen">> = {
   sitzen: { label: "Sitzen", beschreibung: "am Boden, Beine nach vorne gestreckt", auch: ["Langsitz"] },
 };
 
+const BALANCE_TEXT: Record<BalanceHaltung, Omit<Haltung, "posen">> = {
+  einbeinstand: {
+    label: "Einbeinstand",
+    beschreibung: "ein Bein angehoben",
+    auch: ["auf einem Bein stehen", "Storchenstand"],
+  },
+  standwaage: {
+    label: "Standwaage",
+    beschreibung: "auf einem Bein, Oberkörper und anderes Bein waagrecht",
+    auch: ["Waage"],
+  },
+  kniebeuge: { label: "Kniebeuge", beschreibung: "tief, Gesäss nach hinten", auch: ["tiefe Hocke", "Squat"] },
+  ausfallschritt: {
+    label: "Ausfallschritt",
+    beschreibung: "grosser Schritt, vorderes Knie gebeugt",
+    auch: ["Lunge"],
+  },
+  knien: { label: "Knien", beschreibung: "auf beiden Knien, Oberkörper aufrecht", auch: ["Kniestand"] },
+};
+
 const spiel = (
   label: string,
   beschreibung: string,
@@ -129,6 +153,10 @@ export const HALTUNGS_GRUPPEN: readonly { label: string; haltungen: readonly Hal
   {
     label: "Stütz und Boden",
     haltungen: BODEN.map((h) => ({ ...BODEN_TEXT[h], posen: ausSkelett(h) })),
+  },
+  {
+    label: "Balance und Beinkraft",
+    haltungen: BALANCE.map((h) => ({ ...BALANCE_TEXT[h], posen: ausSkelett(h) })),
   },
 ];
 
