@@ -32,8 +32,8 @@ type Gelenke = {
 
 export type Skelett = Gelenke & {
   /** `boden`: liegt mit der Mitte auf dem Anker; `stand`: steht auf derselben
-   *  Linie wie die stehende Figur. */
-  lage: "boden" | "stand";
+   *  Linie wie die stehende Figur; `sprung`: schwebt darüber. */
+  lage: "boden" | "stand" | "sprung";
   /** Richtung der Zehen, für beide Füsse oder je Seite. */
   zehen: Raumpunkt | Paar<Raumpunkt>;
   /** Schulter- und Hüftachse stehen übereinander (Seitstütz). */
@@ -90,9 +90,9 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
   },
   unterarmstuetz: {
     lage: "boden",
-    schulter: p(0, 38), huefte: p(-38, 34), kopf: p(42, 56),
-    arme: beide([0, 8], [28, 7], 22),
-    beine: beide([-74, 25], [-108, 17], 10),
+    schulter: p(0, 46), huefte: p(-38, 40), kopf: p(42, 64),
+    arme: beide([0, 8], [30, 7], 22),
+    beine: beide([-74, 29], [-108, 18], 10),
     zehen: p(0.35, -1),
     neigung: { vorne: 32, hinten: 26 },
     frontal: { arme: beide([0, 8], [32, 7], 42, 24), beine: beide([-74, 25], [-108, 17], 12, 16) },
@@ -171,9 +171,9 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
   },
   kriechen: {
     lage: "boden",
-    schulter: p(0, 24), huefte: p(-40, 22), kopf: p(36, 46),
-    arme: { l: [p(30, 12, 30), p(66, 7, 28)], r: [p(16, 8, -34), p(42, 7, -30)] },
-    beine: { l: [p(-76, 12, 12), p(-114, 9, 14)], r: [p(-8, 10, -42), p(-44, 8, -48)] },
+    schulter: p(0, 22), huefte: p(-40, 20), kopf: p(34, 42),
+    arme: { l: [p(18, 8, 32), p(40, 7, 30)], r: [p(38, 10, -34), p(80, 7, -36)] },
+    beine: { l: [p(-76, 12, 12), p(-114, 9, 14)], r: [p(4, 12, -46), p(-34, 8, -52)] },
     zehen: p(-1, -0.1),
     neigung: { seitlich: 26, vorne: 50, hinten: 40 },
     tiefenwirkung: 0.003,
@@ -222,11 +222,16 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
   einbeinstand: {
     lage: "stand",
     schulter: p(0, 120), huefte: p(0, 84), kopf: p(2, 170),
-    arme: { l: [p(26, 112, 20), p(50, 118, 20)], r: [p(-22, 112, -20), p(-44, 118, -20)] },
+    // Hände in den Hüften: Mit ausgebreiteten Armen sah es nach Hüpfen aus.
+    arme: beide([-22, 100], [4, 88], 38, 22),
     beine: { l: [p(0, 46, 8), p(0, 12, 6)], r: [p(36, 78, -10), p(30, 42, -10)] },
     zehen: p(1, -0.1),
-    wendung: { vorne: -38, hinten: 42 },
-    frontal: { arme: beide([4, 112], [6, 120], 46, 68) },
+    // Von vorne und hinten steht das Knie zur Seite, der Fuss am Standbein:
+    // Ein nach vorne gehobenes Knie verdeckte sich selbst.
+    frontal: {
+      arme: beide([0, 116], [0, 122], 48, 72),
+      beine: { l: [p(0, 46, 6), p(0, 12, 6)], r: [p(12, 66, -48), p(6, 50, -8)] },
+    },
     kopflage: AUFRECHT,
   },
   standwaage: {
@@ -263,6 +268,36 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
     beine: beide([4, 11], [-36, 10], 12),
     zehen: p(-1, -0.1),
     wendung: { vorne: 50, hinten: 50 },
+    kopflage: AUFRECHT,
+  },
+  huepfen: {
+    lage: "sprung",
+    schulter: p(4, 136), huefte: p(0, 100), kopf: p(8, 186),
+    arme: { l: [p(24, 122, 24), p(44, 136, 20)], r: [p(-24, 122, -24), p(-42, 134, -24)] },
+    beine: { l: [p(0, 66, 8), p(-6, 32, 6)], r: [p(34, 94, -10), p(24, 60, -12)] },
+    zehen: { l: p(0.4, -1), r: p(0.8, -0.5) },
+    wendung: { vorne: -35, hinten: 40 },
+    frontal: { arme: { l: [p(16, 122, 42), p(26, 138, 58)], r: [p(-10, 118, -42), p(-18, 104, -58)] } },
+    kopflage: AUFRECHT,
+  },
+  springen: {
+    lage: "sprung",
+    schulter: p(4, 136), huefte: p(-6, 100), kopf: p(8, 186),
+    arme: { l: [p(26, 152, 22), p(50, 174, 22)], r: [p(24, 152, -22), p(46, 172, -22)] },
+    beine: beide([20, 78], [-4, 50], 11),
+    zehen: p(0.8, -0.6),
+    wendung: { vorne: 15, hinten: 15 },
+    frontal: { arme: beide([20, 158], [30, 182], 42, 58) },
+    kopflage: AUFRECHT,
+  },
+  froschsprung: {
+    lage: "sprung",
+    schulter: p(10, 106), huefte: p(-22, 80), kopf: p(38, 144),
+    arme: beide([34, 84], [54, 64], 14, 10),
+    beine: beide([8, 68], [-34, 44], 36, 28),
+    zehen: p(-0.3, -1),
+    wendung: { vorne: 25, hinten: 25 },
+    frontal: { beine: beide([6, 72], [-20, 42], 48, 38) },
     kopflage: AUFRECHT,
   },
 };

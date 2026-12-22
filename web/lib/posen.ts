@@ -29,8 +29,12 @@ type BodenHaltung = (typeof BODEN)[number];
 const BALANCE = ["einbeinstand", "standwaage", "kniebeuge", "ausfallschritt", "knien"] as const;
 type BalanceHaltung = (typeof BALANCE)[number];
 
+/** Hüpfen und Springen (#726). */
+const SPRUNG = ["huepfen", "springen", "froschsprung"] as const;
+type SprungHaltung = (typeof SPRUNG)[number];
+
 /** Haltungen, die aus einem Skelett gerechnet werden (`figur-skelette.ts`). */
-export type SkelettHaltung = BodenHaltung | BalanceHaltung;
+export type SkelettHaltung = BodenHaltung | BalanceHaltung | SprungHaltung;
 
 type SpielPose =
   | "stehen"
@@ -128,6 +132,12 @@ const BALANCE_TEXT: Record<BalanceHaltung, Omit<Haltung, "posen">> = {
   knien: { label: "Knien", beschreibung: "auf beiden Knien, Oberkörper aufrecht", auch: ["Kniestand"] },
 };
 
+const SPRUNG_TEXT: Record<SprungHaltung, Omit<Haltung, "posen">> = {
+  huepfen: { label: "Einbeinig hüpfen", beschreibung: "in der Luft, ein Bein angezogen", auch: ["Hüpfen", "Hopserlauf"] },
+  springen: { label: "Beidbeinig springen", beschreibung: "in der Luft, beide Beine", auch: ["Springen", "Strecksprung"] },
+  froschsprung: { label: "Froschsprung", beschreibung: "aus der tiefen Hocke nach vorne", auch: ["Froschhüpfen"] },
+};
+
 const spiel = (
   label: string,
   beschreibung: string,
@@ -157,6 +167,10 @@ export const HALTUNGS_GRUPPEN: readonly { label: string; haltungen: readonly Hal
   {
     label: "Balance und Beinkraft",
     haltungen: BALANCE.map((h) => ({ ...BALANCE_TEXT[h], posen: ausSkelett(h) })),
+  },
+  {
+    label: "Hüpfen und Springen",
+    haltungen: SPRUNG.map((h) => ({ ...SPRUNG_TEXT[h], posen: ausSkelett(h) })),
   },
 ];
 

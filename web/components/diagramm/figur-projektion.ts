@@ -36,6 +36,7 @@ const GRUPPE = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">`;
 const NEIGUNG: Record<Skelett["lage"], Record<Ansicht, number>> = {
   boden: { seitlich: 14, vorne: 28, hinten: 28 },
   stand: { seitlich: 10, vorne: 14, hinten: 14 },
+  sprung: { seitlich: 10, vorne: 14, hinten: 14 },
 };
 
 const plus = (a: Raumpunkt, b: Raumpunkt, k = 1): Raumpunkt => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -173,8 +174,14 @@ export function projiziere(
   const enger = seitlich ? 1 : 0.82;
   const rx = rund(bx.halb * enger + 14);
   const ry = rund(amBoden ? by.halb * enger + (seitlich ? 5 : 8) : Math.min(11, by.halb + 5));
-  belegt({ x: bx.mitte, y: by.mitte }, rx, ry);
-  const schatten = `<ellipse cx="${bx.mitte}" cy="${by.mitte}" rx="${rx}" ry="${ry}" fill="${SCHATTEN}"/>`;
+  // Im Sprung zeigt ein schmaler, kräftiger Schatten unter der Figur, wie
+  // hoch sie schwebt.
+  const oval =
+    lage === "sprung"
+      ? { x: rund(quer(huefte)), y: 4, rx: 34, ry: 7, farbe: dv("symbol-kontur") }
+      : { x: bx.mitte, y: by.mitte - (amBoden ? 0 : 6), rx: Math.max(rx, 26), ry, farbe: SCHATTEN };
+  belegt(oval, oval.rx, oval.ry);
+  const schatten = `<ellipse cx="${oval.x}" cy="${oval.y}" rx="${oval.rx}" ry="${oval.ry}" fill="${oval.farbe}"/>`;
 
   // Waagrecht sitzt die Figur mittig auf dem Anker, senkrecht nur am Boden:
   // Wer steht, steht auf derselben Linie wie die stehende Figur.
