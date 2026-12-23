@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 import { SearchX } from "lucide-react";
-import { Badge, Button, FilterChip, Leerzustand } from "@/components/ui";
+import { Button, FilterChip, Leerzustand } from "@/components/ui";
 import { KADER_TEXT } from "@/lib/kader";
 import { cn } from "@/lib/cn";
 
 /* Die Eingrenzung einer Liste auf einen Kader (#452 AK 8, 9; #447) — in den
-   Reitern «Spieler:innen» an Trainings und Spielen: Chips mit der Zahl als
-   Badge, einer zur Zeit (PO 2026-10-18), ein zweiter Klick hebt die
-   Eingrenzung auf. Trifft sie niemanden, steht statt der Liste das Leerfeld
-   mit «Eingrenzung aufheben». Die Spielerliste des Teams grenzt seit #601
+   Reitern «Spieler:innen» an Trainings und Spielen: Chips nur mit dem Namen
+   des Kaders, ohne Zahl (PO 2026-12-02), einer zur Zeit (PO 2026-10-18), ein
+   zweiter Klick hebt die Eingrenzung auf. Trifft sie niemanden, steht statt
+   der Liste das Leerfeld mit «Eingrenzung aufheben». Die Spielerliste des Teams grenzt seit #601
    über eine Filterleiste ein (`TeamSpielerFilter`) und teilt nur das
    Leerfeld, dort mit «Zurücksetzen» wie die Leiste. */
 
-export type EingrenzungsChip = { schluessel: string; name: string; anzahl: number };
+export type EingrenzungsChip = { schluessel: string; name: string };
 
 export function KaderChips({
   chips,
@@ -36,9 +36,6 @@ export function KaderChips({
         return (
           <FilterChip key={c.schluessel} selected={an} onClick={() => onWahl(an ? null : c.schluessel)}>
             {c.name}
-            {/* Neutral in Ruhe, Primary am gewählten Chip; vorgelesen in Worten. */}
-            <Badge appearance={an ? "primary" : "neutral"}>{c.anzahl}</Badge>
-            <span className="sr-only">, {c.anzahl === 1 ? "1 Spieler:in" : `${c.anzahl} Spieler:innen`}</span>
           </FilterChip>
         );
       })}

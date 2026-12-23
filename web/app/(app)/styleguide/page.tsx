@@ -147,6 +147,7 @@ import {
 } from "lucide-react";
 import { DiagrammView, GlyphVorschau } from "@/components/diagramm/DiagrammView";
 import { ROTATIONEN, SPIELER_POSEN, type DiagrammElement } from "@/lib/diagramm";
+import { poseName } from "@/lib/posen";
 import { cn } from "@/lib/cn";
 import type { KategorieSlug } from "@/lib/vocab";
 import {
@@ -2588,9 +2589,9 @@ export default async function Styleguide() {
             Spielerliste eines Teams (#601: Suche, Kader samt «Ohne Kader»,
             Jahrgang, Privater Link) - kein eigenes Muster je Liste. Der Zustand
             steht in der Adresse (<code>useAdressFilter</code>); die Reiter unter
-            «Spieler:innen» tragen ihn samt Zeitraum weiter (#704). Die Kader-Chips mit Zahl bleiben
-            den Reitern «Spieler:innen» an Trainings und Spielen, wo genau ein
-            Kader zur Zeit gilt.
+            «Spieler:innen» tragen ihn samt Zeitraum weiter (#704). Die Kader-Chips (nur
+            mit Namen, ohne Zahl) bleiben den Reitern «Spieler:innen» an Trainings
+            und Spielen, wo genau ein Kader zur Zeit gilt.
           </p>
           <p className="type-body-medium mb-5 max-w-2xl text-on-surface-mittel">
             <strong>Zeitraum</strong> (<code>ZeitraumFilter</code>, #700): Ein
@@ -2944,20 +2945,16 @@ export default async function Styleguide() {
             <Badge>2</Badge>
             <Badge>12</Badge>
             <Badge>3×</Badge>
-            <Badge appearance="neutral">14</Badge>
           </div>
           <p className="type-body-medium mb-6 max-w-2xl text-on-surface-mittel">
             <strong>Badge</strong> heisst der Zähler wie bei Atlassian: eine Zahl
             an einem Knopf, die zählt, was dessen Handlung bewirkt (gewählte Werte
-            am Filterknopf, Übernahmen in der Übungsauswahl, die Spieler:innen,
-            auf die ein Kader-Chip eingrenzt). Anatomie wie{" "}
+            am Filterknopf, Übernahmen in der Übungsauswahl). Anatomie wie{" "}
             <code>@atlaskit/badge</code>: <code>rounded-klein</code>, 4 px
             seitlich, mindestens 24 px breit, <code>type-lozenge</code>. Gefüllt
             in Primary - Atlassians Markenfarbe ist bei uns das Violett -, weil sie
             als Teil des Knopfes gelesen wird, nicht als eigene Aussage über den
-            Inhalt. Für die Vorlesehilfe stumm: Der Knopf sagt die Zahl in Worten.{" "}
-            <code>appearance=&quot;neutral&quot;</code> (hell, <code>umkehr</code>) trägt ein Filter-Chip in Ruhe;
-            gewählt wird seine Zahl Primary wie Kontur und Schrift.
+            Inhalt. Für die Vorlesehilfe stumm: Der Knopf sagt die Zahl in Worten.
           </p>
 
           <p className="type-label-small mb-2 text-on-surface-mittel">Chips</p>
@@ -4501,12 +4498,18 @@ export default async function Styleguide() {
             grösser - so zeichnet ihn das Manual): das Trikot trägt die Team-Farbe
             (ein konfigurierbarer Fill), Frisur und Hautton werden pro Element
             deterministisch variiert. Der Spieler hat eine wählbare{" "}
-            <strong>Pose</strong>, beide Figuren statt Rotation eine{" "}
-            <strong>Blickrichtung</strong> (links/rechts, Spiegeln). Die beiden{" "}
-            <code>-hinten</code>-Posen zeigen dieselbe Haltung von hinten - damit
-            lässt sich ein Kind darstellen, das vom Betrachter weg (im Diagramm
-            „nach oben") schaut, etwa eine wartende Kolonne. Nur die Frontal-Posen
-            haben diese Variante; die übrigen zeigen die Figur ohnehin im Profil.
+            <strong>Haltung</strong>, beide Figuren statt Rotation eine{" "}
+            <strong>Blickrichtung</strong> (links/rechts, Spiegeln). Eine Haltung
+            gibt es seitlich, von vorne, von hinten oder in mehreren dieser{" "}
+            <strong>Ansichten</strong>; Haltung und Ansicht ergeben zusammen die
+            gespeicherte <code>pose</code>. Die Liste mit Namen steht in{" "}
+            <code>lib/posen.ts</code>. In der Bedienleiste nennt ein Knopf die
+            Haltung und öffnet die <code>HaltungWahl</code>, einen Dialog mit Bild
+            und Name je Haltung - als blosses Bild wären so viele nicht sicher zu
+            benennen. Die Ansichten bleiben daneben als Knopfreihe.
+            Die Haltungen aus dem Spiel sind von Hand gezeichnet; die übrigen
+            rechnet <code>figur-projektion.ts</code> aus Skeletten, mit eigenem
+            Rahmen je Haltung.
             Torwart und Trainer haben je eine feste Standfigur ohne Pose. Die Teile
             der Figuren stehen einmal pro Seite im <code>FigurenSprite</code> des
             (app)-Layouts; eine Figur ist nur ein Verweis darauf mit ihren Farben
@@ -4538,7 +4541,7 @@ export default async function Styleguide() {
                   {el.art === "symbol" && el.typ !== "spieler"
                     ? el.typ
                     : el.art === "symbol"
-                      ? el.pose
+                      ? poseName(el.pose)
                       : ""}
                 </span>
               </div>

@@ -1,6 +1,6 @@
 # Team-Bereich
 
-Stand 2026-11-28 (Release 1.56.0). Was Trainerteams heute mit der Anwendung tun können.
+Stand 2026-12-23 (Release 1.57.0). Was Trainerteams heute mit der Anwendung tun können.
 
 ## Teams
 
@@ -846,8 +846,8 @@ niemanden, steht dort „0 von 0" —, steht im Reiter „Spieler:innen" und lä
 anmelden. Im Trainingsplan trägt die Zeile die Kader als Plaketten, ohne Kader nichts; die Eckdaten
 nennen sie oder, sobald das Team Kader führt, „Für alle". Der Reiter „Spieler:innen" sagt oben, für
 welche Kader der Termin gilt, unter jedem Namen, über welche Kader er für sie gilt, und unten, für
-wie viele des Teams er nicht gilt. Gilt er für mehrere Kader, sind diese oben Chips mit der Zahl
-ihrer Spieler:innen am Termin: Ein Chip grenzt die Liste auf seinen Kader ein, ein zweiter Klick
+wie viele des Teams er nicht gilt. Gilt er für mehrere Kader, sind diese oben Chips mit ihrem
+Namen, ohne Zahl: Ein Chip grenzt die Liste auf seinen Kader ein, ein zweiter Klick
 hebt die Eingrenzung auf; „x von y angemeldet" bleibt die Zahl des ganzen Termins. Gehört dem
 Kader niemand an, steht ein Leerfeld mit „Eingrenzung aufheben". Ab Beginn des Termins stehen die
 Kader wieder als Plaketten, ohne Eingrenzung.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Shirt } from "lucide-react";
 import { Leerzustand, ListenGruppen, Lozenge, LozengeAuswahl, type Wechsel } from "@/components/ui";
@@ -96,11 +96,6 @@ export function SpielReiter({ teamId, daten }: { teamId: string; daten: SpielSpi
   const pending = meldungen.pending || aufgebot.pending;
   const fokusFolgt = useFokusFolgt(!pending);
   const [gewaehlterKader, setKader] = useState<string | null>(null);
-  const jeKader = useMemo(() => {
-    const zahl = new Map<string, number>();
-    for (const s of daten.spieler) for (const k of s.kader) zahl.set(k, (zahl.get(k) ?? 0) + 1);
-    return zahl;
-  }, [daten.spieler]);
 
   if (!daten.mitListe && daten.begonnen)
     return <p className="type-body-medium text-on-surface-mittel">Beim Anpfiff führte das Team keine Spielerliste.</p>;
@@ -171,7 +166,7 @@ export function SpielReiter({ teamId, daten }: { teamId: string; daten: SpielSpi
           <span className="type-body-medium text-on-surface-mittel">Gilt für</span>
           <KaderChips
             label="Spieler:innen eingrenzen"
-            chips={kaderNamen.map((name) => ({ schluessel: name, name, anzahl: jeKader.get(name) ?? 0 }))}
+            chips={kaderNamen.map((name) => ({ schluessel: name, name }))}
             gewaehlt={eingrenzung}
             onWahl={setKader}
           />

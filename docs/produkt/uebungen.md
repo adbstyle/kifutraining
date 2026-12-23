@@ -1,6 +1,6 @@
 # Übungen
 
-Stand 2026-11-23 (Release 1.53.0). Der Übungsbestand ist die Grundlage, aus der Trainings entstehen.
+Stand 2026-12-23 (Release 1.57.0). Der Übungsbestand ist die Grundlage, aus der Trainings entstehen.
 
 ## Zwei Altersstufen
 
@@ -328,6 +328,20 @@ gleichzeitig laufen und sich ihre Wege sonst verwechseln liessen, lässt sich je
 eine freie Linie in einer Farbe der Palette einfärben, etwa in der Trikotfarbe der Figur; ein
 eigener Knopf setzt ihn auf die Farbe der Zeichenerklärung zurück.
 
+Die Spieler-Figur nimmt 25 Haltungen ein, in vier Gruppen: „Spiel" (Stehen, Laufen, Dribbeln,
+Passen, Schiessen, Grätschen), „Stütz und Boden" (Liegestütz, Unterarmstütz, Seitstütz,
+Schulterbrücke, Vierfüsslerstand, Hund, Krebsgang, Kriechen, Bauchlage, Rückenlage, Sitzen),
+„Balance und Beinkraft" (Einbeinstand, Standwaage, Kniebeuge, Ausfallschritt, Knien) und „Hüpfen
+und Springen" (Einbeinig hüpfen, Beidbeinig springen, Froschsprung). Ist eine Spieler-Figur
+ausgewählt, nennt ein Knopf in der Bedienleiste ihre Haltung und öffnet den Dialog „Haltung
+wählen", in dem jede mit Bild und Namen steht. Daneben wählt man die Ansicht: „Seitlich", „Von
+vorne" oder „Von hinten" in den drei neuen Gruppen, von vorne oder von hinten beim Stehen und
+Laufen; die übrigen Haltungen aus dem Spiel gibt es nur in einer Ansicht. „Von vorne" zeigt die
+Figur mit dem Kopf oder dem Gesicht zum Betrachter, auch wenn sie liegt. Eine neu gewählte Haltung
+beginnt in ihrer Grundansicht, und spiegeln lässt sich jede. Auswahlrahmen und anklickbare Fläche
+folgen der Figur: Ein Liegestütz ist breiter als hoch. Torwart und Trainer haben je eine feste
+Haltung.
+
 Gezeichnet wird in der Maske der Übung, mit derselben Fläche und denselben Werkzeugen beim
 Erfassen einer neuen Übung, beim Bearbeiten einer eigenen und bei einer Übung im Training. Beim
 Bearbeiten liegt dort die bisherige Zeichnung zum Weiterzeichnen bereit. Das Diagramm wird mit
@@ -472,6 +486,12 @@ Welcher Bewegungspfeil oben liegt, folgt allein der Reihenfolge, in der sie geze
 umordnen lässt sich das nicht. Verlaufen zwei Pfeile über eine Strecke genau übereinander, ist
 dort nur der obere zu sehen. Einem Pfeil ist nicht hinterlegt, welche Figur ihn läuft — die
 Farbe wählt, wer zeichnet, und die Anwendung prüft sie nicht gegen die Figuren.
+
+Die Haltungen der Spieler-Figur sind eine feste Auswahl; eigene lassen sich nicht zeichnen, und
+für Hampelmann oder Hopserlauf gibt es keine. Einen Weg, der Sprünge zeigt, gibt es ebenfalls
+nicht, nur die Haltung in der Luft. Am Boden sind manche Haltungen von vorne und von hinten einander
+ähnlich; am besten erkennt man sie seitlich. Den Namen der Haltung nennt nur die Bedienleiste, im
+fertigen Diagramm steht er nicht.
 
 Die Material-Liste zählt, was gezeichnet ist, nicht wofür. Vier Pylonen bleiben vier Pylonen,
 auch wenn sie ein Tor bilden, und Teller am Feldrand zählen wie Teller im Feld. Die Mengen
