@@ -1,6 +1,6 @@
 # KiFu – Produktwissen für die Einordnung von User-Feedback
 
-Stand 2026-11-28 (Release 1.56.0). Zusammenfassung der Produktdokumentation unter `docs/produkt/`,
+Stand 2026-12-23 (Release 1.57.0). Zusammenfassung der Produktdokumentation unter `docs/produkt/`,
 gedacht als Kontext für ein kleines Modell (z. B. Haiku), das Rückmeldungen von Nutzer:innen
 einordnet. Rückmeldungen sind **Fehlermeldungen ebenso wie Feature-Wünsche**: Das Modell erkennt,
 was die Person meint, gleicht es mit dem heutigen Stand ab und stellt die Rückfragen, mit denen sich
@@ -213,7 +213,8 @@ bekannte Grenze; dann diese wörtlich als Bezug nennen, damit gleiche Wünsche z
 **Material:** gezählte Liste (Tore, Minitore, Pylonen, Teller, Stangen, Reifen, Hürden, Leibchen, 3 Balltypen, je Menge + ggf. Farbe) + freie Ergänzung (Pfeife etc., nicht gezählt). Mit Diagramm schlägt das Formular die Liste vor (jedes Symbol gezählt; Leibchen je Feldspieler, sobald ≥2 Spielerfarben; Torwart/Trainer zählen nie). Übernahme nur auf Wunsch. Ändert sich das Diagramm so, dass der Vorschlag anders ausfällt → Hinweis mit „übernehmen / beibehalten". Verschobene Figuren und eigene Anpassungen lösen keinen Hinweis aus.
 - Bekannt: zählt was gezeichnet ist, nicht wofür (4 Pylonen als Tor = 4 Pylonen); Manual-Übungen schlagen fast immer Leibchen in 2 Farben vor.
 
-**Feld-Diagramme:** Tore, Material, Personen (Posen/Blickrichtungen), Bälle, Bewegungspfade (Laufweg, Dribbling, Pass), freie Formen, Text. Setzen, verschieben, drehen, einfärben, skalieren, Mehrfachauswahl, kopieren, löschen, Rückgängig.
+**Feld-Diagramme:** Tore, Material, Personen (Haltungen/Blickrichtungen), Bälle, Bewegungspfade (Laufweg, Dribbling, Pass), freie Formen, Text. Setzen, verschieben, drehen, einfärben, skalieren, Mehrfachauswahl, kopieren, löschen, Rückgängig.
+- **Haltungen der Spieler-Figur (seit 1.57.0, vorher nur die sechs aus dem Spiel):** Spiel (Stehen, Laufen, Dribbeln, Passen, Schiessen, Grätschen), Stütz und Boden (Liegestütz, Unterarmstütz = Plank, Seitstütz, Schulterbrücke = Brücke, Vierfüsslerstand, Hund = Bärengang, Krebsgang = Krabbe, Kriechen, Bauchlage, Rückenlage, Sitzen), Balance und Beinkraft (Einbeinstand, Standwaage, Kniebeuge = tiefe Hocke, Ausfallschritt, Knien), Hüpfen und Springen (Einbeinig hüpfen, Beidbeinig springen, Froschsprung). Wahl über den Knopf mit dem Namen der Haltung in der Bedienleiste → Dialog „Haltung wählen"; daneben die Ansicht (Seitlich/Von vorne/Von hinten; Stehen und Laufen nur vorne/hinten, übrige Spiel-Haltungen eine). Torwart und Trainer: je eine feste Haltung.
 - Gezeichnet **nur in der Übungsmaske** (Erfassen, Bearbeiten, Übung im Training). Keine eigene Zeichenseite mehr (alte Adressen leiten in die Maske).
 - **Zum Zeichnen braucht es mehr als Telefonbreite**; auf dem Telefon Hinweis statt Fläche. Für Maus/Tastatur gebaut, **nicht für Touch** (bekannt).
 - Speicherprüfung: nur bekannte Elemente/Farben/Posen/Drehungen, jedes Element auf der Fläche, **max. 300 Elemente**, eindeutige Kennung. Sonst Meldung mit Art/Zahl der Problem-Elemente (z. B. „?"-Platzhalter aus alter Zeichnung). Unveränderte alte Zeichnung wird nicht neu beanstandet.
@@ -489,6 +490,9 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Ein Training/Team-Training erscheint nicht in der allgemeinen Trainingsübersicht (Team-Trainings leben nur im Team).
 - Ein Termin-Training steht nicht im Team-Bestand.
 - Suche in der Trainingsübersicht ordnet nicht nach Treffergüte → Absicht seit 1.49.0: zuletzt geändert oben bzw. gewählte Sortierung.
+- Knopfreihe mit den Posen im Diagramm verschwunden → Absicht seit 1.57.0: ein Knopf mit dem Namen der Haltung öffnet die Auswahl.
+- Ansicht springt beim Wählen einer neuen Haltung zurück → Absicht: Jede neue Haltung beginnt in ihrer Grundansicht.
+- Kader-Chips am Termin zeigen keine Zahl mehr → Absicht seit 1.57.0; „x von y angemeldet" bleibt.
 - Trainingsübersicht und (seit 1.50.0) Team-Bestand zeigen keine Kacheln mehr, sondern eine Tabelle; eine Umschaltung zurück gibt es nicht.
 - Altersstufe/Alterskategorien fehlen in der Zeile der Trainingsübersicht bzw. des Team-Bestands → Absicht seit 1.50.0; stehen im Detail (Eigenschaften) und in der Ansicht. Sortieren nach Altersstufe gibt es nicht mehr; ein alter Link damit zeigt zuletzt geändert oben.
 - Urheber in der Übersicht abgeschnitten → Absicht (Name hat Vorrang); beim Überfahren ganz, im Detail ganz.
