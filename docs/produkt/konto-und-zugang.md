@@ -1,6 +1,6 @@
 # Konto und Zugang
 
-Stand 2026-11-28 (Release 1.56.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
+Stand 2026-12-23 (Release 1.57.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
 
 ## Registrieren und Anmelden
 
@@ -166,7 +166,10 @@ Das Feld-Diagramm einer eigenen Übung beider Altersstufen setzt der Assistent e
 ersetzt ein vorhandenes als Ganzes; beim Anlegen kann er es gleich mitgeben, dann aber ohne
 gezählte Materialliste — die zählt die Anwendung selbst, eine freie Ergänzung ist weiterhin
 möglich. Welche Elemente, Farben, Drehungen und Posen ein Diagramm führen kann, wie gross die
-Zeichenfläche ist und wo die Figuren ihre Hände haben, erfährt er vorher. Die Anwendung nimmt ein
+Zeichenfläche ist und wo die Figuren ihre Hände haben, erfährt er vorher. Zu jeder Haltung der
+Spieler-Figur bekommt er Namen, Beschreibung, Ansichten und geläufige Zweitnamen, sodass er Plank,
+Krabbe oder Bärengang richtig zuordnet; fehlt eine Haltung, soll er die ähnlichste nehmen und
+sagen, welche er ersetzt hat. Die Anwendung nimmt ein
 Diagramm nur an, wenn es dieselben Grenzen einhält wie ein in der Maske gezeichnetes (siehe [Übungen](uebungen.md#feld-diagramme)); sonst lehnt sie ab, nennt
 jedes betroffene Element samt Grund und speichert nichts. Beim Anlegen stehen diese Gründe in
 derselben Rückmeldung wie die zu den übrigen Angaben, und die Übung entsteht nicht. Mit dem
@@ -178,7 +181,8 @@ Trainings bleiben unverändert.
 
 Mit dem Ergebnis des Setzens — auch beim Anlegen — meldet die Anwendung dem Assistenten jeden
 inhaltlichen Mangel einzeln, mit dem betroffenen Element und wie er sich beheben lässt: etwa ein
-Leibchen neben einer Figur, aber nicht an deren Hand, ein Tor an der Feldkante, das vom Feld weg
+Leibchen neben einer Figur, aber nicht an deren Hand (im Stütz und am Boden hält eine Figur
+nichts, dort ist es kein Mangel), ein Tor an der Feldkante, das vom Feld weg
 öffnet, ein Symbol, dessen Rahmen über den Rand ragt, einen leeren Text oder eine Angabe, die das
 Element nicht vorsieht. Ein Mangel hindert nichts: Das Diagramm ist gespeichert, und der
 Assistent setzt es korrigiert neu. Die Mängel des Diagramms einer eigenen Übung ruft er
