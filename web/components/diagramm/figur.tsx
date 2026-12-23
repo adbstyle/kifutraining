@@ -19,11 +19,18 @@
  * Körper je Haltung und Kopf je Ansicht und Frisur stehen dort einmal, mit
  * Trikot, Haut und Haar als CSS-Variablen; jede Figur verweist nur per <use>
  * darauf. Die Geometrie bleibt trotzdem hier und wirkt sofort.
+ *
+ * Die Haltungen aus dem Spiel sind von Hand gezeichnet. Die Kraft- und
+ * Bewegungshaltungen (Epic #722) rechnet `figur-projektion.ts` aus Skeletten
+ * (`figur-skelette.ts`), je Ansicht einmal beim Laden.
  */
 
 import type { CSSProperties } from "react";
 import { dv } from "@/lib/diagramm-farben";
-import type { Punkt, SpielerPose } from "@/lib/diagramm";
+import type { Punkt } from "@/lib/diagramm";
+import { STANDARD_POSE, poseTeile, SPIELER_POSEN, type Ansicht, type SkelettHaltung, type SkelettPose, type SpielerPose } from "@/lib/posen";
+import { projiziere, type Projektion } from "./figur-projektion";
+import { SKELETTE } from "./figur-skelette";
 
 // Die drei Farben, die je Figur wechseln, stehen im Sprite als Variablen; die
 // Figur setzt sie auf ihrer Gruppe (siehe `FigurGrafik`). Es sind Werte der
@@ -115,10 +122,33 @@ function figurTransform(spiegeln: boolean | undefined, scale: number): string {
   return `scale(${sx} ${scale}) translate(${-ANKER_X} ${-ANKER_Y})`;
 }
 
+type HandgezeichnetePose = Exclude<SpielerPose, SkelettPose>;
+
+/** Die aus Skeletten gerechneten Posen. Der Slug ist die Haltung, mit
+ *  «-vorne» oder «-hinten» für die Ansicht. */
+const PROJEKTIONEN = new Map<SpielerPose, Projektion & { skelett: (typeof SKELETTE)[SkelettHaltung] }>(
+  SPIELER_POSEN.flatMap((pose) => {
+    const ansicht: Ansicht = poseTeile(pose).ansicht;
+    const skelett = SKELETTE[pose.replace(/-(vorne|hinten)$/, "") as SkelettHaltung];
+    if (!skelett) return [];
+    const farben = { trikot: TRIKOT_VAR, haut: HAUT_VAR };
+    return [[pose, { skelett, ...projiziere(skelett, ansicht, farben, { x: ANKER_X, y: ANKER_Y }) }] as const];
+  }),
+);
+
+/** Rahmen einer Spieler-Figur um ihren Anker, in Flächen-Einheiten. Eine
+ *  liegende Figur ist breiter als hoch; die Haltungen aus dem Spiel teilen
+ *  sich den Rahmen der stehenden. */
+export function spielerRahmen(pose: SpielerPose = STANDARD_POSE): { breite: number; hoehe: number } {
+  const halb = PROJEKTIONEN.get(pose)?.halb;
+  if (!halb) return { breite: 75, hoehe: 145 };
+  return { breite: Math.ceil(2 * halb.breite * SCALE), hoehe: Math.ceil(2 * halb.hoehe * SCALE) };
+}
+
 /** Handmitten je Figur im Zeichen-Raum (aus den Posen abgelesen: die Hände sind
  *  dort eigene Kreise bzw. beim Torhüter die Handschuhe). Erste Hand ist die im
  *  Zeichen-Raum linke. */
-const HAENDE_ROH: Record<FigurArt | SpielerPose, readonly [Punkt, Punkt]> = {
+const HAENDE_ROH: Record<Exclude<FigurArt, "spieler"> | HandgezeichnetePose, readonly [Punkt, Punkt]> = {
   stehen: [{ x: 60, y: 152 }, { x: 140, y: 152 }],
   "stehen-hinten": [{ x: 67, y: 152 }, { x: 133, y: 152 }],
   laufen: [{ x: 66, y: 136 }, { x: 136, y: 134 }],
@@ -127,7 +157,6 @@ const HAENDE_ROH: Record<FigurArt | SpielerPose, readonly [Punkt, Punkt]> = {
   passen: [{ x: 62, y: 128 }, { x: 134, y: 126 }],
   schiessen: [{ x: 70, y: 126 }, { x: 134, y: 126 }],
   graetschen: [{ x: 60, y: 205 }, { x: 96, y: 156 }],
-  spieler: [{ x: 60, y: 152 }, { x: 140, y: 152 }], // = stehen (Default-Pose)
   torwart: [{ x: 50, y: 147 }, { x: 150, y: 147 }],
   trainer: [{ x: 62, y: 154 }, { x: 138, y: 154 }],
 };
@@ -138,6 +167,9 @@ const HAENDE_ROH: Record<FigurArt | SpielerPose, readonly [Punkt, Punkt]> = {
  * und für die Prüfung der Manual-Vorlagen. Wer ein Tuch in die Hand legt,
  * rechnet damit statt Zahlen aus dieser Datei abzuschreiben.
  *
+ * Am Boden stützen oder liegen die Hände, halten kann die Figur dort nichts:
+ * Für diese Haltungen ist die Liste leer.
+ *
  * `spiegeln` kehrt die x-Werte um (die Figur skaliert mit negativem x um den
  * Anker); die Reihenfolge der beiden Hände bleibt „links, rechts" im Ergebnis.
  */
@@ -145,9 +177,12 @@ export function haende(
   art: FigurArt,
   pose?: SpielerPose,
   spiegeln?: boolean,
-): [Punkt, Punkt] {
+): readonly Punkt[] {
   const scale = ART_SCALE[art];
-  const roh = HAENDE_ROH[art === "spieler" ? pose ?? "stehen" : art];
+  const name = art === "spieler" ? (pose ?? STANDARD_POSE) : art;
+  const gerechnet = PROJEKTIONEN.get(name as SpielerPose);
+  if (gerechnet?.skelett.lage === "boden") return [];
+  const roh = gerechnet?.haende ?? HAENDE_ROH[name as HandgezeichnetePose];
   const punkte = roh.map((p) => ({
     x: (p.x - ANKER_X) * scale * (spiegeln ? -1 : 1),
     y: (p.y - ANKER_Y) * scale,
@@ -245,7 +280,7 @@ function kopfRuecken(fr: Frisur): string {
  *  jeder Trikotfarbe. */
 const KRAGEN = `<path d="M86 97 Q100 105 114 97" stroke="${dv("schatten")}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
 /** Profilkopf, Blick nach rechts, Mitte im Ursprung — die Haltung schiebt ihn
- *  an ihre Halsstelle (`Kopf.x/y`). */
+ *  an ihre Halsstelle (`Kopf.transform`). */
 function kopfProfil(fr: Frisur): string {
   const hx = 0;
   const hy = 0;
@@ -459,9 +494,10 @@ function trainer(): string {
   );
 }
 
-/** Wo und wie eine Haltung den Kopf trägt: von vorn, von hinten oder im
- *  Profil — dann an ihrer Halsstelle (x, y) im Zeichen-Raum. */
-type Kopf = { ansicht: "vorne" | "hinten" } | { ansicht: "profil"; x: number; y: number };
+/** Wie eine Haltung den Kopf trägt: von vorn, von hinten oder im Profil — und
+ *  wohin sie ihn schiebt. Das Profil ist um den Ursprung gezeichnet und
+ *  braucht darum immer seine Halsstelle. */
+type Kopf = { ansicht: "vorne" | "hinten" | "profil"; transform?: string };
 type Haltung = {
   /** Die Haltung zeichnet den Kopf an der Stelle von `kopf` — beim Profil
    *  liegen danach noch Bein und Arm darüber. */
@@ -470,19 +506,26 @@ type Haltung = {
 };
 type HaltungName = SpielerPose | "torwart" | "trainer";
 
-const HALTUNGEN: Record<HaltungName, Haltung> = {
+const VON_HAND: Record<HandgezeichnetePose | "torwart" | "trainer", Haltung> = {
   stehen: { koerper: (k) => stehen(k), kopf: { ansicht: "vorne" } },
   "stehen-hinten": { koerper: (k) => stehen(k, true), kopf: { ansicht: "hinten" } },
   laufen: { koerper: (k) => laufen(k), kopf: { ansicht: "vorne" } },
   "laufen-hinten": { koerper: (k) => laufen(k, true), kopf: { ansicht: "hinten" } },
-  dribbeln: { koerper: dribbeln, kopf: { ansicht: "profil", x: 118, y: 54 } },
-  passen: { koerper: passen, kopf: { ansicht: "profil", x: 110, y: 54 } },
-  schiessen: { koerper: schiessen, kopf: { ansicht: "profil", x: 110, y: 54 } },
-  graetschen: { koerper: graetschen, kopf: { ansicht: "profil", x: 64, y: 150 } },
+  dribbeln: { koerper: dribbeln, kopf: { ansicht: "profil", transform: "translate(118 54)" } },
+  passen: { koerper: passen, kopf: { ansicht: "profil", transform: "translate(110 54)" } },
+  schiessen: { koerper: schiessen, kopf: { ansicht: "profil", transform: "translate(110 54)" } },
+  graetschen: { koerper: graetschen, kopf: { ansicht: "profil", transform: "translate(64 150)" } },
   torwart: { koerper: torhueter, kopf: { ansicht: "vorne" } },
   // Der Trainer trägt seinen Kopf mit Kappe selbst — die Frisur bleibt darunter.
   trainer: { koerper: () => trainer(), kopf: null },
 };
+
+const HALTUNGEN = {
+  ...VON_HAND,
+  ...Object.fromEntries(
+    [...PROJEKTIONEN].map(([pose, { vor, nach, kopf }]) => [pose, { koerper: (k: string) => vor + k + nach, kopf }]),
+  ),
+} as Record<HaltungName, Haltung>;
 
 const KOEPFE: Record<Kopf["ansicht"], (fr: Frisur) => string> = {
   vorne: kopfFront,
@@ -561,7 +604,7 @@ export function FigurGrafik({
   spiegeln?: boolean;
 }) {
   const { frisur, haut, haar } = figurVariante(seed);
-  const name: HaltungName = art === "spieler" ? pose ?? "stehen" : art;
+  const name: HaltungName = art === "spieler" ? (pose ?? STANDARD_POSE) : art;
   const { kopf } = HALTUNGEN[name];
   const farben = {
     [TRIKOT_PROP]: trikot,
@@ -574,7 +617,7 @@ export function FigurGrafik({
       {kopf && (
         <use
           href={`#${kopfId(kopf.ansicht, frisur)}`}
-          transform={kopf.ansicht === "profil" ? `translate(${kopf.x} ${kopf.y})` : undefined}
+          transform={kopf.transform}
         />
       )}
       {MIT_NACH.has(name) && <use href={`#${koerperId(name, "nach")}`} />}

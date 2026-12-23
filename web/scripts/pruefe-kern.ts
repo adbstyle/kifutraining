@@ -3579,7 +3579,7 @@ pruefe("Link in jedem Team (#583 AK 14, 16): kein Web-Code liest das «erste Tea
   // Die Rückfrage zum Erneuern liegt im Link-Dialog: Der Dialog-Baustein reagiert nur auf eigene `close`/`cancel`, sonst
   // schlösse Abbrechen, Escape oder das Erneuern selbst auch den Link-Dialog (React reicht die Ereignisse nach aussen weiter).
   const dialog = lies("components/ui/Dialog.tsx");
-  assert.match(dialog, /onClose=\{\(e\) => \{\s*if \(e\.target === ref\.current\) onClose\(\);/);
+  assert.match(dialog, /onClose=\{\(e\) => \{\s*if \(e\.target === ref\.current && !ref\.current\.open\) onClose\(\);/);
   assert.match(dialog, /onCancel=\{\(e\) => \{\s*if \(e\.target !== ref\.current\) return;/);
   // Der Dialog hat kein `abholungAktiv` mehr.
   assert.ok(!/abholungAktiv/.test(lies("components/spieler/LinkDialog.tsx") + lies("components/team/SpielerLinkDialog.tsx") + lies("components/team/SpielerListe.tsx")), "abholungAktiv ist gefallen");

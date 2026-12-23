@@ -147,6 +147,7 @@ import {
 } from "lucide-react";
 import { DiagrammView, GlyphVorschau } from "@/components/diagramm/DiagrammView";
 import { ROTATIONEN, SPIELER_POSEN, type DiagrammElement } from "@/lib/diagramm";
+import { poseName } from "@/lib/posen";
 import { cn } from "@/lib/cn";
 import type { KategorieSlug } from "@/lib/vocab";
 import {
@@ -4497,12 +4498,18 @@ export default async function Styleguide() {
             grösser - so zeichnet ihn das Manual): das Trikot trägt die Team-Farbe
             (ein konfigurierbarer Fill), Frisur und Hautton werden pro Element
             deterministisch variiert. Der Spieler hat eine wählbare{" "}
-            <strong>Pose</strong>, beide Figuren statt Rotation eine{" "}
-            <strong>Blickrichtung</strong> (links/rechts, Spiegeln). Die beiden{" "}
-            <code>-hinten</code>-Posen zeigen dieselbe Haltung von hinten - damit
-            lässt sich ein Kind darstellen, das vom Betrachter weg (im Diagramm
-            „nach oben") schaut, etwa eine wartende Kolonne. Nur die Frontal-Posen
-            haben diese Variante; die übrigen zeigen die Figur ohnehin im Profil.
+            <strong>Haltung</strong>, beide Figuren statt Rotation eine{" "}
+            <strong>Blickrichtung</strong> (links/rechts, Spiegeln). Eine Haltung
+            gibt es seitlich, von vorne, von hinten oder in mehreren dieser{" "}
+            <strong>Ansichten</strong>; Haltung und Ansicht ergeben zusammen die
+            gespeicherte <code>pose</code>. Die Liste mit Namen steht in{" "}
+            <code>lib/posen.ts</code>. In der Bedienleiste nennt ein Knopf die
+            Haltung und öffnet die <code>HaltungWahl</code>, einen Dialog mit Bild
+            und Name je Haltung - als blosses Bild wären so viele nicht sicher zu
+            benennen. Die Ansichten bleiben daneben als Knopfreihe.
+            Die Haltungen aus dem Spiel sind von Hand gezeichnet; die übrigen
+            rechnet <code>figur-projektion.ts</code> aus Skeletten, mit eigenem
+            Rahmen je Haltung.
             Torwart und Trainer haben je eine feste Standfigur ohne Pose. Die Teile
             der Figuren stehen einmal pro Seite im <code>FigurenSprite</code> des
             (app)-Layouts; eine Figur ist nur ein Verweis darauf mit ihren Farben
@@ -4534,7 +4541,7 @@ export default async function Styleguide() {
                   {el.art === "symbol" && el.typ !== "spieler"
                     ? el.typ
                     : el.art === "symbol"
-                      ? el.pose
+                      ? poseName(el.pose)
                       : ""}
                 </span>
               </div>

@@ -32,7 +32,8 @@ import {
   type FormTyp,
   type PfadTyp,
 } from "@/lib/diagramm";
-import { SYMBOLE } from "@/components/diagramm/symbols";
+import { ANSICHTEN, HALTUNGS_GRUPPEN } from "@/lib/posen";
+import { SYMBOLE, symbolRahmen } from "@/components/diagramm/symbols";
 import { haende, type FigurArt } from "@/components/diagramm/figur";
 import {
   ELEMENT_ERLAUBT,
@@ -72,6 +73,25 @@ export const DiagrammKatalogSchema = z.object({
       posen: z.array(z.string()),
     }),
   ),
+  /** Die Posen der Spieler-Figur nach Haltung: Name, Zweitnamen, Ansichten (#723). */
+  haltungen: z.object({
+    hinweis: z.string(),
+    liste: z.array(
+      z.object({
+        gruppe: z.string(),
+        haltung: z.string(),
+        beschreibung: z.string(),
+        auch: z.array(z.string()),
+        ansichten: z.array(
+          z.object({
+            ansicht: z.enum(ANSICHTEN),
+            pose: z.string(),
+            masse: z.object({ breite: z.number(), hoehe: z.number() }),
+          }),
+        ),
+      }),
+    ),
+  }),
   pfade: z.array(
     z.object({
       typ: z.string(),
@@ -187,6 +207,26 @@ export function baueDiagrammKatalog(): DiagrammKatalog {
         posen: POSEN_TYPEN.has(typ) ? [...SPIELER_POSEN] : [],
       };
     }),
+    haltungen: {
+      hinweis:
+        "Die Haltung einer Spieler-Figur (spieler) setzt «pose» mit einem Wert aus «ansichten». Nennt eine Übung " +
+        "eine Haltung mit einem Namen aus «auch», ist dieselbe gemeint. Fehlt eine Haltung, nimm die " +
+        "ähnlichste und sag dem Trainer, welche du ersetzt hast. «seitlich» blickt nach rechts, mit " +
+        "«spiegeln»: true nach links; «vorne» zeigt die Figur mit Kopf oder Gesicht zum Betrachter, «hinten» von " +
+        "ihm weg. «masse» ist der Rahmen in dieser Haltung und gilt statt der «masse» des Symbols.",
+      liste: HALTUNGS_GRUPPEN.flatMap((gruppe) =>
+        gruppe.haltungen.map((h) => ({
+          gruppe: gruppe.label,
+          haltung: h.label,
+          beschreibung: h.beschreibung,
+          auch: [...h.auch],
+          ansichten: ANSICHTEN.flatMap((ansicht) => {
+            const pose = h.posen[ansicht];
+            return pose ? [{ ansicht, pose, masse: symbolRahmen("spieler", pose) }] : [];
+          }),
+        })),
+      ),
+    },
     pfade: PFAD_TYPEN.map((typ) => ({
       typ,
       beschreibung: PFAD_BESCHREIBUNG[typ],
@@ -205,13 +245,13 @@ export function baueDiagrammKatalog(): DiagrammKatalog {
       hinweis:
         `Ein gehaltenes Leibchen liegt höchstens ${HAND_TOLERANZ} Einheiten neben einer Hand: Mitte der Figur ` +
         "plus dx/dy; mit «spiegeln»: true ist dx umgekehrt, ohne «pose» gilt «stehen». Liegt ein Leibchen " +
-        `näher als ${FIGUR_NAEHE} Einheiten an einer Figur, aber an keiner Hand, meldet KiFu einen Mangel.`,
+        `näher als ${FIGUR_NAEHE} Einheiten an einer Figur, aber an keiner Hand, meldet KiFu einen Mangel. Im Stütz und am Boden hält eine Figur nichts; ihre Posen fehlen hier.`,
       je_figur: [...FIGUR_TYPEN].flatMap((typ) =>
         (POSEN_TYPEN.has(typ) ? SPIELER_POSEN : [null]).map((pose) => ({
           typ,
           pose,
           punkte: haende(typ as FigurArt, pose ?? undefined).map((h) => ({ dx: eineStelle(h.x), dy: eineStelle(h.y) })),
-        })),
+        })).filter((h) => h.punkte.length > 0),
       ),
     },
     material:

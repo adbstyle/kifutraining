@@ -43,7 +43,7 @@ export const diagrammKatalogAbrufen = werkzeug({
   titel: "Diagramm-Katalog",
   beschreibung:
     "Liefert, was ein Feld-Diagramm führen kann: Zeichenfläche und Koordinaten, jedes Symbol mit " +
-    "Rahmenmass, Farbe, Drehbarkeit und Posen, die Hände der Figuren, Pfade, Formen, Text, Farben " +
+    "Rahmenmass, Farbe und Drehbarkeit, die Haltungen und Hände der Figuren, Pfade, Formen, Text, Farben " +
     "und Grenzen, dazu Beispielelemente. Hängt an keinem Konto; einmal abrufen genügt, bevor du " +
     "«uebung_diagramm_setzen» aufrufst.",
   nurLesen: true,

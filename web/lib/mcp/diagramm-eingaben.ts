@@ -26,7 +26,7 @@ export const DiagrammEingabe = z
 /** Was jeder Code bedeutet — für die Beschreibung der Werkzeuge. */
 export const MANGEL_ERKLAERT: Record<BefundCode, string> = {
   aufbau: "das Diagramm oder ein Element ist nicht so aufgebaut, wie KiFu es liest",
-  unbekannt: "ein Typ, eine Farbe, eine Drehung oder eine Pose, die KiFu nicht kennt (erscheint als «?»)",
+  unbekannt: "ein Typ, eine Farbe, eine Drehung oder eine Pose, die KiFu nicht kennt",
   wert: "ein Wert in falscher Form, etwa eine Koordinate, die keine Zahl ist",
   id: "eine Kennung fehlt oder steht doppelt",
   anzahl: "mehr Elemente, als ein Diagramm führen kann",

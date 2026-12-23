@@ -595,6 +595,24 @@ pruefe("Katalog: jedes Symbol wie im Symbol-Register", () => {
   }
 });
 
+pruefe("Katalog: jede Pose steht genau einmal unter ihrer Haltung, mit dem Rahmen der Prüfung (#723)", () => {
+  const ansichten = katalog.haltungen.liste.flatMap((h) => h.ansichten);
+  assert.deepEqual(ansichten.map((a) => a.pose).sort(), [...SPIELER_POSEN].sort());
+  assert.equal(new Set(SPIELER_POSEN).size, SPIELER_POSEN.length, "keine Pose doppelt");
+  const namen = katalog.haltungen.liste.flatMap((h) => [h.haltung, ...h.auch].map((n) => n.toLowerCase()));
+  assert.equal(new Set(namen).size, namen.length, "jeder Name meint genau eine Haltung");
+  for (const { pose, masse } of ansichten) {
+    const figur = (y: number) => mit({ id: "f", art: "symbol", typ: "spieler", x: 800, y, pose }).maengel;
+    assert.deepEqual(codes(figur(Math.ceil(masse.hoehe / 2))), [], `${pose}: Rahmen bündig am Rand`);
+    assert.deepEqual(codes(figur(Math.floor(masse.hoehe / 2) - 1)), ["ragt_hinaus"], `${pose}: Rahmen über dem Rand`);
+  }
+});
+
+pruefe("Leibchen neben einer Figur am Boden ist kein Mangel: Sie hält nichts (#723)", () => {
+  const figur = { id: "f", art: "symbol", typ: "spieler", x: 800, y: 500, pose: "liegestuetz" };
+  assert.deepEqual(codes(mit(figur, { id: "lb", art: "symbol", typ: "leibchen", x: 800, y: 560 }).maengel), []);
+});
+
 pruefe("Katalog: was er wählbar nennt, meldet die Prüfung nicht als wirkungslos - und umgekehrt", () => {
   const wirkungslos = (element: object, angabe: string) =>
     mit(element).maengel.some((b) => b.code === "wirkungslos" && b.angabe === angabe);
@@ -624,7 +642,7 @@ pruefe("Katalog: die Hände je Figur und Pose tragen ein Leibchen ohne Mangel, g
   const je = katalog.haende.je_figur;
   assert.deepEqual(
     je.map((h) => `${h.typ}/${h.pose}`),
-    [...FIGUR_TYPEN].flatMap((t) => (POSEN_TYPEN.has(t) ? SPIELER_POSEN.map((p) => `${t}/${p}`) : [`${t}/null`])),
+    [...FIGUR_TYPEN].flatMap((t) => (POSEN_TYPEN.has(t) ? SPIELER_POSEN.filter((p) => haende("spieler", p).length > 0).map((p) => `${t}/${p}`) : [`${t}/null`])),
   );
   assert.deepEqual(haende("spieler", undefined), haende("spieler", "stehen"), "ohne «pose» gilt «stehen»");
   for (const h of je) {

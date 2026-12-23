@@ -9,6 +9,7 @@
  */
 
 import { dv } from "./diagramm-farben";
+import { SPIELER_POSEN, type SpielerPose } from "./posen";
 
 /** Logische Zeichenfläche: 16:10 wie die SFV-Manual-Diagramme. */
 export const FLAECHE = { breite: 1600, hoehe: 1000 } as const;
@@ -73,23 +74,8 @@ export const FIGUR_TYPEN: ReadonlySet<SymbolTyp> = new Set(["spieler", "torwart"
  *  je eine feste Standfigur, eine gespeicherte Pose bliebe dort wirkungslos. */
 export const POSEN_TYPEN: ReadonlySet<SymbolTyp> = new Set(["spieler"]);
 
-/** Wählbare Posen des Feldspielers. Torwart und Trainer haben je eine feste
- *  Standfigur.
- *  Die „-hinten"-Posen zeigen dieselbe Haltung von hinten (Kind schaut vom
- *  Betrachter weg, im Diagramm also „nach oben") — im Manual die Blickrichtung
- *  wartender Kolonnen. Nur die beiden Frontal-Posen haben eine Rückansicht; die
- *  übrigen zeigen die Figur ohnehin im Profil. */
-export const SPIELER_POSEN = [
-  "stehen",
-  "stehen-hinten",
-  "laufen",
-  "laufen-hinten",
-  "dribbeln",
-  "passen",
-  "schiessen",
-  "graetschen",
-] as const;
-export type SpielerPose = (typeof SPIELER_POSEN)[number];
+// Die wählbaren Posen des Feldspielers samt Namen stehen in `lib/posen.ts`.
+export { SPIELER_POSEN, type SpielerPose };
 
 /** Richtungsbehaftete (drehbare) Elemente — Figuren nutzen stattdessen
  *  Blickrichtung (Spiegeln), nicht Rotation (Story #51 / Epic #47). */
