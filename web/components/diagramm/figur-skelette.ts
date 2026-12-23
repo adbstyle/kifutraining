@@ -118,13 +118,18 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
   },
   schulterbruecke: {
     lage: "boden",
-    schulter: p(18, 20), huefte: p(-20, 58), kopf: p(62, 28),
-    arme: beide([-8, 8], [-34, 7], 26),
-    beine: beide([-54, 64], [-58, 14], 11),
+    // Seitlich fällt der Rumpf flach ab und die Knie liegen klar vor der Hüfte,
+    // sonst sieht es nach Rückenlage mit angezogenen Knien aus.
+    schulter: p(34, 17), huefte: p(-10, 48), kopf: p(77, 25),
+    arme: beide([4, 8], [-22, 7], 26),
+    beine: beide([-54, 66], [-62, 14], 11),
     zehen: p(-1, -0.3),
     neigung: { vorne: 32, hinten: 38 },
     kopfEbene: { hinten: 6 },
-    frontal: { arme: beide([-2, 8], [-20, 7], 44, 50), beine: beide([-54, 64], [-58, 14], 16, 20) },
+    frontal: {
+      schulter: p(18, 20), huefte: p(-20, 58), kopf: p(62, 28),
+      arme: beide([-2, 8], [-20, 7], 44, 50), beine: beide([-54, 64], [-58, 14], 16, 20),
+    },
     kopflage: kopf(
       { ansicht: "profil", drehung: 92, spiegeln: true },
       { vorne: { ansicht: "vorne", drehung: 180 }, hinten: { ansicht: "vorne" } },
@@ -146,13 +151,15 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
     arme: beide([18, 36], [50, 7], 24),
     beine: beide([-64, 56], [-86, 14], 12),
     zehen: p(1, -0.25),
-    neigung: { vorne: 20, hinten: 8 },
+    neigung: { vorne: 20, hinten: 22 },
     kopfEbene: { vorne: -4 },
     frontal: { arme: beide([18, 36], [50, 7], 34, 42), beine: beide([-64, 56], [-86, 14], 26, 34) },
-    nurHinten: { kopf: p(4, 34) },
+    // Von hinten zeigt der Kopf nur Haar: Ein Gesicht zwischen den Beinen liest
+    // man als Ansicht von vorne.
+    nurHinten: { kopf: p(14, 30), beine: beide([-64, 56], [-86, 14], 20, 26) },
     kopflage: kopf(
       { ansicht: "profil", drehung: 130 },
-      { vorne: { ansicht: "hinten", drehung: 180 }, hinten: { ansicht: "vorne", drehung: 180 } },
+      { vorne: { ansicht: "hinten", drehung: 180 }, hinten: { ansicht: "hinten", drehung: 180 } },
     ),
   },
   krebsgang: {
@@ -201,7 +208,9 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
     arme: { l: [p(-20, 14, 26), p(-24, 38, 4)], r: [p(-20, 14, -28), p(-26, 40, -8)] },
     beine: beide([-76, 12], [-110, 11], 11),
     zehen: p(-0.1, 1),
-    neigung: { vorne: 42, hinten: 42 },
+    // Von hinten flach gesehen: Die Sohlen stehen vorne, das Gesicht liegt
+    // dahinter. Von weiter oben sähe es aus, als sässe die Figur.
+    neigung: { vorne: 42, hinten: 24 },
     kopfEbene: { hinten: 6 },
     frontal: { arme: beide([-4, 9], [-10, 7], 42, 62), beine: beide([-76, 11], [-112, 10], 14, 18) },
     kopflage: kopf(
@@ -267,7 +276,12 @@ export const SKELETTE: Record<SkelettHaltung, Skelett> = {
     arme: beide([2, 64], [8, 44], 28),
     beine: beide([4, 11], [-36, 10], 12),
     zehen: p(-1, -0.1),
-    wendung: { vorne: 50, hinten: 50 },
+    // Beide Unterschenkel müssen zu sehen sein, sonst wirkt es wie ein
+    // Ausfallschritt: darum stark gedreht, von weiter oben und mit Abstand
+    // zwischen den Knien. Die Hände bleiben oben, damit sie nichts verdecken.
+    neigung: { vorne: 34, hinten: 28 },
+    wendung: { vorne: 75, hinten: 65 },
+    frontal: { arme: beide([-6, 70], [6, 56], 32, 26), beine: beide([4, 11], [-38, 10], 22, 26) },
     kopflage: AUFRECHT,
   },
   huepfen: {
