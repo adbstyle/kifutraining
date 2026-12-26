@@ -23,12 +23,15 @@ export async function sicher<T>(aktion: () => Promise<PlanungAntwort<T>>): Promi
 
 export const istOhneAntwort = (r: SichereAntwort<unknown>) => "ohneAntwort" in r;
 
+/** Lehnt ab, wenn der Server nicht erreichbar ist. */
+const erreiche = () => fetch("/favicon.ico", { method: "HEAD", cache: "no-store" });
+
 /** Wartet, bis der Server wieder erreichbar ist. Nötig vor `router.refresh()`:
  *  Ohne Verbindung wechselt Next.js sonst zur Fehlerseite des Browsers. */
 export async function sobaldErreichbar(): Promise<void> {
   for (;;) {
     try {
-      await fetch("/favicon.ico", { method: "HEAD", cache: "no-store" });
+      await erreiche();
       return;
     } catch {
       await new Promise((weiter) => setTimeout(weiter, 4000));
@@ -39,18 +42,24 @@ export async function sobaldErreichbar(): Promise<void> {
 /** Zuteilungen vom Brett, die noch unterwegs sind oder deren Ergebnis noch kein
  *  Stand vom Server enthält. Überlebt das Verlassen des Bretts: «Zurück» im
  *  Browser zeigt die Seite aus dem Speicher, und nur so weiss das neue Brett,
- *  dass sie überholt ist. Lehnt nie ab. `getrennt`: Die Kette wartet auf die
- *  Verbindung, das kann beliebig lange dauern. */
-export const ausstehend: { kette: Promise<void> | null; getrennt: boolean } = { kette: null, getrennt: false };
+ *  dass sie überholt ist. Lehnt nie ab. */
+export const ausstehend: { kette: Promise<void> | null } = { kette: null };
 
-/** Wartet, bis die Zuteilungen gespeichert sind; `false`, wenn die Verbindung weg ist. */
+/** Wartet, bis die Zuteilungen gespeichert sind. Dauert das, fragt es den Server
+ *  selbst: `false`, wenn er nicht erreichbar ist (die Kette wartet dann beliebig
+ *  lange auf die Verbindung). */
 async function zuteilungenGespeichert(): Promise<boolean> {
-  let offen = ausstehend.kette !== null;
-  const ende = ausstehend.kette?.then(() => {
-    offen = false;
-  });
-  while (offen && !ausstehend.getrennt) await Promise.race([ende, new Promise((weiter) => setTimeout(weiter, 200))]);
-  return !offen;
+  const { kette } = ausstehend;
+  if (!kette) return true;
+  const fertig = kette.then(() => true);
+  for (;;) {
+    if (await Promise.race([fertig, new Promise<false>((weiter) => setTimeout(() => weiter(false), 1000))])) return true;
+    try {
+      await erreiche();
+    } catch {
+      return false;
+    }
+  }
 }
 
 /** Eine Aktion aus einem Dialog der Kaderplanung: läuft, sobald die Zuteilungen

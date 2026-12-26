@@ -133,11 +133,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
       kette.current = kette.current.then(async () => {
         const r = await sicher(aktion);
         if (!r.ok) melde(r.error);
-        if (istOhneAntwort(r)) {
-          ausstehend.getrennt = true;
-          await sobaldErreichbar();
-          ausstehend.getrennt = false;
-        }
+        if (istOhneAntwort(r)) await sobaldErreichbar();
         laufend.current -= 1;
         clearTimeout(uhr.current);
         if (laufend.current === 0 && offenesBrett.current)
