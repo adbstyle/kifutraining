@@ -27,18 +27,20 @@ nächste. In der ersten Option stehen dann schon alle heutigen Teams mit ihren S
 Trainer:innen und Kadern, geordnet nach Alterskategorie; von da aus teilt man um. Steht eine Option
 ohne Teams da, holt „Heutigen Stand übernehmen" sie alle auf einmal.
 
-Die Saison steht über dem Brett. „Saison ändern" gilt für alle Optionen: Die Teams behalten ihre
+Die Saison steht unter den Reitern. „Saison ändern" gilt für alle Optionen: Die Teams behalten ihre
 Alterskategorie, die Jahrgänge verschieben sich.
 
-Eine Planung kann beliebig viele weitere Optionen führen, etwa für zwei mögliche Zusammensetzungen. Die Optionen stehen über dem Brett
-nebeneinander, für Verwaltung und Bearbeitende mit dem Zusatz „freigegeben" oder „nicht
-freigegeben".
+Eine Planung kann beliebig viele weitere Optionen führen, etwa für zwei mögliche
+Zusammensetzungen. Jede Option ist ein Reiter über dem Brett. Darunter steht, was für die offene
+gilt: für Verwaltung und Bearbeitende, ob sie freigegeben ist, und für die Verwaltung „Option
+freigeben" bzw. „Freigabe zurücknehmen" und „Option übernehmen".
 
-„Neue Option" geht von einer bestehenden Option aus oder vom heutigen Stand der Teams, die man dabei
-auswählt. Eine Kopie übernimmt Teams, Angaben, Reihenfolge, Zuteilungen und Kader und ist danach
-unabhängig; vom heutigen Stand erhalten Teams die Alterskategorie, die sie in der Planung zuletzt
-hatten. Eine neue Option ist nie freigegeben. Optionen lassen sich umbenennen und
-bis auf die letzte löschen, die ganze Planung nur von der Verwaltung; beides verlangt eine
+„Option erstellen" oben auf der Seite geht von einer bestehenden Option aus oder vom heutigen Stand
+der Teams, die man dabei auswählt. Eine Kopie übernimmt Teams, Angaben, Reihenfolge, Zuteilungen und
+Kader und ist danach unabhängig; vom heutigen Stand erhalten Teams die Alterskategorie, die sie in
+der Planung zuletzt hatten. Eine neue Option ist nie freigegeben. Umbenennen lassen sich Optionen
+hinter den drei Punkten der Seite, dort lassen sie sich auch bis auf die letzte löschen,
+die ganze Planung nur von der Verwaltung; beides verlangt eine
 Bestätigung und lässt die Teams des Vereins, wie sie sind.
 
 ## Geplante Teams

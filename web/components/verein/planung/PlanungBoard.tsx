@@ -42,7 +42,7 @@ import { NameDialog, PlatzhalterDialog, Rueckfrage, TeamDialog } from "./Dialoge
 import { Ablage, Personenliste, TeamKarte, ortSchluessel, type Sicht, type TeamAktionen } from "./TeamKarte";
 import type { ZeilenAktionen } from "./PersonZeile";
 import { ZuteilenDialog } from "./ZuteilenDialog";
-import { istOhneAntwort, sicher, sobaldErreichbar, usePlanungAktion } from "./usePlanungAktion";
+import { ausstehend, istOhneAntwort, sicher, sobaldErreichbar, usePlanungAktion } from "./usePlanungAktion";
 
 type Offen =
   | { art: "zuteilen"; auswahl: Auswahl[]; einzeln: boolean }
@@ -57,10 +57,6 @@ type Offen =
 /** So lange nach der letzten Änderung lädt die Seite den Stand vom Server nach
  *  (auch, was andere inzwischen geplant haben). */
 const NACHLADEN_MS = 3000;
-/** Änderungen, deren Ergebnis noch kein Stand vom Server enthält. Überlebt das
- *  Verlassen des Bretts: «Zurück» im Browser zeigt die Seite aus dem Speicher,
- *  und nur so weiss das neue Brett, dass sie überholt ist. */
-let ungeladen: Promise<void> | null = null;
 
 /** Eine leere Option mit allen heutigen Teams füllen (#733 AK 2). */
 function HeutigerStand({ option }: { option: string }) {
@@ -110,7 +106,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   const letzterStand = useRef(vomServer);
   useEffect(() => {
     if (laufend.current > 0) return;
-    if (letzterStand.current !== vomServer) ungeladen = null;
+    if (letzterStand.current !== vomServer) ausstehend.kette = null;
     letzterStand.current = vomServer;
     uebernimm(vomServer);
     setHoertAuf({});
@@ -120,7 +116,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   // für «Zurück».
   const offenesBrett = useRef(false);
   useEffect(() => {
-    const nachladen = () => ungeladen?.then(() => router.refresh());
+    const nachladen = () => ausstehend.kette?.then(() => router.refresh());
     offenesBrett.current = true;
     nachladen();
     return () => {
@@ -143,7 +139,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
         if (laufend.current === 0 && offenesBrett.current)
           uhr.current = setTimeout(() => router.refresh(), r.ok ? NACHLADEN_MS : 0);
       });
-      ungeladen = kette.current;
+      ausstehend.kette = kette.current;
     },
     [melde, router],
   );

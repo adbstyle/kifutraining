@@ -314,6 +314,19 @@ begin
 end;
 $$;
 
+-- Die Sperre zuerst und nur einmal: Im WHERE lief sie je Zeile und scheiterte,
+-- sobald andere Vereine auch planen.
+create or replace function verein_planung_loeschen(p_verein uuid) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_planung uuid;
+begin
+  perform nur_in_der_anwendung();
+  v_planung := planung_verein_sperren(p_verein, true);
+  delete from planungen where id = v_planung;
+end;
+$$;
+
 create function verein_planung_saison_setzen(p_verein uuid, p_saison integer) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare

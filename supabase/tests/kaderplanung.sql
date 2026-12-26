@@ -285,6 +285,10 @@ begin
   perform pg_temp.als(pg_temp.id('wverw'));
   perform verein_planung_anlegen(pg_temp.id('w'), 'A', 2027);
   perform pg_temp.pruefe((select count(distinct t->>'name') from jsonb_array_elements(verein_planung_lesen(pg_temp.id('w'), null)->'details'->0->'teams') t) = 4, 'Altdubletten kommen mit');
+  -- Löschen geht auch, wenn mehrere Vereine planen und der andere später begann.
+  perform pg_temp.zurueck();
+  update planungen set id = id where verein_id = pg_temp.id('v');
+  perform pg_temp.als(pg_temp.id('wverw'));
   perform verein_planung_loeschen(pg_temp.id('w'));
   perform pg_temp.zurueck();
   delete from teams where verein_id = pg_temp.id('w') and id <> pg_temp.id('tw');

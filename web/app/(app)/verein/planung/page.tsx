@@ -5,7 +5,7 @@ import { Leerzustand } from "@/components/ui";
 import { VereinSeite } from "@/components/verein/VereinSeite";
 import { PlanungAnlegen } from "@/components/verein/planung/PlanungAnlegen";
 import { PlanungBoard } from "@/components/verein/planung/PlanungBoard";
-import { OptionenWahl, PlanungAktionen } from "@/components/verein/planung/PlanungKopf";
+import { OptionenTabs, PlanungAktionen } from "@/components/verein/planung/PlanungKopf";
 import { ladePlanung } from "@/lib/kern/planung";
 import { saisonAuswahl } from "@/lib/planung";
 import { getMeinVereinOderWurf } from "@/lib/queries/verein";
@@ -54,7 +54,7 @@ export default async function KaderplanungSeite({ searchParams }: { searchParams
       seite={VEREIN_SEITEN.planung}
       aktionen={<PlanungAktionen key={option} planung={planung} option={option} vereinId={verein.id} saisons={saisonAuswahl(new Date(), planung.saison)} />}
     >
-      <OptionenWahl planung={planung} option={option} />
+      <OptionenTabs key={`tabs-${option}`} planung={planung} option={option} vereinId={verein.id} />
       <PlanungBoard key={option} planung={planung} option={option} vereinId={verein.id} jahr={jahr} />
     </VereinSeite>
   );

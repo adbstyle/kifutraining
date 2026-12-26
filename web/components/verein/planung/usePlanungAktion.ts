@@ -36,7 +36,15 @@ export async function sobaldErreichbar(): Promise<void> {
   }
 }
 
-/** Eine Aktion aus einem Dialog der Kaderplanung: läuft, meldet einen Fehler im
+/** Zuteilungen vom Brett, die noch unterwegs sind oder deren Ergebnis noch kein
+ *  Stand vom Server enthält. Überlebt das Verlassen des Bretts: «Zurück» im
+ *  Browser zeigt die Seite aus dem Speicher, und nur so weiss das neue Brett,
+ *  dass sie überholt ist. Lehnt nie ab. */
+export const ausstehend: { kette: Promise<void> | null } = { kette: null };
+
+/** Eine Aktion aus einem Dialog der Kaderplanung: läuft, sobald die Zuteilungen
+ *  vom Brett gespeichert sind (sonst überholte sie diese: Ein entferntes Team
+ *  liesse sie scheitern, und einer Kopie fehlten sie), meldet einen Fehler im
  *  Dialog und lädt bei Erfolg die Seite nach. Ist die Seite überholt (`feld`
  *  «planung»), lädt sie ebenso nach; der Satz bleibt stehen. Blieb die Antwort
  *  aus, schliesst der Dialog: Ein zweiter Versuch legte sonst womöglich doppelt
@@ -53,6 +61,7 @@ export function usePlanungAktion(onClose: () => void) {
     fuehreAus<T>(aktion: () => Promise<PlanungAntwort<T>>, beiErfolg: (wert: T) => void) {
       setFehler(null);
       startTransition(async () => {
+        await ausstehend.kette;
         const r = await sicher(aktion);
         if (istOhneAntwort(r)) {
           onClose();

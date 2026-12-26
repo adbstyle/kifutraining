@@ -355,8 +355,8 @@ export function OptionDialog({
 
   return (
     <FormDialog
-      titel="Neue Option"
-      knopf="Anlegen"
+      titel="Option erstellen"
+      knopf="Erstellen"
       breit
       pending={pending}
       fehler={amFeld ? null : fehler?.text}
