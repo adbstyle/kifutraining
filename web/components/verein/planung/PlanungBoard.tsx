@@ -327,7 +327,16 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <FilterSuche label="Personen durchsuchen" initial={filter.suche} bereinige={bereinigeSuche} onCommit={(suche) => setzeFilter({ suche: bereinigeSuche(suche) })} />
+        <FilterSuche
+          label="Personen durchsuchen"
+          initial={filter.suche}
+          bereinige={bereinigeSuche}
+          onCommit={(eingabe) => {
+            // Ein Leerzeichen mehr ist keine neue Suche und hebt keine Auswahl auf.
+            const suche = bereinigeSuche(eingabe);
+            if (suche !== filter.suche) setzeFilter({ suche });
+          }}
+        />
         <FilterKnopf label="Personen" wert={filter.art && ART_TEXT[filter.art]} panelClassName="w-max min-w-56">
           <div role="radiogroup" aria-label="Personen" className="flex flex-col">
             {([null, "spieler", "trainer"] as const).map((a) => (
