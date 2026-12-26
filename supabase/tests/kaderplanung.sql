@@ -289,6 +289,10 @@ begin
   perform pg_temp.zurueck();
   perform pg_temp.pruefe(exists (select 1 from planung_teams pt join planung_optionen o on o.id = pt.option_id join planungen p on p.id = o.planung_id
                                   where p.verein_id = pg_temp.id('w') and pt.kategorie is null), 'ein Team ohne erkannte Kategorie');
+  perform pg_temp.als(pg_temp.id('wverw'));
+  perform verein_planung_team_aendern((t->>'id')::uuid, 'Flöhe', null)
+     from jsonb_array_elements(verein_planung_lesen(pg_temp.id('w'), null)->'details'->0->'teams') t where t->>'name' = 'Flöhe';
+  perform pg_temp.zurueck();
   perform pg_temp.pruefe(not exists (select 1 from planung_angaben a join planungen p on p.id = a.planung_id
                                       where p.verein_id = pg_temp.id('w') and a.kategorie is null), 'nicht erkannt gilt nicht als ausdrücklich keine');
   -- Löschen geht auch, wenn mehrere Vereine planen und der andere später begann.

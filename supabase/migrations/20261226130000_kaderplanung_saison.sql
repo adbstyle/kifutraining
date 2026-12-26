@@ -100,10 +100,14 @@ begin
 end;
 $$;
 
+-- «Ohne Alterskategorie» merkt sie sich nur, wo vorher eine stand: Nicht erkannt
+-- ist nicht «ausdrücklich keine», dort gilt später ein neuer Vorschlag.
 create function planung_angaben_merken(p_planung uuid, p_team uuid, p_kategorie text) returns void
 language sql set search_path = public, pg_temp as $$
   insert into planung_angaben (planung_id, team_id, kategorie)
-  select p_planung, p_team, p_kategorie where p_team is not null
+  select p_planung, p_team, p_kategorie
+   where p_team is not null
+     and (p_kategorie is not null or exists (select 1 from planung_angaben where planung_id = p_planung and team_id = p_team))
   on conflict (planung_id, team_id) do update set kategorie = excluded.kategorie;
 $$;
 
@@ -182,9 +186,8 @@ declare
 begin
   -- Alle auf einmal, aufsteigend (Sperrordnung).
   perform sperre_teams(v_teams);
-  for r in select x.id, x.name, x.kategorie, x.gemerkt
-             from (select t.id, t.name, case when a.team_id is null then planung_kategorie_vorschlag(t.id) else a.kategorie end as kategorie,
-                          a.team_id is not null as gemerkt
+  for r in select x.id, x.name, x.kategorie
+             from (select t.id, t.name, case when a.team_id is null then planung_kategorie_vorschlag(t.id) else a.kategorie end as kategorie
                      from teams t left join planung_angaben a on a.planung_id = p_planung and a.team_id = t.id
                     where t.id = any(v_teams)) x
              left join planung_kategorien() k on k.kategorie = x.kategorie
@@ -198,10 +201,6 @@ begin
       v_name := left(r.name, 55) || ' (' || n || ')';
     end loop;
     perform planung_team_einfuegen(p_planung, p_option, r.id, v_name, r.kategorie);
-    -- Nicht erkannt ist nicht «ausdrücklich keine»: Später gilt ein neuer Vorschlag.
-    if r.kategorie is null and not r.gemerkt then
-      delete from planung_angaben where planung_id = p_planung and team_id = r.id;
-    end if;
   end loop;
 end;
 $$;
