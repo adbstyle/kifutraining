@@ -418,15 +418,20 @@ declare
   v_planung uuid;
   v_name text := spieler_text_bereinigt(p_name);
   v_team uuid;
+  v_vorher text;
 begin
   perform nur_in_der_anwendung();
   v_planung := planung_team_sperren(p_planungsteam);
+  select kategorie into v_vorher from planung_teams where id = p_planungsteam;
   if v_name is null or char_length(v_name) not between 1 and 60 or not planung_kategorie_gueltig(p_kategorie) then
     raise exception 'PLANUNG_ANGABEN_UNGUELTIG';
   end if;
   update planung_teams set name = v_name, kategorie = p_kategorie
    where id = p_planungsteam returning team_id into v_team;
-  perform planung_angaben_merken(v_planung, v_team, p_kategorie);
+  -- Wer nur umbenennt, hat über die Kategorie nichts entschieden.
+  if p_kategorie is distinct from v_vorher then
+    perform planung_angaben_merken(v_planung, v_team, p_kategorie);
+  end if;
 exception when unique_violation then
   raise exception 'PLANUNG_NAME_TEAM';
 end;
@@ -644,7 +649,9 @@ begin
      and not exists (select 1 from planung_kader o where o.planung_team_id = zt.id and o.kader_id = q.kader_id);
   update planung_teams z set basis = planung_abbild(z.team_id)
     from planung_teams q where q.option_id = p_option and z.team_id = q.team_id;
-  perform planung_angaben_merken(v_planung, team_id, kategorie) from planung_teams where option_id = p_option and kategorie is not null;
+  perform planung_angaben_merken(v_planung, team_id, kategorie) from planung_teams pt
+   where option_id = p_option
+     and (kategorie is not null or exists (select 1 from planung_angaben a where a.planung_id = v_planung and a.team_id = pt.team_id));
 
   -- Die Folgen, je Team in der Reihenfolge der Option.
   v_neu := '[]';

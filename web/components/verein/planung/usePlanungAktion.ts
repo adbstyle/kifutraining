@@ -23,8 +23,8 @@ export async function sicher<T>(aktion: () => Promise<PlanungAntwort<T>>): Promi
 
 export const istOhneAntwort = (r: SichereAntwort<unknown>) => "ohneAntwort" in r;
 
-/** Lehnt ab, wenn der Server nicht erreichbar ist. */
-const erreiche = (signal?: AbortSignal) => fetch("/favicon.ico", { method: "HEAD", cache: "no-store", signal });
+/** Lehnt ab, wenn der Server nicht erreichbar ist oder 20 Sekunden schweigt. */
+const erreiche = () => fetch("/favicon.ico", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(20_000) });
 
 /** Wartet, bis der Server wieder erreichbar ist. Nötig vor `router.refresh()`:
  *  Ohne Verbindung wechselt Next.js sonst zur Fehlerseite des Browsers. */
@@ -55,7 +55,7 @@ async function zuteilungenGespeichert(): Promise<boolean> {
   for (;;) {
     if (await Promise.race([fertig, new Promise<false>((weiter) => setTimeout(() => weiter(false), 1000))])) return true;
     try {
-      await Promise.race([fertig, erreiche(AbortSignal.timeout(15_000))]);
+      await Promise.race([fertig, erreiche()]);
     } catch {
       return false;
     }
