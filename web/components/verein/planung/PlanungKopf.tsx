@@ -220,7 +220,7 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
 export function OptionenWahl({ planung, option }: { planung: Planung; option: string }) {
   return (
     <nav aria-label="Optionen der Planung" className="mt-4 mb-4 flex flex-wrap items-center gap-2">
-      <span className="type-label-large text-on-surface">Saison {saisonText(planung.saison)}</span>
+      <span className="type-title-small mr-1 text-on-surface">Saison {saisonText(planung.saison)}</span>
       {planung.optionen.map((o) => (
         <Link
           key={o.id}
