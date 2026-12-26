@@ -13,7 +13,7 @@ import {
   type PlanungAntwort,
 } from "@/lib/actions/planung";
 import {
-  PLANUNG_KATEGORIEN,
+  type PlanungKategorie,
   PLANUNG_NAME_MAX,
   jahrgaengeText,
   kategorieText,
@@ -165,11 +165,14 @@ function nameProblem(name: string, max: number): string | null {
   return n.length > max ? `Höchstens ${max} Zeichen.` : null;
 }
 
-const kategorieOptionen = PLANUNG_KATEGORIEN.map((k) => ({
-  value: k,
-  label: k,
-  group: k.startsWith("FF-") ? "Juniorinnen" : k === "G" || k === "F" || k === "E" ? "Kinderfussball" : "Juniorenfussball",
-}));
+// Wie im SFV: FF-7 bis FF-11 sind Kinderfussball, erst ab FF-14 beginnt der
+// Juniorinnenfussball.
+const KATEGORIE_GRUPPEN: [string, PlanungKategorie[]][] = [
+  ["Kinderfussball", ["G", "F", "E", "FF-7", "FF-9", "FF-11"]],
+  ["Juniorenfussball", ["D", "C", "B", "A"]],
+  ["Juniorinnenfussball", ["FF-14", "FF-17", "FF-21"]],
+];
+const kategorieOptionen = KATEGORIE_GRUPPEN.flatMap(([group, ks]) => ks.map((k) => ({ value: k, label: k, group })));
 
 const OHNE = "ohne";
 

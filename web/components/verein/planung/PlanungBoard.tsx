@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterChip, Leerzustand } from "@/components/ui";
+import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterChip, FilterKnopf, Leerzustand, Radio } from "@/components/ui";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import {
   aendereBesetzungAktion,
@@ -58,6 +58,8 @@ type Offen =
  *  (auch, was andere inzwischen geplant haben). */
 const NACHLADEN_MS = 3000;
 
+const ART_TEXT: Record<PersonArt, string> = { spieler: "Spieler:innen", trainer: "Trainer:innen" };
+
 /** Eine leere Option mit allen heutigen Teams füllen (#733 AK 2). */
 function HeutigerStand({ option }: { option: string }) {
   const melde = useSnackbar();
@@ -88,6 +90,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   const [teams, setTeams] = useState(vomServer);
   const [hoertAuf, setHoertAuf] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState<PlanFilter>(KEIN_FILTER);
+  const artName = useId();
   const [auswahl, setAuswahl] = useState<Map<string, Auswahl>>(new Map());
   const [ziehart, setZiehart] = useState<Zuteilart>("verschieben");
   const [offen, setOffen] = useState<Offen | null>(null);
@@ -308,13 +311,20 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <ChoiceChipGroup ariaLabel="Personen">
-          {([null, "spieler", "trainer"] as const).map((a) => (
-            <ChoiceChip key={a ?? "alle"} selected={filter.art === a} onSelect={() => setzeFilter({ art: a })}>
-              {a === null ? "Alle" : a === "spieler" ? "Spieler:innen" : "Trainer:innen"}
-            </ChoiceChip>
-          ))}
-        </ChoiceChipGroup>
+        <FilterKnopf label="Personen" wert={filter.art && ART_TEXT[filter.art]} panelClassName="w-max min-w-56">
+          <div role="radiogroup" aria-label="Personen" className="flex flex-col">
+            {([null, "spieler", "trainer"] as const).map((a) => (
+              <Radio
+                key={a ?? "alle"}
+                name={artName}
+                label={a === null ? "Alle" : ART_TEXT[a]}
+                checked={filter.art === a}
+                onChange={() => setzeFilter({ art: a })}
+                className="state w-full px-3 py-1.5"
+              />
+            ))}
+          </div>
+        </FilterKnopf>
         <AuswahlFilter
           label="Jahrgang"
           options={vorhandene.map((j) => ({ value: String(j), label: String(j) }))}

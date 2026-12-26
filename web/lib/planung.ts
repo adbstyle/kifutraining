@@ -9,7 +9,7 @@ import { aufzaehlung } from "@/lib/spieler";
 import { VEREIN_TEAMS_MAX } from "@/lib/verein";
 
 /** Zwilling der Funktion `planung_kategorien`: G bis A und die
- *  Juniorinnen-Kategorien des SFV (#733 AK 6). Ihre Jahrgänge rechnet die
+ *  FF-Kategorien des SFV (#733 AK 6). Ihre Jahrgänge rechnet die
  *  Datenbank aus der Saison der Planung; hier stehen sie nicht noch einmal. */
 export const PLANUNG_KATEGORIEN = ["G", "F", "E", "D", "C", "B", "A", "FF-7", "FF-9", "FF-11", "FF-14", "FF-17", "FF-21"] as const;
 export type PlanungKategorie = (typeof PLANUNG_KATEGORIEN)[number];
@@ -334,7 +334,7 @@ export function jahrgaengeText(jahrgaenge: number[]): string {
 }
 
 /** Für die Vorlesehilfe und die Auswahl: was die Kategorie ist. */
-export const kategorieText = (k: string) => (k.startsWith("FF-") ? `Juniorinnen ${k}` : `Kategorie ${k}`);
+export const kategorieText = (k: string) => `Kategorie ${k}`;
 
 export const personenZahl = (n: number) => `${n} ${n === 1 ? "Person" : "Personen"}`;
 export const spielerZahl = (n: number) => `${n} Spieler:in${n === 1 ? "" : "nen"}`;
