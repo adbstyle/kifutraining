@@ -94,10 +94,12 @@ Fa"). Gehört ein Jahrgang nicht zum Team, steht „Jahrgang passt nicht" dabei;
 nichts. Eine Trainer:in, die den Verein verlassen hat, bleibt mit dem Hinweis „nicht mehr im Verein"
 in ihren geplanten Teams.
 
-Über dem Brett grenzt man auf Spieler:innen oder Trainer:innen, auf Jahrgänge und auf einen Status
-ein: „Hört auf", „Vakant" (gesuchte Trainer:innen) oder „Nicht erfasst" (nicht erfasste Spieler:innen).
-Mehrere Status oder Jahrgänge gelten als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. Die Zahlen bei Teams und Kadern
-nennen immer alle, nicht nur die eingegrenzten.
+Über dem Brett sucht man mit „Personen durchsuchen" nach Namen (Teile genügen, in beliebiger Reihenfolge,
+ohne Gross- und Kleinschreibung und Akzente) und grenzt auf Spieler:innen oder Trainer:innen, auf
+Jahrgänge und auf einen Status ein. Alles gilt zusammen. Status sind „Hört auf", „Vakant" (gesuchte
+Trainer:innen) und „Nicht erfasst" (nicht erfasste Spieler:innen); mehrere Status oder Jahrgänge gelten
+als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. Die Zahlen bei Teams und
+Kadern nennen immer alle, nicht nur die eingegrenzten.
 
 ## Kader
 

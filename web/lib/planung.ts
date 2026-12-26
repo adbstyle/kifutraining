@@ -6,6 +6,7 @@
 //
 // REIN: keine Server-Importe — `check:planung` lädt diese Datei mit tsx.
 import { aufzaehlung } from "@/lib/spieler";
+import { falteSuchtext } from "@/lib/team-spielerliste";
 import { VEREIN_TEAMS_MAX } from "@/lib/verein";
 
 /** Zwilling der Funktion `planung_kategorien`: G bis A und die
@@ -314,14 +315,22 @@ export function hatStatus(p: PlanPerson, s: PlanStatus): boolean {
 /** Das Wort an der Plakette eines freien Eintrags. */
 export const platzhalterText = (art: PersonArt) => PLAN_STATUS[art === "spieler" ? "nicht_erfasst" : "vakant"].toLowerCase();
 
-export type PlanFilter = { art: PersonArt | null; jahrgaenge: number[]; status: PlanStatus[] };
-export const KEIN_FILTER: PlanFilter = { art: null, jahrgaenge: [], status: [] };
-export const filterAktiv = (f: PlanFilter) => f.art !== null || f.jahrgaenge.length > 0 || f.status.length > 0;
+export type PlanFilter = { suche: string; art: PersonArt | null; jahrgaenge: number[]; status: PlanStatus[] };
+export const KEIN_FILTER: PlanFilter = { suche: "", art: null, jahrgaenge: [], status: [] };
+export const filterAktiv = (f: PlanFilter) => f.suche !== "" || f.art !== null || f.jahrgaenge.length > 0 || f.status.length > 0;
+
+/** Kommt jedes gesuchte Wort im Namen vor? Ohne Gross/Klein und Akzente, so
+ *  findet sich eine Person auch mit «Nachname Vorname». */
+export function namePasst(name: string, suche: string): boolean {
+  const gefaltet = falteSuchtext(name);
+  return falteSuchtext(suche).split(" ").every((wort) => gefaltet.includes(wort));
+}
 
 /** Ein Jahrgang grenzt auf Spieler:innen ein: Trainer:innen haben keinen.
  *  Mehrere Status gelten als «oder», wie mehrere Jahrgänge. */
 export function trifft(p: PlanPerson, f: PlanFilter): boolean {
   return (
+    namePasst(p.name, f.suche) &&
     (f.art === null || p.art === f.art) &&
     (f.jahrgaenge.length === 0 || (p.jahrgang !== null && f.jahrgaenge.includes(p.jahrgang))) &&
     (f.status.length === 0 || f.status.some((s) => hatStatus(p, s)))
