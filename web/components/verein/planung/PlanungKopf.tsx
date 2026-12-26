@@ -177,8 +177,10 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
     merke(k, an);
     const r = await sicher(() => setzeBearbeitendeAktion(vereinId, k.slice(2), an));
     setLaeuft(null);
+    // Auch bei Erfolg: Ein Nachladen, das vor dem Klick begann, kann den alten
+    // Wert zurückgebracht haben.
+    merke(k, r.ok ? an : !an);
     if (r.ok) return;
-    merke(k, !an);
     melde(r.error);
     if (istOhneAntwort(r)) void sobaldErreichbar().then(() => router.refresh());
   }

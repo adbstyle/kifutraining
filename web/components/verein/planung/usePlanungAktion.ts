@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import type { PlanungAntwort } from "@/lib/actions/planung";
 
 /** Eine Antwort, die auch sagen kann, dass keine kam: Ob die Änderung gilt, ist
@@ -37,9 +38,11 @@ export async function sobaldErreichbar(): Promise<void> {
 
 /** Eine Aktion aus einem Dialog der Kaderplanung: läuft, meldet einen Fehler im
  *  Dialog und lädt bei Erfolg die Seite nach. Ist die Seite überholt (`feld`
- *  «planung») oder blieb die Antwort aus, lädt sie ebenso nach; der Satz bleibt
- *  stehen. */
-export function usePlanungAktion() {
+ *  «planung»), lädt sie ebenso nach; der Satz bleibt stehen. Blieb die Antwort
+ *  aus, schliesst der Dialog: Ein zweiter Versuch legte sonst womöglich doppelt
+ *  an, was schon gespeichert ist. */
+export function usePlanungAktion(onClose: () => void) {
+  const melde = useSnackbar();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [fehler, setFehler] = useState<{ text: string; feld?: string } | null>(null);
@@ -51,10 +54,15 @@ export function usePlanungAktion() {
       setFehler(null);
       startTransition(async () => {
         const r = await sicher(aktion);
+        if (istOhneAntwort(r)) {
+          onClose();
+          melde(OHNE_ANTWORT);
+          void sobaldErreichbar().then(() => router.refresh());
+          return;
+        }
         if (r.ok) beiErfolg(r.wert);
         else setFehler({ text: r.error, feld: r.feld });
-        if (istOhneAntwort(r)) void sobaldErreichbar().then(() => router.refresh());
-        else if (r.ok || r.feld === "planung") router.refresh();
+        if (r.ok || r.feld === "planung") router.refresh();
       });
     },
   };

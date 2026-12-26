@@ -213,11 +213,13 @@ export function ausKaderNehmen(teams: PlanTeam[], auswahl: Auswahl[], rang: Map<
  *  Kader ist weg, die Person steht dort nicht mehr, oder der Filter blendet sie
  *  aus. Sonst träfe die nächste Sammelaktion Unsichtbares. Bleibt alles gültig,
  *  kommt dieselbe Map zurück. */
-export function auswahlAbgleichen(auswahl: Map<string, Auswahl>, teams: PlanTeam[], sichtbar: Set<string>): Map<string, Auswahl> {
+export function auswahlAbgleichen(auswahl: Map<string, Auswahl>, teams: PlanTeam[], treffer: Pick<PlanPerson, "k" | "imVerein">[]): Map<string, Auswahl> {
   if (auswahl.size === 0) return auswahl;
+  const sichtbar = new Map(treffer.map((p) => [p.k, p.imVerein]));
   const steht = ({ k, art, von }: Auswahl) => {
     if (!sichtbar.has(k)) return false;
-    if (!von) return !teams.some((t) => t.personen.includes(k));
+    // Wer den Verein verlassen hat, steht nicht unter «In keinem geplanten Team».
+    if (!von) return sichtbar.get(k) === true && !teams.some((t) => t.personen.includes(k));
     const t = teams.find((x) => x.id === von.team);
     if (!t?.personen.includes(k)) return false;
     if (von.kader) return t.kader.some((x) => x.id === von.kader && x.personen.includes(k));

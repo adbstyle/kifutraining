@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink, Dialog, SecondaryLozenge, SectionMessage } from "@/components/ui";
 import { uebernimmOptionAktion } from "@/lib/actions/planung";
@@ -27,7 +27,8 @@ import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
 export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; option: PlanOption; vorschau: Vorschau }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [fragt, setFragt] = useState(false);
+  /** Die offene Rückfrage: der Stand (`vorschau.stand`), den sie bestätigt. */
+  const [fragt, setFragt] = useState<string | null>(null);
   const [meldung, setMeldung] = useState<string | null>(null);
   const [fertig, setFertig] = useState(false);
   /** Die Antwort blieb aus: die Vorschau, die damals dastand. Bis eine neue da
@@ -40,6 +41,16 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
     if (schonUebernommen(vorschau)) return setFertig(true);
     setMeldung(`${option.name} ist nicht übernommen, oder es hat sich seither etwas geändert. Unten steht, was das Übernehmen jetzt ändern würde.`);
   }, [offenSeit, vorschau, option.name]);
+  const neueste = useRef(vorschau);
+  useEffect(() => {
+    neueste.current = vorschau;
+  }, [vorschau]);
+  // Lädt die Seite bei offener Rückfrage nach, gälte die Bestätigung Folgen,
+  // die niemand gesehen hat.
+  if (fragt !== null && !pending && fragt !== vorschau.stand) {
+    setFragt(null);
+    setMeldung("Inzwischen hat sich etwas geändert. Es ist nichts übernommen. Unten stehen die neuen Folgen.");
+  }
   const zurueck = `${PLANUNG_PFAD}?option=${option.id}`;
 
   if (fertig)
@@ -66,12 +77,13 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
   const entfaellt = vorschau.spielerzahl_entfaellt ?? 0;
 
   function uebernimm() {
+    if (fragt === null) return;
     setMeldung(null);
     startTransition(async () => {
-      const r = await sicher(() => uebernimmOptionAktion(vereinId, option.id, vorschau.stand));
-      setFragt(false);
+      const r = await sicher(() => uebernimmOptionAktion(vereinId, option.id, fragt));
+      setFragt(null);
       if (istOhneAntwort(r)) {
-        setOffenSeit(vorschau);
+        setOffenSeit(neueste.current);
         setMeldung(
           `Der Server hat nicht geantwortet. Ob ${option.name} übernommen ist, ist offen. Die Seite lädt den neuen Stand, sobald die Verbindung wieder da ist.`,
         );
@@ -153,7 +165,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
 
       <div className="flex flex-wrap gap-2">
         {!gesperrt && (
-          <Button onClick={() => setFragt(true)} disabled={pending || ausgangOffen} aria-haspopup="dialog">
+          <Button onClick={() => setFragt(vorschau.stand)} disabled={pending || ausgangOffen} aria-haspopup="dialog">
             Option übernehmen
           </Button>
         )}
@@ -163,12 +175,12 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
       </div>
 
       <Dialog
-        open={fragt}
-        onClose={() => !pending && setFragt(false)}
+        open={fragt !== null}
+        onClose={() => !pending && setFragt(null)}
         title={`${option.name} jetzt übernehmen?`}
         actions={
           <>
-            <Button variant="outlined" onClick={() => setFragt(false)} disabled={pending}>
+            <Button variant="outlined" onClick={() => setFragt(null)} disabled={pending}>
               Abbrechen
             </Button>
             <Button onClick={uebernimm} disabled={pending}>

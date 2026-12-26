@@ -96,7 +96,7 @@ export function Rueckfrage<T>({
   onFertig: (wert: T) => void;
   children: ReactNode;
 }) {
-  const { pending, fehler, fuehreAus } = usePlanungAktion();
+  const { pending, fehler, fuehreAus } = usePlanungAktion(onClose);
   return (
     <FormDialog titel={titel} knopf={knopf} gefahr pending={pending} fehler={fehler?.text} onClose={onClose} onSenden={() => fuehreAus(aktion, onFertig)}>
       <div className="flex flex-col gap-2">{children}</div>
@@ -124,7 +124,7 @@ export function NameDialog<T>({
   onClose: () => void;
   onFertig: (wert: T) => void;
 }) {
-  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion();
+  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
   const [name, setName] = useState(anfang);
   const amFeld = fehler?.feld === "name";
   return (
@@ -225,7 +225,7 @@ export function TeamDialog({
   onClose: () => void;
   onFertig: () => void;
 }) {
-  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion();
+  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
   const [wahl, setWahl] = useState(NEU);
   const [name, setName] = useState(team?.name ?? "");
   const [kategorie, setKategorie] = useState(team?.kategorie ?? "");
@@ -320,7 +320,7 @@ export function OptionDialog({
   onClose: () => void;
   onFertig: (option: string) => void;
 }) {
-  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion();
+  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
   const [name, setName] = useState(vorschlag);
   const [von, setVon] = useState(aktuell);
   const [gewaehlt, setGewaehlt] = useState<string[]>(teams.map((t) => t.id));
@@ -424,7 +424,7 @@ export function PlatzhalterDialog({
   onClose: () => void;
   onFertig: () => void;
 }) {
-  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion();
+  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
   const [name, setName] = useState(person?.name ?? "");
   const [jahr, setJahr] = useState(person?.jahrgang ? String(person.jahrgang) : "");
   const amFeld = fehler?.feld === "name";

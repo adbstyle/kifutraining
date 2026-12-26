@@ -98,7 +98,8 @@ pruefe("An die Datenebene geht nur der Unterschied", () => {
 });
 
 pruefe("Die Auswahl verliert, was am Brett nicht mehr steht", () => {
-  const alle = new Set(["s:1", "s:2", "s:3", "s:9", "t:1"]);
+  const da = (...ks: string[]) => ks.map((k) => ({ k, imVerein: k !== "t:ex" }));
+  const alle = da("s:1", "s:2", "s:3", "s:9", "t:1", "t:ex");
   const map = (...l: ReturnType<typeof s>[]) => new Map(l.map((a, i) => [String(i), a]));
   const bleibt = (l: ReturnType<typeof s>[], teams = stand(), sichtbar = alle) => [...auswahlAbgleichen(map(...l), teams, sichtbar).values()].map((a) => a.k);
   const gut = map(s("s:1", "A", "A-rot"), s("s:3", "B"), s("s:9", null));
@@ -107,9 +108,11 @@ pruefe("Die Auswahl verliert, was am Brett nicht mehr steht", () => {
   assert.deepEqual(bleibt([s("s:3", "weg"), s("s:3", "B", "weg"), s("s:2", "B")]), [], "Team, Kader oder Zuteilung weg");
   assert.deepEqual(bleibt([s("s:1", null)]), [], "inzwischen zugeteilt");
   assert.deepEqual(bleibt([s("s:1", "A")]), [], "steht nicht unter «Ohne Kader»");
-  assert.deepEqual(bleibt([s("s:3", "B")], stand(), new Set(["s:1"])), [], "gelöscht oder ausgeblendet");
+  assert.deepEqual(bleibt([s("s:3", "B")], stand(), da("s:1")), [], "gelöscht oder ausgeblendet");
   const t = { k: "t:1", art: "trainer" as const, von: { team: "A", kader: null } };
   assert.equal(auswahlAbgleichen(new Map([["x", t]]), stand(), alle).size, 1, "Trainer:in in einem Team mit Kadern");
+  const ex = { k: "t:ex", art: "trainer" as const, von: null };
+  assert.equal(auswahlAbgleichen(new Map([["x", ex]]), stand(), alle).size, 0, "nicht mehr im Verein und nur anderswo geplant");
 });
 pruefe("Nach ausgebliebener Antwort erkennt die Seite, ob übernommen ist", () => {
   const leer: Unterschied = { name: null, spieler_dazu: [], spieler_weg: [], spieler_geloescht: 0, trainer_dazu: [], trainer_weg: [], trainer_geloescht: 0, kader_dazu: [], kader_weg: [], kader_geaendert: [] };

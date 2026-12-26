@@ -169,7 +169,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   const trefferMenge = useMemo(() => new Set(treffer.map((p) => p.k)), [treffer]);
   const gefiltert = filterAktiv(filter);
   // Was nicht mehr am Brett steht, ist auch nicht mehr ausgewählt.
-  const gueltig = useMemo(() => auswahlAbgleichen(auswahl, teams, trefferMenge), [auswahl, teams, trefferMenge]);
+  const gueltig = useMemo(() => auswahlAbgleichen(auswahl, teams, treffer), [auswahl, teams, treffer]);
   if (gueltig !== auswahl) setAuswahl(gueltig);
   const frei = useMemo(() => personenListe.filter((p) => p.imVerein && !teamsVon.has(p.k)), [personenListe, teamsVon]);
 
