@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CopyPlus, Eye, EyeOff, Pencil, Trash2, UserPen } from "lucide-react";
-import { Button, ButtonLink, Checkbox, Dialog, Lozenge, OverflowMenu, chipBase, chipOutlined, chipSelected, type MenuItemDef } from "@/components/ui";
+import { CalendarRange, Pencil, Trash2, UserPen } from "lucide-react";
+import { Button, ButtonLink, Checkbox, Dialog, OverflowMenu, TabNav, type MenuItemDef } from "@/components/ui";
 import { KopfAktionen, KopfKnopfText } from "@/components/layout/KopfAktionen";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import {
@@ -14,9 +13,8 @@ import {
   loeschePlanungAktion,
   setzeBearbeitendeAktion,
 } from "@/lib/actions/planung";
-import { PLANUNG_NAME_MAX, PLANUNG_PFAD, jahrgangsAuswahl, type Planung } from "@/lib/planung";
-import { cn } from "@/lib/cn";
-import { NameDialog, OptionDialog, Rueckfrage } from "./Dialoge";
+import { PLANUNG_NAME_MAX, PLANUNG_PFAD, saisonText, type Planung } from "@/lib/planung";
+import { NameDialog, OptionDialog, Rueckfrage, SaisonDialog } from "./Dialoge";
 import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
 
 const optionPfad = (id: string) => `${PLANUNG_PFAD}?option=${id}`;
@@ -31,42 +29,24 @@ function naechsterName(namen: string[]): string {
   return "";
 }
 
-/* Die Aktionen der Kaderplanung in der Kopfzeile: «Übernehmen» für die
-   Verwaltung, alles zur offenen Option und zur ganzen Planung im Menü. Was nur
-   der Verwaltung zusteht, fehlt Bearbeitenden ganz (#738 AK 2). */
-export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: Planung; option: string; vereinId: string; jahr: number }) {
+/* Die Aktionen der Kaderplanung in der Kopfzeile: «Option erstellen», im Menü
+   der Rest zur offenen Option und zur ganzen Planung. Was nur der Verwaltung
+   zusteht, fehlt Bearbeitenden ganz (#738 AK 2). */
+export function PlanungAktionen({ planung, option, vereinId, saisons }: { planung: Planung; option: string; vereinId: string; saisons: number[] }) {
   const router = useRouter();
-  const melde = useSnackbar();
-  const [offen, setOffen] = useState<"option" | "name" | "weg" | "bearbeitende" | "planungWeg" | null>(null);
-  const [laeuft, setLaeuft] = useState(false);
+  const [offen, setOffen] = useState<"option" | "name" | "weg" | "saison" | "bearbeitende" | "planungWeg" | null>(null);
   const o = planung.optionen.find((x) => x.id === option)!;
   const verwaltung = planung.rolle === "verwaltung";
   const zu = () => setOffen(null);
 
-  async function freigabe(frei: boolean) {
-    setLaeuft(true);
-    const r = await sicher(() => gibOptionFreiAktion(vereinId, o.id, frei));
-    setLaeuft(false);
-    melde(r.ok ? (frei ? `${o.name} ist für alle Trainer:innen des Vereins sichtbar.` : `${o.name} ist nicht mehr freigegeben.`) : r.error);
-    if (istOhneAntwort(r)) await sobaldErreichbar();
-    router.refresh();
-  }
-
   if (planung.rolle === "ansicht") return null;
   const items: MenuItemDef[] = [
-    { label: "Neue Option", icon: CopyPlus, onSelect: () => setOffen("option") },
     { label: "Option umbenennen", icon: Pencil, onSelect: () => setOffen("name") },
-    ...(verwaltung
-      ? [
-          o.freigegeben
-            ? { label: "Freigabe zurücknehmen", icon: EyeOff, onSelect: () => freigabe(false) }
-            : { label: "Für Trainer:innen freigeben", icon: Eye, onSelect: () => freigabe(true) },
-        ]
-      : []),
     ...(planung.optionen.length > 1 ? [{ label: "Option löschen", icon: Trash2, danger: true, onSelect: () => setOffen("weg") }] : []),
+    { label: "Saison ändern", icon: CalendarRange, trenner: true, onSelect: () => setOffen("saison") },
     ...(verwaltung
       ? [
-          { label: "Bearbeitende bestimmen", icon: UserPen, trenner: true, onSelect: () => setOffen("bearbeitende") },
+          { label: "Bearbeitende bestimmen", icon: UserPen, onSelect: () => setOffen("bearbeitende") },
           { label: "Ganze Planung löschen", icon: Trash2, danger: true, onSelect: () => setOffen("planungWeg") },
         ]
       : []),
@@ -76,13 +56,11 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
     <>
       <KopfAktionen
         haupt={
-          verwaltung ? (
-            <ButtonLink href={`${PLANUNG_PFAD}/uebernehmen?option=${o.id}`} variant="filled">
-              <KopfKnopfText label="Option übernehmen" kurz="Übernehmen" />
-            </ButtonLink>
-          ) : undefined
+          <Button aria-haspopup="dialog" onClick={() => setOffen("option")}>
+            <KopfKnopfText label="Option erstellen" kurz="Erstellen" />
+          </Button>
         }
-        menue={<OverflowMenu items={items} gesperrt={laeuft} label="Weitere Aktionen zur Planung" />}
+        menue={<OverflowMenu items={items} label="Weitere Aktionen zur Planung" />}
       />
       {offen === "option" && (
         <OptionDialog
@@ -90,7 +68,6 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
           optionen={planung.optionen}
           aktuell={o.id}
           teams={planung.teamsHeute}
-          jahrgaenge={jahrgangsAuswahl(jahr, planung.personen.map((p) => p.jahrgang))}
           vorschlag={naechsterName(planung.optionen.map((x) => x.name))}
           onClose={zu}
           onFertig={(id) => {
@@ -143,6 +120,7 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
           <p>Die Teams des Vereins und ihre Besetzung bleiben, wie sie sind.</p>
         </Rueckfrage>
       )}
+      {offen === "saison" && <SaisonDialog vereinId={vereinId} saisons={saisons} saison={planung.saison} onClose={zu} />}
       {offen === "bearbeitende" && <BearbeitendeDialog planung={planung} vereinId={vereinId} onClose={zu} />}
     </>
   );
@@ -213,30 +191,55 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
   );
 }
 
-/** Die Optionen der Planung nebeneinander; jede mit eigener Adresse. Die
- *  Freigabe steht bei jeder Option (#738 AK 5), ausser für Trainer:innen, die
- *  ohnehin nur freigegebene sehen. */
-export function OptionenWahl({ planung, option }: { planung: Planung; option: string }) {
+/** Die Optionen der Planung als Reiter, jede mit eigener Adresse. Darunter, was
+ *  für die offene gilt: links leise Saison und Freigabe (#738 AK 5; Trainer:innen
+ *  sehen ohnehin nur freigegebene), rechts die Aktionen der Verwaltung. */
+export function OptionenTabs({ planung, option, vereinId }: { planung: Planung; option: string; vereinId: string }) {
+  const router = useRouter();
+  const melde = useSnackbar();
+  const [laeuft, setLaeuft] = useState(false);
+  const o = planung.optionen.find((x) => x.id === option)!;
+
+  async function freigabe(frei: boolean) {
+    setLaeuft(true);
+    const r = await sicher(() => gibOptionFreiAktion(vereinId, o.id, frei));
+    setLaeuft(false);
+    melde(r.ok ? (frei ? `${o.name} ist für alle Trainer:innen des Vereins sichtbar.` : `${o.name} ist nicht mehr freigegeben.`) : r.error);
+    if (istOhneAntwort(r)) await sobaldErreichbar();
+    router.refresh();
+  }
+
   return (
-    <nav aria-label="Optionen der Planung" className="mt-4 mb-4 flex flex-wrap items-center gap-2">
-      {planung.optionen.map((o) => (
-        <Link
-          key={o.id}
-          href={optionPfad(o.id)}
-          aria-current={o.id === option ? "page" : undefined}
-          className={cn(chipBase, "h-auto min-h-9 max-w-full", o.id === option ? chipSelected : chipOutlined)}
-        >
-          <span className="min-w-0 break-words">{o.name}</span>
-          {planung.rolle !== "ansicht" && (
-            <Lozenge appearance={o.freigegeben ? "information" : "neutral"}>{o.freigegeben ? "freigegeben" : "nicht freigegeben"}</Lozenge>
-          )}
-        </Link>
-      ))}
-      {planung.optionen.length > 1 && (
-        <ButtonLink href={`${PLANUNG_PFAD}/vergleich?a=${option}`} variant="text">
-          Vergleichen
-        </ButtonLink>
-      )}
-    </nav>
+    <>
+      <div className="mt-2 flex flex-wrap items-end gap-x-4">
+        <TabNav
+          ariaLabel="Optionen der Planung"
+          className="min-w-0 grow"
+          items={planung.optionen.map((x) => ({ label: x.name, href: optionPfad(x.id), current: x.id === option }))}
+        />
+        {planung.optionen.length > 1 && (
+          <ButtonLink href={`${PLANUNG_PFAD}/vergleich?a=${option}`} variant="text">
+            Optionen vergleichen
+          </ButtonLink>
+        )}
+      </div>
+      <div className="mt-3 mb-4 flex min-h-9 flex-wrap items-center gap-2">
+        <p className="type-body-small mr-auto text-on-surface-mittel">
+          Saison {saisonText(planung.saison)}
+          {planung.rolle !== "ansicht" && (o.freigegeben ? " · Für Trainer:innen freigegeben" : " · Nicht freigegeben")}
+        </p>
+        {planung.rolle === "verwaltung" && (
+          <>
+            {/* aria-disabled statt disabled: Der Knopf behält den Fokus. */}
+            <Button variant="outlined" className="aria-disabled:opacity-40" aria-disabled={laeuft || undefined} onClick={() => !laeuft && freigabe(!o.freigegeben)}>
+              {o.freigegeben ? "Freigabe zurücknehmen" : "Option freigeben"}
+            </Button>
+            <ButtonLink href={`${PLANUNG_PFAD}/uebernehmen?option=${o.id}`} variant="outlined">
+              Option übernehmen
+            </ButtonLink>
+          </>
+        )}
+      </div>
+    </>
   );
 }

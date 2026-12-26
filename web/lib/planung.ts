@@ -8,15 +8,33 @@
 import { aufzaehlung } from "@/lib/spieler";
 import { VEREIN_TEAMS_MAX } from "@/lib/verein";
 
-/** Zwilling der Funktion `planung_kategorie_gueltig`: G bis A und die
- *  Juniorinnen-Kategorien des SFV (#733 AK 6). */
-export const PLANUNG_KATEGORIEN = ["G", "F", "E", "D", "C", "B", "A", "FF-9", "FF-12", "FF-15", "FF-19"] as const;
+/** Zwilling der Funktion `planung_kategorien`: G bis A und die
+ *  Juniorinnen-Kategorien des SFV (#733 AK 6). Ihre Jahrgänge rechnet die
+ *  Datenbank aus der Saison der Planung; hier stehen sie nicht noch einmal. */
+export const PLANUNG_KATEGORIEN = ["G", "F", "E", "D", "C", "B", "A", "FF-7", "FF-9", "FF-11", "FF-14", "FF-17", "FF-21"] as const;
 export type PlanungKategorie = (typeof PLANUNG_KATEGORIEN)[number];
 /** Zwilling des Triggers `planung_kader_grenze` (#735 AK 5). */
 export const PLANUNG_KADER_MAX = 20;
 /** Zwillinge der CHECKs `pt_name`, `po_name`, `pp_bezeichnung` und `pk_name`. */
 export const PLANUNG_NAME_MAX = 60;
 export const PLANUNG_KADER_NAME_MAX = 30;
+
+/** Eine Saison ist das Kalenderjahr, in dem sie beginnt: 2027 heisst «2027/28». */
+export const saisonText = (saison: number) => `${saison}/${String((saison + 1) % 100).padStart(2, "0")}`;
+
+/** Die laufende Saison; sie beginnt am 1. Juli. Zwilling von
+ *  `planung_saison_laufend`. */
+export function laufendeSaison(jetzt: Date): number {
+  const [jahr, monat] = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit" }).format(jetzt).split("-").map(Number);
+  return monat >= 7 ? jahr : jahr - 1;
+}
+
+/** Die Saisons zur Auswahl: die laufende und die zwei nächsten, dazu die schon
+ *  gewählte. */
+export const saisonAuswahl = (jetzt: Date, gewaehlt?: number): number[] => {
+  const l = laufendeSaison(jetzt);
+  return [...new Set([l, l + 1, l + 2, ...(gewaehlt === undefined ? [] : [gewaehlt])])].sort((a, b) => a - b);
+};
 
 export const PLANUNG_PFAD = "/verein/planung";
 
@@ -68,15 +86,20 @@ export type PlanTeam = {
   /** Das bestehende Team; `null` = neues Team. */
   teamId: string | null;
   name: string;
-  kategorie: string;
+  /** `null`: noch nicht bestimmt, etwa bei einem Team ohne erkennbare Kategorie. */
+  kategorie: string | null;
+  /** Die der Kategorie in der Saison der Planung; leer ohne Kategorie. */
   jahrgaenge: number[];
   personen: string[];
   kader: PlanKader[];
 };
 export type PlanOption = { id: string; name: string; freigegeben: boolean; teams: number };
-export type TeamHeute = { id: string; name: string; kategorie: string | null; jahrgaenge: number[] | null };
+export type TeamHeute = { id: string; name: string; /** Die zuletzt geplante, sonst die erkannte. */ kategorie: string | null };
 export type Planung = {
   rolle: PlanungRolle;
+  saison: number;
+  /** Die Jahrgänge je Alterskategorie in dieser Saison. */
+  kategorien: Record<string, number[]>;
   optionen: PlanOption[];
   teamsHeute: TeamHeute[];
   /** Kennungen («t:»); `null`, wenn die Person sie nicht sehen darf. */
@@ -89,13 +112,15 @@ type PersonRoh = { k: string; ha?: boolean; heute?: string[] };
 export type PlanungRoh = {
   rolle: PlanungRolle;
   planung: string | null;
+  saison?: number;
+  kategorien?: Record<string, number[]>;
   optionen?: PlanOption[];
-  teams_heute?: { id: string; name: string; kategorie?: string | null; jahrgaenge?: number[] | null }[];
+  teams_heute?: { id: string; name: string; kategorie?: string | null }[];
   bearbeitende?: string[] | null;
   spieler?: (PersonRoh & { v: string; n: string; j: number })[];
   trainer?: (PersonRoh & { name: string; im_verein: boolean; verwaltung?: boolean; email?: string })[];
   platzhalter?: { k: string; art: PersonArt; name: string; j: number | null }[];
-  details?: { id: string; teams: (Omit<PlanTeam, "teamId"> & { team: string | null })[] }[];
+  details?: { id: string; teams: (Omit<PlanTeam, "teamId" | "jahrgaenge"> & { team: string | null })[] }[];
 };
 
 const nachName = (a: string, b: string) => a.localeCompare(b, "de", { numeric: true, sensitivity: "base" });
@@ -104,7 +129,8 @@ const nachName = (a: string, b: string) => a.localeCompare(b, "de", { numeric: t
  *  die die Person sehen darf). Personen nach Namen, Zuteilungen in derselben
  *  Folge — so steht dieselbe Person überall an der gleichen Stelle. */
 export function planungAus(r: PlanungRoh): Planung | null {
-  if (!r.planung || !r.optionen || !r.details) return null;
+  if (!r.planung || !r.optionen || !r.details || !r.saison) return null;
+  const kategorien = r.kategorien ?? {};
   const personen: PlanPerson[] = [
     ...(r.spieler ?? []).map((s) => ({
       k: s.k, art: "spieler" as const, name: `${s.v} ${s.n}`, jahrgang: s.j, platzhalter: false,
@@ -124,16 +150,18 @@ export function planungAus(r: PlanungRoh): Planung | null {
   const geordnet = (ks: string[]) => ks.filter((k) => rang.has(k)).sort((a, b) => rang.get(a)! - rang.get(b)!);
   return {
     rolle: r.rolle,
+    saison: r.saison,
+    kategorien,
     optionen: r.optionen,
     teamsHeute: (r.teams_heute ?? [])
-      .map((t) => ({ id: t.id, name: t.name, kategorie: t.kategorie ?? null, jahrgaenge: t.jahrgaenge ?? null }))
+      .map((t) => ({ id: t.id, name: t.name, kategorie: t.kategorie ?? null }))
       .sort((a, b) => nachName(a.name, b.name)),
     bearbeitende: r.bearbeitende ?? null,
     personen,
     details: r.details.map((d) => ({
       id: d.id,
       teams: d.teams.map(({ team, ...t }) => ({
-        ...t, teamId: team, personen: geordnet(t.personen), kader: t.kader.map((k) => ({ ...k, personen: geordnet(k.personen) })),
+        ...t, teamId: team, jahrgaenge: kategorien[t.kategorie ?? ""] ?? [], personen: geordnet(t.personen), kader: t.kader.map((k) => ({ ...k, personen: geordnet(k.personen) })),
       })),
     })),
   };
@@ -265,9 +293,10 @@ export function ohneKader(team: PlanTeam, spieler: string[]): string[] {
   return spieler.filter((k) => !drin.has(k));
 }
 
-/** Passt der Jahrgang zum geplanten Team? Ohne Jahrgang gibt es nichts zu melden (#734 AK 8). */
+/** Passt der Jahrgang zum geplanten Team? Ohne Jahrgang oder ohne
+ *  Alterskategorie gibt es nichts zu melden (#734 AK 8). */
 export function jahrgangPasst(p: PlanPerson, team: PlanTeam): boolean {
-  return p.art === "trainer" || p.jahrgang === null || team.jahrgaenge.includes(p.jahrgang);
+  return p.art === "trainer" || p.jahrgang === null || team.kategorie === null || team.jahrgaenge.includes(p.jahrgang);
 }
 
 export type PlanFilter = { art: PersonArt | null; jahrgaenge: number[]; hoertAuf: boolean };
@@ -283,8 +312,8 @@ export function trifft(p: PlanPerson, f: PlanFilter): boolean {
   );
 }
 
-/** Die Jahrgänge zur Auswahl für ein Team: die der letzten zwei Jahrzehnte
- *  Junior:innen, dazu alle, die im Verein oder am Team vorkommen. */
+/** Die Jahrgänge zur Auswahl für nicht erfasste Spieler:innen: die der letzten zwei Jahrzehnte
+ *  Junior:innen, dazu die übergebenen (im Verein vorhandene, geplante Saison). */
 export function jahrgangsAuswahl(jahr: number, vorhandene: (number | null)[]): number[] {
   const alle = new Set<number>(Array.from({ length: 17 }, (_, i) => jahr - 4 - i));
   for (const j of vorhandene) if (j !== null) alle.add(j);
@@ -318,7 +347,7 @@ export type TeamVergleich = {
   schluessel: string;
   name: string;
   nur?: "a" | "b";
-  /** Unterschiede bei Name, Kategorie und Jahrgängen, als fertige Sätze. */
+  /** Unterschiede bei Name und Kategorie, als fertige Sätze. */
   angaben: string[];
   spieler: Abweichung;
   trainer: Abweichung;
@@ -363,9 +392,7 @@ export function vergleiche(a: PlanTeam[], b: PlanTeam[], istTrainer: (k: string)
     const angaben: string[] = [];
     if (ta && tb) {
       if (ta.name !== tb.name) angaben.push(`Name: ${ta.name} statt ${tb.name}`);
-      if (ta.kategorie !== tb.kategorie) angaben.push(`Kategorie: ${ta.kategorie} statt ${tb.kategorie}`);
-      if (ta.jahrgaenge.join() !== tb.jahrgaenge.join())
-        angaben.push(`Jahrgänge: ${jahrgaengeText(ta.jahrgaenge)} statt ${jahrgaengeText(tb.jahrgaenge)}`);
+      if (ta.kategorie !== tb.kategorie) angaben.push(`Kategorie: ${ta.kategorie ?? "keine"} statt ${tb.kategorie ?? "keine"}`);
     }
     const alle = unterschied(ta?.personen ?? [], tb?.personen ?? []);
     const teil = (trainer: boolean): Abweichung => ({
@@ -412,7 +439,7 @@ export type VorschauTeam = {
   /** Was sich ausserhalb der Planung geändert hat (AK 7). */
   geaendert: Unterschied | null;
   /** Wer nicht mitkommt (AK 8). */
-  nicht_uebernommen: { grund: "hoert_auf" | "platzhalter"; art: PersonArt; name: string }[];
+  nicht_uebernommen: { grund: "hoert_auf" | "platzhalter" | "nicht_im_verein"; art: PersonArt; name: string }[];
   // Nur ohne Hindernisse:
   unterschied?: Unterschied;
   schnuppern_endet?: PersonKurz[];
@@ -425,7 +452,7 @@ export type VorschauTeam = {
   kennzeichnungen?: number;
 };
 export type Hindernis = {
-  art: "leer" | "teams_zahl" | "team_name" | "spieler_zahl" | "spieler_doppelt" | "kader_zahl" | "kader_name" | "schnuppern" | "anderer_verein";
+  art: "leer" | "teams_zahl" | "team_name" | "spieler_zahl" | "spieler_doppelt" | "kader_zahl" | "kader_name" | "schnuppern";
   teams?: string[];
   personen?: PersonKurz[];
   zahl?: number;
@@ -466,9 +493,14 @@ export function hindernisText(h: Hindernis): string {
       return `Im Team ${teams[0]} soll ein bestehender Kader neu ${zitat(h.kader ?? "")} heissen. Diesen Namen trägt dort schon ein Kader, der nicht in der Option steht.`;
     case "schnuppern":
       return `${wer} schnuppert und kann nur in einem Team sein. Danach wären es mehrere: ${aufzaehlung(teams)}.`;
-    case "anderer_verein":
-      return `${wer} gehört inzwischen einem anderen Verein an und ist hier noch geplant: ${aufzaehlung(teams)}.`;
   }
+}
+
+/** Warum jemand nicht mitkommt (AK 8). */
+export function grundText({ grund, art }: VorschauTeam["nicht_uebernommen"][number]): string {
+  if (grund === "hoert_auf") return "hört auf";
+  if (grund === "nicht_im_verein") return "nicht mehr im Verein";
+  return art === "spieler" ? "nicht erfasst" : "gesucht";
 }
 
 /** Ändert sich am Team etwas? */

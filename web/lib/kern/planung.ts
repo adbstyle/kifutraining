@@ -47,11 +47,15 @@ export async function ladePlanung(
   return r.ok ? ok({ rolle: r.wert.rolle, planung: planungAus(r.wert) }) : r;
 }
 
-export const legePlanungAn = (s: SupabaseClient, vereinId: string, name: string) =>
-  rufe<{ option: string }>(s, "verein_planung_anlegen", { p_verein: vereinId, p_name: name });
+export const legePlanungAn = (s: SupabaseClient, vereinId: string, name: string, saison: number) =>
+  rufe<{ option: string }>(s, "verein_planung_anlegen", { p_verein: vereinId, p_name: name, p_saison: saison });
+export const setzeSaison = (s: SupabaseClient, vereinId: string, saison: number) =>
+  rufe(s, "verein_planung_saison_setzen", { p_verein: vereinId, p_saison: saison });
+/** Alle heutigen Teams samt Besetzung in eine Option holen, die noch keine hat. */
+export const holeHeutigenStand = (s: SupabaseClient, option: string) => rufe(s, "verein_planung_heute_holen", { p_option: option });
 export const loeschePlanung = (s: SupabaseClient, vereinId: string) => rufe(s, "verein_planung_loeschen", { p_verein: vereinId });
 
-export type OptionVon = { von: string } | { teams: { team: string; kategorie: string; jahrgaenge: number[] }[] };
+export type OptionVon = { von: string } | { teams: string[] };
 export const legeOptionAn = (s: SupabaseClient, vereinId: string, name: string, von: OptionVon) =>
   rufe<{ option: string }>(s, "verein_planung_option_anlegen", {
     p_verein: vereinId,
@@ -67,13 +71,13 @@ export const gibOptionFrei = (s: SupabaseClient, vereinId: string, option: strin
 export const setzeBearbeitende = (s: SupabaseClient, vereinId: string, user: string, bearbeitet: boolean) =>
   rufe(s, "verein_planung_bearbeitende_setzen", { p_verein: vereinId, p_user: user, p_bearbeitet: bearbeitet });
 
-export type TeamAngaben = { name: string; kategorie: string; jahrgaenge: number[] };
+export type TeamAngaben = { name: string; kategorie: string | null };
 export const legeGeplantesTeamAn = (s: SupabaseClient, option: string, teamId: string | null, a: TeamAngaben) =>
   rufe<{ team: string }>(s, "verein_planung_team_anlegen", {
-    p_option: option, p_team: teamId, p_name: a.name, p_kategorie: a.kategorie, p_jahrgaenge: a.jahrgaenge,
+    p_option: option, p_team: teamId, p_name: a.name, p_kategorie: a.kategorie,
   });
 export const aendereGeplantesTeam = (s: SupabaseClient, team: string, a: TeamAngaben) =>
-  rufe(s, "verein_planung_team_aendern", { p_planungsteam: team, p_name: a.name, p_kategorie: a.kategorie, p_jahrgaenge: a.jahrgaenge });
+  rufe(s, "verein_planung_team_aendern", { p_planungsteam: team, p_name: a.name, p_kategorie: a.kategorie });
 export const entferneGeplantesTeam = (s: SupabaseClient, team: string) => rufe(s, "verein_planung_team_entfernen", { p_planungsteam: team });
 export const verschiebeGeplantesTeam = (s: SupabaseClient, team: string, position: number) =>
   rufe(s, "verein_planung_team_verschieben", { p_planungsteam: team, p_position: position });

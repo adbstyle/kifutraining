@@ -22,26 +22,57 @@ Freigabe oder eine Bestimmung benachrichtigt die Anwendung niemanden.
 
 ## Planung und Optionen
 
-Ein Verein hat höchstens eine Planung. Sie beginnt mit einer leeren Option und kann beliebig viele
-weitere führen, etwa für zwei mögliche Zusammensetzungen. Die Optionen stehen über dem Brett
-nebeneinander, für Verwaltung und Bearbeitende mit dem Zusatz „freigegeben" oder „nicht
-freigegeben".
+Ein Verein hat höchstens eine Planung. Beim Beginnen wählt man die Saison, vorgeschlagen ist die
+nächste. In der ersten Option stehen dann schon alle heutigen Teams mit ihren Spieler:innen,
+Trainer:innen und Kadern, geordnet nach Alterskategorie; von da aus teilt man um. Steht eine Option
+ohne Teams da, holt „Heutigen Stand übernehmen" sie alle auf einmal.
 
-„Neue Option" geht von einer bestehenden Option aus oder vom heutigen Stand der Teams, die man dabei
-auswählt. Eine Kopie übernimmt Teams, Angaben, Reihenfolge, Zuteilungen und Kader und ist danach
-unabhängig; vom heutigen Stand erhalten Teams die Alterskategorie und die Jahrgänge, die sie in der
-Planung zuletzt hatten. Eine neue Option ist nie freigegeben. Optionen lassen sich umbenennen und
-bis auf die letzte löschen, die ganze Planung nur von der Verwaltung; beides verlangt eine
+Die Saison steht unter den Reitern. „Saison ändern" gilt für alle Optionen: Die Teams behalten ihre
+Alterskategorie, die Jahrgänge verschieben sich.
+
+Eine Planung kann beliebig viele weitere Optionen führen, etwa für zwei mögliche
+Zusammensetzungen. Jede Option ist ein Reiter über dem Brett. Darunter steht, was für die offene
+gilt: für Verwaltung und Bearbeitende, ob sie freigegeben ist, und für die Verwaltung „Option
+freigeben" bzw. „Freigabe zurücknehmen" und „Option übernehmen".
+
+„Option erstellen" oben auf der Seite geht von einer bestehenden Option aus oder vom heutigen Stand
+der Teams, die man dabei auswählt. Eine Kopie übernimmt Teams, Angaben, Reihenfolge, Zuteilungen und
+Kader und ist danach unabhängig; vom heutigen Stand erhalten Teams die Alterskategorie, die sie in
+der Planung zuletzt hatten. Eine neue Option ist nie freigegeben. Umbenennen lassen sich Optionen
+hinter den drei Punkten der Seite, dort lassen sie sich auch bis auf die letzte löschen,
+die ganze Planung nur von der Verwaltung; beides verlangt eine
 Bestätigung und lässt die Teams des Vereins, wie sie sind.
 
 ## Geplante Teams
 
 „Team aufnehmen" holt ein bestehendes Team in die Option oder plant ein neues. Ein bestehendes bringt
 seine heutigen Spieler:innen, Trainer:innen und Kader mit und kommt je Option höchstens einmal vor.
-Jedes geplante Team hat einen Namen, der in der Option nur einmal vorkommt, genau eine Alterskategorie
-— G bis A oder eine der Juniorinnen-Kategorien FF-9, FF-12, FF-15 und FF-19 — und mindestens einen
-Jahrgang. Die Plaketten „bestehendes Team" und „neues Team" unterscheiden die beiden. Löst die
+Jedes geplante Team hat einen Namen, der in der Option nur einmal vorkommt, eine Alterskategorie
+— G bis A oder eine der Juniorinnen-Kategorien FF-7, FF-9, FF-11, FF-14, FF-17 und FF-21 — oder
+ausdrücklich keine, etwa bei einem Team der Aktiven. Die Plaketten „bestehendes Team" und „neues Team" unterscheiden die beiden. Löst die
 Verwaltung ein Team ausserhalb der Planung auf, bleibt es darin als neues Team.
+
+Die Alterskategorie eines heutigen Teams erkennt KiFu am Namen („Ea", „D-9", „FF-14b"), sonst an den
+Jahrgängen der Mehrheit seiner Spieler:innen; passt ein Buchstabe im Namen gar nicht zu ihnen
+(„U10 A"), entscheiden die Jahrgänge. Gelingt beides nicht, steht „Alterskategorie fehlt" am
+Team, und man wählt sie unter „Bearbeiten".
+
+Die Jahrgänge gibt niemand ein: Sie folgen aus der Alterskategorie und der Saison, nach der
+Einteilung des SFV. In der Saison 2027/28 sind es:
+
+| Kategorie | Jahrgänge | Juniorinnen | Jahrgänge |
+|---|---|---|---|
+| G | 2021, 2022 | FF-7 | 2021, 2022 |
+| F | 2019, 2020 | FF-9 | 2019, 2020 |
+| E | 2017, 2018 | FF-11 | 2017, 2018 |
+| D | 2014–2016 | FF-14 | 2014–2016 |
+| C | 2012, 2013 | FF-17 | 2010–2013 |
+| B | 2009–2011 | FF-21 | 2007–2010 |
+| A | 2007–2009 | | |
+
+Grundlage sind die regulären Jahrgänge der Ausführungsbestimmungen Kinder- und Jugendfussball
+2026/27; für jede weitere Saison rechnet KiFu ein Jahr dazu. D fasst D-7 und D-9 zusammen. Was der
+SFV „zusätzlich" zulässt, gilt nicht als passend, bleibt aber wie jede Zuteilung möglich.
 
 Die Teams stehen von links nach rechts nebeneinander. Die Reihenfolge ändert man durch Ziehen am
 Kopf des Teams oder im Menü mit „Nach links" und „Nach rechts"; dort liegen auch „Bearbeiten",
@@ -100,12 +131,13 @@ Hat sich ein Team ausserhalb der Planung geändert, seit seine Besetzung hineink
 
 Steht etwas im Weg — mehr als 30 Teams, 100 Spieler:innen je Team oder 20 Kader, doppelte Namen von
 Teams oder Kadern, zwei gleiche Einträge im selben Team, eine schnuppernde Spieler:in in mehreren
-Teams oder eine Trainer:in, die inzwischen einem anderen Verein angehört —, nennt die Seite jeden
-Grund mit Team und Person, und übernehmen lässt sich noch nichts.
+Teams —, nennt die Seite jeden Grund mit Team und Person, und übernehmen lässt sich noch nichts.
 
 Nach der Bestätigung haben die geplanten Teams genau die Namen, Spieler:innen, Trainer:innen und
-Kader der Option. Aufhörende, nicht erfasste Spieler:innen und gesuchte Trainer:innen kommen in kein
-Team. Wer aus einem Team fällt, bleibt samt privatem Link im Verein. Termine und Team-Trainings
+Kader der Option. Aufhörende, Trainer:innen, die den Verein inzwischen verlassen haben, nicht
+erfasste Spieler:innen und gesuchte Trainer:innen kommen in kein Team. Nicht mehr im Verein ist auch,
+wer sein einziges Team verloren hat, etwa weil es aufgelöst wurde: Nimmt man die Person wieder in
+ein Team auf, kommt sie beim nächsten Übernehmen mit. Wer aus einem Team fällt, bleibt samt privatem Link im Verein. Termine und Team-Trainings
 bleiben, ebenso Kader, die in der Option fehlen, und alle nicht geplanten Teams. Hat sich zwischen
 Anzeige und Bestätigung etwas geändert, geschieht nichts, und die Seite zeigt die neuen Folgen.
 Bricht die Verbindung beim Übernehmen ab, sagt die Seite, dass der Ausgang offen ist, lädt den Stand
@@ -118,6 +150,8 @@ Planung bleibt danach bestehen, und eine Option lässt sich auch mehrmals übern
 darüber benachrichtigt; neue Trainer:innen sind zu bestehenden Terminen nicht eingeladen. Eine
 Freigabe gilt immer für alle Trainer:innen des Vereins. Ein freier Eintrag wird nicht durch eine
 erfasste Person ersetzt: Man teilt sie zu und entfernt den Eintrag. Eingrenzen nach Geschlecht gibt es
-nicht. Zwei Optionen lassen sich nicht zusammenführen, und ein verbundener KI-Assistent sieht die
+nicht. Jahrgänge einzelner Teams lassen sich nicht abweichend von der Einteilung des SFV festlegen;
+veröffentlicht der SFV für eine neue Saison eine andere Einteilung, kennt KiFu sie erst nach einer
+Anpassung. Zwei Optionen lassen sich nicht zusammenführen, und ein verbundener KI-Assistent sieht die
 Planung nicht. Was andere gleichzeitig ändern, erscheint kurz nach der eigenen nächsten Änderung oder
 beim Neuladen.

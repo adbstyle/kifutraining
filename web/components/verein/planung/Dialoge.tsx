@@ -1,22 +1,28 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Button, Checkbox, Dialog, MultiSelect, SectionMessage, Select, TextField } from "@/components/ui";
+import { Button, Checkbox, Dialog, SectionMessage, Select, TextField } from "@/components/ui";
 import {
   aenderePlatzhalterAktion,
   aendereGeplantesTeamAktion,
   legeGeplantesTeamAnAktion,
   legeOptionAnAktion,
+  legePlanungAnAktion,
   legePlatzhalterAnAktion,
+  setzeSaisonAktion,
   type PlanungAntwort,
 } from "@/lib/actions/planung";
 import {
   PLANUNG_KATEGORIEN,
   PLANUNG_NAME_MAX,
+  jahrgaengeText,
+  kategorieText,
+  saisonText,
   type PersonArt,
   type PlanOption,
   type PlanPerson,
   type PlanTeam,
+  type Planung,
   type TeamHeute,
 } from "@/lib/planung";
 import { usePlanungAktion } from "./usePlanungAktion";
@@ -165,45 +171,7 @@ const kategorieOptionen = PLANUNG_KATEGORIEN.map((k) => ({
   group: k.startsWith("FF-") ? "Juniorinnen" : k === "G" || k === "F" || k === "E" ? "Kinderfussball" : "Juniorenfussball",
 }));
 
-function Einordnung({
-  kategorie,
-  jahrgaenge,
-  auswahl,
-  onKategorie,
-  onJahrgaenge,
-  fehltKategorie,
-  fehltJahrgang,
-}: {
-  kategorie: string;
-  jahrgaenge: number[];
-  auswahl: number[];
-  onKategorie: (k: string) => void;
-  onJahrgaenge: (j: number[]) => void;
-  fehltKategorie: boolean;
-  fehltJahrgang: boolean;
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Select
-        label="Alterskategorie"
-        options={kategorieOptionen}
-        value={kategorie}
-        onChange={onKategorie}
-        error={fehltKategorie}
-        supportingText={fehltKategorie ? "Wähle eine Alterskategorie." : undefined}
-      />
-      <MultiSelect
-        label="Jahrgänge"
-        options={auswahl.map((j) => ({ value: String(j), label: String(j) }))}
-        value={jahrgaenge.map(String)}
-        onChange={(w) => onJahrgaenge(w.map(Number).sort((a, b) => a - b))}
-        actions={false}
-        error={fehltJahrgang}
-        supportingText={fehltJahrgang ? "Wähle mindestens einen Jahrgang." : undefined}
-      />
-    </div>
-  );
-}
+const OHNE = "ohne";
 
 const NEU = "neu";
 
@@ -212,7 +180,7 @@ export function TeamDialog({
   option,
   team,
   waehlbar = [],
-  jahrgaenge,
+  kategorien,
   onClose,
   onFertig,
 }: {
@@ -221,25 +189,23 @@ export function TeamDialog({
   team?: PlanTeam;
   /** Die bestehenden Teams, die noch nicht in der Option stehen. */
   waehlbar?: TeamHeute[];
-  jahrgaenge: number[];
+  kategorien: Planung["kategorien"];
   onClose: () => void;
   onFertig: () => void;
 }) {
   const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
   const [wahl, setWahl] = useState(NEU);
   const [name, setName] = useState(team?.name ?? "");
-  const [kategorie, setKategorie] = useState(team?.kategorie ?? "");
-  const [jahre, setJahre] = useState(team?.jahrgaenge ?? []);
+  const [kategorie, setKategorie] = useState(team ? (team.kategorie ?? OHNE) : "");
   const [geprueft, setGeprueft] = useState(false);
   const amFeld = fehler?.feld === "name";
 
   function waehle(w: string) {
     setWahl(w);
     const t = waehlbar.find((x) => x.id === w);
-    // Was das Team in der Planung zuletzt hatte, steht schon da.
+    // Die zuletzt geplante oder erkannte Kategorie steht schon da.
     setName(t?.name ?? "");
-    setKategorie(t?.kategorie ?? "");
-    setJahre(t?.jahrgaenge ?? []);
+    setKategorie(t ? (t.kategorie ?? OHNE) : "");
     setFehler(null);
   }
 
@@ -255,8 +221,8 @@ export function TeamDialog({
         setGeprueft(true);
         const problem = nameProblem(name, PLANUNG_NAME_MAX);
         setFehler(problem ? { text: problem, feld: "name" } : null);
-        if (problem || !kategorie || jahre.length === 0) return;
-        const a = { name, kategorie, jahrgaenge: jahre };
+        if (problem || !kategorie) return;
+        const a = { name, kategorie: kategorie === OHNE ? null : kategorie };
         fuehreAus<unknown>(
           () => (team ? aendereGeplantesTeamAktion(team.id, a) : legeGeplantesTeamAnAktion(option, wahl === NEU ? null : wahl, a)),
           onFertig,
@@ -283,14 +249,19 @@ export function TeamDialog({
         error={amFeld}
         supportingText={amFeld ? fehler.text : "In der Option eindeutig"}
       />
-      <Einordnung
-        kategorie={kategorie}
-        jahrgaenge={jahre}
-        auswahl={[...new Set([...jahrgaenge, ...jahre])].sort((a, b) => b - a)}
-        onKategorie={setKategorie}
-        onJahrgaenge={setJahre}
-        fehltKategorie={geprueft && !kategorie}
-        fehltJahrgang={geprueft && jahre.length === 0}
+      <Select
+        label="Alterskategorie"
+        options={[...kategorieOptionen, { value: OHNE, label: "Ohne Alterskategorie", group: "Andere" }]}
+        value={kategorie}
+        onChange={setKategorie}
+        error={geprueft && !kategorie}
+        supportingText={
+          geprueft && !kategorie
+            ? "Wähle eine Alterskategorie."
+            : kategorien[kategorie]
+              ? `Jahrgänge ${jahrgaengeText(kategorien[kategorie])}`
+              : "Die Jahrgänge ergeben sich aus der Kategorie und der Saison."
+        }
       />
     </FormDialog>
   );
@@ -298,15 +269,71 @@ export function TeamDialog({
 
 const HEUTE = "heute";
 
+function SaisonWahl({ saisons, wert, onChange }: { saisons: number[]; wert: number; onChange: (s: number) => void }) {
+  return (
+    <Select
+      label="Saison"
+      options={saisons.map((s) => ({ value: String(s), label: saisonText(s) }))}
+      value={String(wert)}
+      onChange={(w) => onChange(Number(w))}
+      supportingText="Bestimmt mit der Alterskategorie die Jahrgänge jedes Teams (Einteilung des SFV)."
+    />
+  );
+}
+
+/** Die Planung beginnen: für eine Saison, mit allen heutigen Teams (#733 AK 2). */
+export function BeginnenDialog({ vereinId, saisons, onClose }: { vereinId: string; saisons: number[]; onClose: () => void }) {
+  const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
+  // Geplant wird meist die nächste Saison.
+  const [saison, setSaison] = useState(saisons[1]);
+  const [name, setName] = useState("Option A");
+  const amFeld = fehler?.feld === "name";
+  return (
+    <FormDialog
+      titel="Planung beginnen"
+      knopf="Beginnen"
+      pending={pending}
+      fehler={amFeld ? null : fehler?.text}
+      onClose={onClose}
+      onSenden={() => {
+        const problem = nameProblem(name, PLANUNG_NAME_MAX);
+        if (problem) return setFehler({ text: problem, feld: "name" });
+        fuehreAus(() => legePlanungAnAktion(vereinId, name, saison), onClose);
+      }}
+    >
+      <p>Alle heutigen Teams kommen mit ihren Spieler:innen, Trainer:innen und Kadern in die erste Option. Danach teilst du um.</p>
+      <SaisonWahl saisons={saisons} wert={saison} onChange={setSaison} />
+      <TextField
+        label="Name der ersten Option"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        autoComplete="off"
+        error={amFeld}
+        supportingText={amFeld ? fehler.text : `Höchstens ${PLANUNG_NAME_MAX} Zeichen`}
+      />
+    </FormDialog>
+  );
+}
+
+/** Die Saison der ganzen Planung ändern; die Kategorien der Teams bleiben. */
+export function SaisonDialog({ vereinId, saisons, saison, onClose }: { vereinId: string; saisons: number[]; saison: number; onClose: () => void }) {
+  const { pending, fehler, fuehreAus } = usePlanungAktion(onClose);
+  const [wahl, setWahl] = useState(saison);
+  return (
+    <FormDialog titel="Saison ändern" knopf="Speichern" pending={pending} fehler={fehler?.text} onClose={onClose} onSenden={() => fuehreAus(() => setzeSaisonAktion(vereinId, wahl), onClose)}>
+      <SaisonWahl saisons={saisons} wert={wahl} onChange={setWahl} />
+      <p className="type-body-small">Gilt für alle Optionen. Die Teams behalten ihre Alterskategorie, die Jahrgänge ändern sich.</p>
+    </FormDialog>
+  );
+}
+
 /** Eine weitere Option (#737 AK 1, 2): von einer anderen oder vom heutigen
- *  Stand gewählter Teams. Dort steht, was ein Team in der Planung zuletzt hatte;
- *  nur ein nie geplantes Team braucht noch Angaben. */
+ *  Stand gewählter Teams. */
 export function OptionDialog({
   vereinId,
   optionen,
   aktuell,
   teams,
-  jahrgaenge,
   vorschlag,
   onClose,
   onFertig,
@@ -315,7 +342,6 @@ export function OptionDialog({
   optionen: PlanOption[];
   aktuell: string;
   teams: TeamHeute[];
-  jahrgaenge: number[];
   vorschlag: string;
   onClose: () => void;
   onFertig: (option: string) => void;
@@ -324,34 +350,23 @@ export function OptionDialog({
   const [name, setName] = useState(vorschlag);
   const [von, setVon] = useState(aktuell);
   const [gewaehlt, setGewaehlt] = useState<string[]>(teams.map((t) => t.id));
-  const [angaben, setAngaben] = useState<Record<string, { kategorie: string; jahrgaenge: number[] }>>({});
-  const [geprueft, setGeprueft] = useState(false);
   const amFeld = fehler?.feld === "name";
-  const stand = (t: TeamHeute) => angaben[t.id] ?? { kategorie: t.kategorie ?? "", jahrgaenge: t.jahrgaenge ?? [] };
-  const setze = (t: TeamHeute, neu: Partial<{ kategorie: string; jahrgaenge: number[] }>) =>
-    setAngaben((a) => ({ ...a, [t.id]: { ...stand(t), ...neu } }));
   const dabei = teams.filter((t) => gewaehlt.includes(t.id));
 
   return (
     <FormDialog
-      titel="Neue Option"
-      knopf="Anlegen"
+      titel="Option erstellen"
+      knopf="Erstellen"
       breit
       pending={pending}
       fehler={amFeld ? null : fehler?.text}
       onClose={onClose}
       onSenden={() => {
-        setGeprueft(true);
         const problem = nameProblem(name, PLANUNG_NAME_MAX);
         if (problem) return setFehler({ text: problem, feld: "name" });
         if (von !== HEUTE) return fuehreAus(() => legeOptionAnAktion(vereinId, name, { von }), (w) => onFertig(w.option));
         if (dabei.length === 0) return setFehler({ text: "Wähle mindestens ein Team." });
-        if (dabei.some((t) => !stand(t).kategorie || stand(t).jahrgaenge.length === 0))
-          return setFehler({ text: "Gib bei jedem gewählten Team Alterskategorie und Jahrgänge an." });
-        fuehreAus(
-          () => legeOptionAnAktion(vereinId, name, { teams: dabei.map((t) => ({ team: t.id, ...stand(t) })) }),
-          (w) => onFertig(w.option),
-        );
+        fuehreAus(() => legeOptionAnAktion(vereinId, name, { teams: dabei.map((t) => t.id) }), (w) => onFertig(w.option));
       }}
     >
       <TextField
@@ -375,32 +390,15 @@ export function OptionDialog({
         <fieldset className="flex flex-col gap-1">
           <legend className="type-label-medium mb-1 text-on-surface-mittel">Diese Teams kommen mit ihrer heutigen Besetzung in die Option</legend>
           {teams.length === 0 && <p>Der Verein hat noch keine Teams.</p>}
-          {teams.map((t) => {
-            const an = gewaehlt.includes(t.id);
-            const a = stand(t);
-            return (
-              <div key={t.id} className="flex flex-col gap-1 border-b border-linie pb-2 last:border-0">
-                <Checkbox
-                  label={t.name}
-                  checked={an}
-                  onChange={() => setGewaehlt((g) => (an ? g.filter((x) => x !== t.id) : [...g, t.id]))}
-                />
-                {an && (
-                  <div role="group" aria-label={`Angaben zu ${t.name}`} className="pl-7">
-                    <Einordnung
-                      kategorie={a.kategorie}
-                      jahrgaenge={a.jahrgaenge}
-                      auswahl={[...new Set([...jahrgaenge, ...a.jahrgaenge])].sort((x, y) => y - x)}
-                      onKategorie={(kategorie) => setze(t, { kategorie })}
-                      onJahrgaenge={(j) => setze(t, { jahrgaenge: j })}
-                      fehltKategorie={geprueft && !a.kategorie}
-                      fehltJahrgang={geprueft && a.jahrgaenge.length === 0}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {teams.map((t) => (
+            <Checkbox
+              key={t.id}
+              label={t.name}
+              hinweis={t.kategorie ? kategorieText(t.kategorie) : "Alterskategorie noch offen"}
+              checked={gewaehlt.includes(t.id)}
+              onChange={() => setGewaehlt((g) => (g.includes(t.id) ? g.filter((x) => x !== t.id) : [...g, t.id]))}
+            />
+          ))}
         </fieldset>
       )}
     </FormDialog>

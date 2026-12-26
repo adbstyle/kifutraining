@@ -1712,7 +1712,9 @@ export default async function Styleguide() {
             Spieler:innen eines Teams mit Liste, Kader &amp; Schnuppern und
             Privater Link (#704): ein Eintrag «Spieler:innen» in der
             Seitenleiste, darunter die Reiter, oder das Konto mit Profil,
-            Verbindungen sowie Daten und Konto (#662). Zwischen den
+            Verbindungen sowie Daten und Konto (#662), oder die Optionen der
+            Kaderplanung (#737). Was nur für die offene Ansicht gilt, steht in
+            einer Zeile unter den Reitern; ein überlanger Name wird gekürzt. Zwischen den
             Seiten eines Bereichs (Team, Verein) wechselt dagegen die
             Seitenleiste (<Siehe id="navigation" />). Bewusst Links statt
             Schaltflächen: jede Ansicht hat ihre eigene Adresse, ist damit
