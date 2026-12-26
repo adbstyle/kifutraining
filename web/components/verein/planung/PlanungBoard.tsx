@@ -205,6 +205,16 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
                 if (!neu.delete(s)) neu.set(s, a);
                 return neu;
               }),
+            waehleAlle: (liste, an) =>
+              setAuswahl((alt) => {
+                const neu = new Map(alt);
+                for (const a of liste) {
+                  const s = ortSchluessel(a.k, a.von?.team ?? null, a.von?.kader ?? null);
+                  if (an) neu.set(s, a);
+                  else neu.delete(s);
+                }
+                return neu;
+              }),
             oeffne: (a) => setOffen({ art: "zuteilen", auswahl: [a], einzeln: true }),
             // Wer eine ausgewählte Person zieht, zieht die ganze Auswahl.
             ziehe: (a) => {

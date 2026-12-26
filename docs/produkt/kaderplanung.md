@@ -83,7 +83,8 @@ Kopf des Teams oder im Menü mit „Nach links" und „Nach rechts"; dort liegen
 Links steht immer in voller Höhe die Spalte „In keinem geplanten Team" mit den Spieler:innen und
 Trainer:innen, die in der Option noch keinen Platz haben. Zugeteilt wird durch Ziehen; daneben wählt
 man, ob Ziehen „Verschieben" oder „Zusätzlich zuteilen" bedeutet. Wer mehrere Personen ankreuzt,
-zieht oder verteilt sie gemeinsam. Ohne Ziehen, etwa mit der Tastatur oder am Telefon, geht dasselbe
+zieht oder verteilt sie gemeinsam. „Alle auswählen" über jeder Liste ab zwei Personen kreuzt alle an,
+die sie gerade zeigt, bei aktivem Filter also nur die Treffer. Ohne Ziehen, etwa mit der Tastatur oder am Telefon, geht dasselbe
 über die drei Punkte einer Person oder über „Zuteilen" in der Leiste, die bei einer Auswahl unten
 erscheint. Zurück in die linke Spalte gezogen oder mit „Herausnehmen" verlässt eine Person das Team.
 

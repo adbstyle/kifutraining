@@ -2,7 +2,7 @@
 
 import { memo, useMemo, useState, type DragEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
-import { Badge, KategorieLozenge, Lozenge, OverflowMenu, SecondaryLozenge, type MenuItemDef } from "@/components/ui";
+import { Badge, Checkbox, KategorieLozenge, Lozenge, OverflowMenu, SecondaryLozenge, type MenuItemDef } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { PLANUNG_KADER_MAX, jahrgaengeText, jahrgangPasst, kategorieText, ohneKader, spielerZahl, type Ort, type PlanKader, type PlanPerson, type PlanTeam } from "@/lib/planung";
 import type { KategorieSlug } from "@/lib/vocab";
@@ -93,24 +93,49 @@ export function Personenliste({
   const sichtbar = schluessel.filter(sicht.zeigt);
   if (sichtbar.length === 0)
     return <p className="type-body-small px-1 py-1 text-on-surface-mittel">{sicht.gefiltert && schluessel.length > 0 ? "Niemand passt zum Filter." : leer}</p>;
+  const zahl = sichtbar.filter((k) => gewaehlt.has(ortSchluessel(k, team, kader))).length;
+  const alle = zahl === sichtbar.length;
   return (
-    <ul aria-label={label} className="flex flex-col">
-      {sichtbar.map((k) => {
-        const p = sicht.personen.get(k)!;
-        return (
-          <PersonZeile
-            key={k}
-            person={p}
-            team={team}
-            kader={kader}
-            auch={sicht.auch(k, team, kader)}
-            passt={planTeam ? jahrgangPasst(p, planTeam) : true}
-            gewaehlt={gewaehlt.has(ortSchluessel(k, team, kader))}
-            aktionen={sicht.aktionen}
+    <>
+      {/* Wählt, was die Liste gerade zeigt, bei aktivem Filter also nur die
+          Treffer. Bei einer einzigen Person wäre es ein zweites Kästchen für
+          dasselbe. */}
+      {sicht.aktionen && sichtbar.length > 1 && (
+        <div className="flex items-center gap-2 px-1">
+          <span aria-hidden className="w-4 shrink-0 pointer-coarse:hidden" />
+          <Checkbox
+            label={<span className="text-on-surface-mittel">Alle auswählen</span>}
+            aria-label={`Alle auswählen: ${label}`}
+            className="gap-4"
+            checked={alle}
+            teilweise={zahl > 0 && !alle}
+            onChange={() =>
+              sicht.aktionen?.waehleAlle(
+                sichtbar.map((k) => ({ k, art: sicht.personen.get(k)!.art, von: team ? { team, kader } : null })),
+                !alle,
+              )
+            }
           />
-        );
-      })}
-    </ul>
+        </div>
+      )}
+      <ul aria-label={label} className="flex flex-col">
+        {sichtbar.map((k) => {
+          const p = sicht.personen.get(k)!;
+          return (
+            <PersonZeile
+              key={k}
+              person={p}
+              team={team}
+              kader={kader}
+              auch={sicht.auch(k, team, kader)}
+              passt={planTeam ? jahrgangPasst(p, planTeam) : true}
+              gewaehlt={gewaehlt.has(ortSchluessel(k, team, kader))}
+              aktionen={sicht.aktionen}
+            />
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
