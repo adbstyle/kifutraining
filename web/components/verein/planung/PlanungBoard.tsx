@@ -165,7 +165,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   );
   const personen = useMemo(() => new Map(personenListe.map((p) => [p.k, p])), [personenListe]);
   const rang = useMemo(() => new Map(planung.personen.map((p, i) => [p.k, i])), [planung.personen]);
-  const jahrgaenge = useMemo(() => jahrgangsAuswahl(jahr, planung.personen.map((p) => p.jahrgang)), [jahr, planung.personen]);
+  const jahrgaenge = useMemo(() => jahrgangsAuswahl(jahr, [...planung.personen.map((p) => p.jahrgang), ...Object.values(planung.kategorien).flat()]), [jahr, planung.personen, planung.kategorien]);
   const vorhandene = useMemo(
     () => [...new Set(planung.personen.flatMap((p) => (p.jahrgang === null ? [] : [p.jahrgang])))].sort((a, b) => b - a),
     [planung.personen],

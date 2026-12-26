@@ -106,6 +106,11 @@ create function pg_temp.betrieb() returns text language sql security definer as 
     (select string_agg(x::text, ',' order by x::text) from termin_trainer x),
     (select string_agg(id::text || link_token, ',' order by id) from spieler where verein_id = pg_temp.id('v')))) $$;
 
+create function pg_temp.teams_heute() returns text[] language sql security definer as $$
+  select array_agg(t.name || '/' || coalesce(k.kategorie, '-') order by k.nr nulls last, t.name)
+    from public.teams t left join public.planung_kategorien() k on k.kategorie = public.planung_kategorie_vorschlag(t.id)
+   where t.verein_id = pg_temp.id('v') $$;
+
 -- ── Story 1: Rechte, Planung, Teams ─────────────────────────────────────────
 do $$
 declare
@@ -125,10 +130,10 @@ begin
   -- Die Planung beginnt mit allen heutigen Teams samt Besetzung (PC 4).
   l := verein_planung_lesen(pg_temp.id('v'), null);
   perform pg_temp.pruefe(l->>'saison' = '2027' and l->'kategorien'->'E' = '[2017, 2018]' and l->'kategorien'->'FF-21' = '[2007, 2008, 2009, 2010]', 'Saison und Jahrgänge');
-  perform pg_temp.pruefe((select array_agg((t->>'name') || '/' || (t->>'kategorie') order by nr) from jsonb_array_elements(l->'details'->0->'teams') with ordinality x(t, nr))
-                       = array['Fa/F', 'Ea/E', 'Eb/E'], 'alle heutigen Teams, nach Kategorie geordnet');
+  perform pg_temp.pruefe((select array_agg((t->>'name') || '/' || coalesce(t->>'kategorie', '-') order by nr) from jsonb_array_elements(l->'details'->0->'teams') with ordinality x(t, nr))
+                       = pg_temp.teams_heute(), 'alle heutigen Teams, nach Kategorie geordnet');
   perform pg_temp.pruefe((select sum(jsonb_array_length(t->'personen')) from jsonb_array_elements(l->'details'->0->'teams') t) = 9
-                     and jsonb_array_length(l->'details'->0->'teams'->1->'kader') = 2, 'heutige Besetzung von Anfang an');
+                     and (select sum(jsonb_array_length(t->'kader')) from jsonb_array_elements(l->'details'->0->'teams') t) = 2, 'heutige Besetzung von Anfang an');
   -- Leeren und wieder holen; in eine Option mit Teams geht es nicht.
   perform pg_temp.erwarte(format('select verein_planung_heute_holen(%L)', o), 'PLANUNG_UEBERHOLT');
   perform verein_planung_team_entfernen((t->>'id')::uuid) from jsonb_array_elements(l->'details'->0->'teams') t;
@@ -236,6 +241,10 @@ begin
   perform pg_temp.pruefe((select (d->'teams'->0->>'herkunft') from jsonb_array_elements(l->'details') d where d->>'id' = h::text)
                        = (select (d->'teams'->0->>'herkunft') from jsonb_array_elements(l->'details') d where d->>'id' = o::text), 'gleiches Team in beiden');
   perform verein_planung_option_umbenennen(h, 'Status quo');
+  -- «Ohne Alterskategorie» bleibt gemerkt.
+  perform verein_planung_team_aendern((select (d->'teams'->0->>'id')::uuid from jsonb_array_elements(l->'details') d where d->>'id' = h::text), 'Ea', null);
+  l := verein_planung_lesen(pg_temp.id('v'), null);
+  perform pg_temp.pruefe((select t->'kategorie' from jsonb_array_elements(l->'teams_heute') t where t->>'id' = pg_temp.id('t1')::text) = 'null', 'ohne Kategorie gemerkt');
   perform verein_planung_option_loeschen(h);
   perform pg_temp.zurueck();
   insert into ids values ('ob', b);
@@ -263,9 +272,22 @@ begin
     select pg_temp.id('w'), 'V' || g, 'Vorschlag', v_jahr - a from unnest(array[9, 10, 12]) with ordinality x(a, g);
   insert into team_spieler (team_id, spieler_id, verein_id) select v_team, id, verein_id from spieler where nachname = 'Vorschlag' and verein_id = pg_temp.id('w');
   perform pg_temp.pruefe(planung_kategorie_vorschlag(v_team) = 'E', 'Vorschlag aus den Jahrgängen');
-  update teams set name = 'Juniorinnen' where id = v_team;
+  -- Ein Buchstabe, der nur zählt, gilt nicht gegen die Jahrgänge.
+  update teams set name = 'U10 A' where id = v_team;
+  perform pg_temp.pruefe(planung_kategorie_vorschlag(v_team) = 'E', 'Buchstabe gegen die Jahrgänge');
+  update teams set name = 'Juniorinnen D' where id = v_team;
   perform pg_temp.pruefe(planung_kategorie_vorschlag(v_team) = 'FF-11', 'Vorschlag für Juniorinnen');
-  delete from teams where id = v_team;
+  -- Zwei alte Teams mit demselben Namen verhindern den Start nicht.
+  insert into teams (name, verein_id) values ('Ea (2)', pg_temp.id('w'));
+  set local session_replication_role = replica;
+  insert into teams (name, verein_id) values ('E a', pg_temp.id('w'));
+  set local session_replication_role = origin;
+  perform pg_temp.als(pg_temp.id('wverw'));
+  perform verein_planung_anlegen(pg_temp.id('w'), 'A', 2027);
+  perform pg_temp.pruefe((select count(distinct t->>'name') from jsonb_array_elements(verein_planung_lesen(pg_temp.id('w'), null)->'details'->0->'teams') t) = 4, 'Altdubletten kommen mit');
+  perform verein_planung_loeschen(pg_temp.id('w'));
+  perform pg_temp.zurueck();
+  delete from teams where verein_id = pg_temp.id('w') and id <> pg_temp.id('tw');
   delete from spieler where nachname = 'Vorschlag' and verein_id = pg_temp.id('w');
 end $$;
 

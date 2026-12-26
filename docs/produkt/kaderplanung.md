@@ -51,7 +51,8 @@ ausdrücklich keine, etwa bei einem Team der Aktiven. Die Plaketten „bestehend
 Verwaltung ein Team ausserhalb der Planung auf, bleibt es darin als neues Team.
 
 Die Alterskategorie eines heutigen Teams erkennt KiFu am Namen („Ea", „D-9", „FF-14b"), sonst an den
-Jahrgängen der Mehrheit seiner Spieler:innen. Gelingt beides nicht, steht „Alterskategorie fehlt" am
+Jahrgängen der Mehrheit seiner Spieler:innen; passt ein Buchstabe im Namen gar nicht zu ihnen
+(„U10 A"), entscheiden die Jahrgänge. Gelingt beides nicht, steht „Alterskategorie fehlt" am
 Team, und man wählt sie unter „Bearbeiten".
 
 Die Jahrgänge gibt niemand ein: Sie folgen aus der Alterskategorie und der Saison, nach der
@@ -132,8 +133,9 @@ Teams —, nennt die Seite jeden Grund mit Team und Person, und übernehmen läs
 
 Nach der Bestätigung haben die geplanten Teams genau die Namen, Spieler:innen, Trainer:innen und
 Kader der Option. Aufhörende, Trainer:innen, die den Verein inzwischen verlassen haben, nicht
-erfasste Spieler:innen und gesuchte Trainer:innen kommen in kein
-Team. Wer aus einem Team fällt, bleibt samt privatem Link im Verein. Termine und Team-Trainings
+erfasste Spieler:innen und gesuchte Trainer:innen kommen in kein Team. Nicht mehr im Verein ist auch,
+wer sein einziges Team verloren hat, etwa weil es aufgelöst wurde: Nimmt man die Person wieder in
+ein Team auf, kommt sie beim nächsten Übernehmen mit. Wer aus einem Team fällt, bleibt samt privatem Link im Verein. Termine und Team-Trainings
 bleiben, ebenso Kader, die in der Option fehlen, und alle nicht geplanten Teams. Hat sich zwischen
 Anzeige und Bestätigung etwas geändert, geschieht nichts, und die Seite zeigt die neuen Folgen.
 Bricht die Verbindung beim Übernehmen ab, sagt die Seite, dass der Ausgang offen ist, lädt den Stand

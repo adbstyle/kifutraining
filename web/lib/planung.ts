@@ -313,7 +313,7 @@ export function trifft(p: PlanPerson, f: PlanFilter): boolean {
 }
 
 /** Die Jahrgänge zur Auswahl für nicht erfasste Spieler:innen: die der letzten zwei Jahrzehnte
- *  Junior:innen, dazu alle, die im Verein vorkommen. */
+ *  Junior:innen, dazu die übergebenen (im Verein vorhandene, geplante Saison). */
 export function jahrgangsAuswahl(jahr: number, vorhandene: (number | null)[]): number[] {
   const alle = new Set<number>(Array.from({ length: 17 }, (_, i) => jahr - 4 - i));
   for (const j of vorhandene) if (j !== null) alle.add(j);

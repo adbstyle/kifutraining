@@ -48,7 +48,8 @@ update planung_angaben set kategorie = case kategorie when 'FF-12' then 'FF-11' 
 alter table planung_teams alter column kategorie drop not null,
   add constraint pt_kategorie check (planung_kategorie_gueltig(kategorie)),
   drop column jahrgaenge;
-alter table planung_angaben drop column jahrgaenge;
+-- `null` merkt sich ausdrücklich «ohne Alterskategorie».
+alter table planung_angaben alter column kategorie drop not null, drop column jahrgaenge;
 
 -- Das Kalenderjahr, in dem die geplante Saison beginnt: 2027 = Saison 2027/28.
 alter table planungen add column saison integer constraint pl_saison check (saison between 2025 and 2100);
@@ -67,6 +68,9 @@ drop function planung_jahrgaenge_gueltig(smallint[]);
 -- Die Alterskategorie eines heutigen Teams: zuerst aus dem Namen («FF-14b»,
 -- «F Junioren Team», «Eb»), sonst die, in die in der laufenden Saison mehr als
 -- die Hälfte seiner Spieler:innen gehört. `null`, wenn beides nichts ergibt.
+-- Ein Buchstabe kann auch nur zählen («U10 A»): Er gilt nur, wenn mindestens die
+-- Hälfte der Spieler:innen höchstens ein Jahr daneben liegt. Bei Juniorinnen gilt
+-- er nie, denn ihre Kategorien heissen FF.
 create function planung_kategorie_vorschlag(p_team uuid) returns text
 language plpgsql stable set search_path = public, pg_temp as $$
 declare
@@ -76,9 +80,14 @@ declare
   v_juniorinnen boolean := v_name ~* '(\mFF|juniorinnen|mädchen|girls)';
 begin
   if exists (select 1 from planung_kategorien() where kategorie = 'FF-' || v_ff::integer) then return 'FF-' || v_ff::integer; end if;
-  if v_ff is null then
+  if v_ff is null and not v_juniorinnen then
     v_buchstaben := array(select distinct m[1] from regexp_matches(v_name, '\m([A-G])(?:[a-d]|\d{1,2})?\M', 'g') m);
-    if cardinality(v_buchstaben) = 1 then return v_buchstaben[1]; end if;
+    if cardinality(v_buchstaben) = 1 and (
+         select count(*) filter (where planung_saison_laufend() - s.jahrgang between k.alter_von - 1 and k.alter_bis + 1) * 2 >= count(*)
+           from planung_kategorien() k, team_spieler ts join spieler s on s.id = ts.spieler_id
+          where k.kategorie = v_buchstaben[1] and ts.team_id = p_team) then
+      return v_buchstaben[1];
+    end if;
   end if;
   return (select k.kategorie
             from team_spieler ts join spieler s on s.id = ts.spieler_id
@@ -94,7 +103,7 @@ $$;
 create function planung_angaben_merken(p_planung uuid, p_team uuid, p_kategorie text) returns void
 language sql set search_path = public, pg_temp as $$
   insert into planung_angaben (planung_id, team_id, kategorie)
-  select p_planung, p_team, p_kategorie where p_team is not null and p_kategorie is not null
+  select p_planung, p_team, p_kategorie where p_team is not null
   on conflict (planung_id, team_id) do update set kategorie = excluded.kategorie;
 $$;
 
@@ -162,22 +171,32 @@ $$;
 
 -- Der heutige Stand: alle Teams des Vereins oder die genannten, nach Kategorie
 -- und Name geordnet, mit der zuletzt geplanten, sonst der erkannten Kategorie.
+-- Tragen zwei alte Teams denselben Namen (Altdubletten, siehe `teams_vorher`),
+-- erhält das spätere eine Nummer: In der Option ist jeder Name eindeutig.
 create function planung_heute_einfuegen(p_planung uuid, p_option uuid, p_teams uuid[]) returns void
 language plpgsql set search_path = public, pg_temp as $$
 declare
   v_verein uuid := (select verein_id from planungen where id = p_planung);
   v_teams uuid[] := array(select id from teams where verein_id = v_verein and (p_teams is null or id = any(p_teams)) order by id);
-  r record;
+  r record; v_name text; n integer;
 begin
   -- Alle auf einmal, aufsteigend (Sperrordnung).
   perform sperre_teams(v_teams);
   for r in select x.id, x.name, x.kategorie
-             from (select t.id, t.name, coalesce(a.kategorie, planung_kategorie_vorschlag(t.id)) as kategorie
+             from (select t.id, t.name, case when a.team_id is null then planung_kategorie_vorschlag(t.id) else a.kategorie end as kategorie
                      from teams t left join planung_angaben a on a.planung_id = p_planung and a.team_id = t.id
                     where t.id = any(v_teams)) x
              left join planung_kategorien() k on k.kategorie = x.kategorie
             order by k.nr nulls last, x.name, x.id loop
-    perform planung_team_einfuegen(p_planung, p_option, r.id, r.name, r.kategorie);
+    v_name := r.name;
+    n := 1;
+    -- Auch ein Name, den ein noch folgendes Team trägt, ist nicht frei.
+    while exists (select 1 from planung_teams where option_id = p_option and spieler_text_schluessel(name) = spieler_text_schluessel(v_name))
+       or (n > 1 and exists (select 1 from teams where id = any(v_teams) and spieler_text_schluessel(name) = spieler_text_schluessel(v_name))) loop
+      n := n + 1;
+      v_name := left(r.name, 55) || ' (' || n || ')';
+    end loop;
+    perform planung_team_einfuegen(p_planung, p_option, r.id, v_name, r.kategorie);
   end loop;
 end;
 $$;
@@ -218,7 +237,7 @@ begin
                    from planung_optionen o where o.id = any(v_sichtbar)),
     'teams_heute', (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name)
                               || case when v_rolle = 'ansicht' then '{}'::jsonb else jsonb_build_object(
-                                   'kategorie', coalesce(a.kategorie, planung_kategorie_vorschlag(t.id))) end
+                                   'kategorie', case when a.team_id is null then planung_kategorie_vorschlag(t.id) else a.kategorie end) end
                               order by t.name, t.id), '[]')
                       from teams t
                       left join planung_angaben a on a.team_id = t.id and a.planung_id = v_planung
