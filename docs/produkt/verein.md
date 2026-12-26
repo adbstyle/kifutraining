@@ -99,7 +99,8 @@ an. Einen Verein gründen kann nur, wer keinem angehört."
 ## Der Bereich „Verein"
 
 Den Bereich wählt man oben in der Seitenleiste (siehe [Navigation](navigation.md#die-seitenleiste)).
-Er hat die Einträge „Teams" und „Spieler:innen" und, nur für die Verwaltung, „Verwaltung". Die
+Er hat die Einträge „Teams" und „Spieler:innen", die [Kaderplanung](kaderplanung.md) für die
+Verwaltung und alle, die davon etwas sehen dürfen, und, nur für die Verwaltung, „Verwaltung". Die
 erste Brotkrume jeder Seite eines Teams nennt den Verein und führt hierher. Wie die Seiten eines
 Teams tragen „Teams" und „Spieler:innen" seit Release 1.56.0 keine sichtbare Überschrift mehr — die
 Brotkrumen lauten etwa „FC Beispiel › Teams" —, ihre Aktionen stehen rechts in der Kopfzeile, und
@@ -424,7 +425,8 @@ Leerzeichen am Rand zählen nicht. Hat jemand den Verein inzwischen umbenannt, l
 nichts, nennt den neuen Namen und verlangt ihn.
 
 Mit dem Verein verschwinden seine Teams samt Terminen, Terminserien, Spielen, Kadern,
-Team-Trainings und deren Bildern, alle Spieler:innen samt Meldungen und die Verwaltung. Die
+Team-Trainings und deren Bildern, alle Spieler:innen samt Meldungen, die Kaderplanung und die
+Verwaltung. Die
 privaten Links, die Kalender-Abos am Link und die Abholadressen gelten danach nicht mehr; wer sie
 öffnet, sieht dieselbe Seite wie bei jedem ungültigen Link. Die Kalender-Abos der Trainer:innen
 erlöschen mit den Teams. Bestehen bleiben die Konten aller Personen mit ihren eigenen Übungen und
