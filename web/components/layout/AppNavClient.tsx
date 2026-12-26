@@ -18,6 +18,7 @@ import {
   Moon,
   Settings,
   Shield,
+  SquareKanban,
   Sun,
   UserPlus,
   Users,
@@ -73,7 +74,7 @@ export function AppNavClient({
   teams: { id: string; name: string }[];
   /** Der Verein des Kontos; `null` ohne Verein (oder wenn die Lage nicht zu
    *  lesen war — dann zeigt der Wechsler nur die Teams). */
-  verein: { name: string; istVerwaltung: boolean } | null;
+  verein: { name: string; istVerwaltung: boolean; planung: boolean } | null;
   /** Der Wert des Cookies `kifu-bereich` (BEREICH_COOKIE), roh (fremde Werte fängt `leseBereich`). */
   gemerkt: string | null;
   /** Welchem Team gehört das geöffnete Training? Der Server schlägt das
@@ -217,6 +218,18 @@ export function AppNavClient({
           icon: Users,
           current: pfad.startsWith("/verein/spieler"),
         },
+        // Die Kaderplanung (#731): für die Verwaltung und Bearbeitende immer,
+        // für die übrigen Trainer:innen, sobald eine Option freigegeben ist.
+        ...(verein?.planung
+          ? [
+              {
+                label: "Kaderplanung",
+                href: "/verein/planung",
+                icon: SquareKanban,
+                current: pfad.startsWith("/verein/planung"),
+              },
+            ]
+          : []),
         // Die Seite «Verwaltung» sieht nur die Vereinsverwaltung.
         ...(verein?.istVerwaltung
           ? [
