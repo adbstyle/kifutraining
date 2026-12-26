@@ -200,26 +200,26 @@ export function OptionenTabs({ planung, option, vereinId }: { planung: Planung; 
         )}
       </div>
       <div className="mt-3 mb-4 flex min-h-9 flex-wrap items-center gap-2">
-        <p className="type-body-small mr-auto text-on-surface-mittel max-sm:w-[calc(100%-2.75rem)]">
+        <p className="type-body-small mr-auto text-on-surface-mittel max-md:w-[calc(100%-2.75rem)]">
           Saison {saisonText(planung.saison)}
           {planung.rolle !== "ansicht" && (o.freigegeben ? " · Für Trainer:innen freigegeben" : " · Nicht freigegeben")}
         </p>
         {planung.rolle === "verwaltung" && (
           <>
             {/* aria-disabled statt disabled: Der Knopf behält den Fokus. */}
-            <Button variant="outlined" className="aria-disabled:opacity-40 max-sm:order-2" aria-disabled={laeuft || undefined} onClick={() => !laeuft && freigabe(!o.freigegeben)}>
+            <Button variant="outlined" className="aria-disabled:opacity-40 max-md:order-2" aria-disabled={laeuft || undefined} onClick={() => !laeuft && freigabe(!o.freigegeben)}>
               {o.freigegeben ? "Freigabe zurücknehmen" : "Option freigeben"}
             </Button>
-            <ButtonLink href={`${PLANUNG_PFAD}/uebernehmen?option=${o.id}`} variant="outlined" className="max-sm:order-2">
+            <ButtonLink href={`${PLANUNG_PFAD}/uebernehmen?option=${o.id}`} variant="outlined" className="max-md:order-2">
               Option übernehmen
             </ButtonLink>
           </>
         )}
         {planung.rolle !== "ansicht" && (
-          // Am Telefon rückt das Menü neben die Saison: In einer eigenen Zeile
+          // Auf schmalen Seiten rückt das Menü neben die Saison: In einer eigenen Zeile
           // ragte es links aus dem Bild.
           <OverflowMenu
-            className="max-sm:order-1"
+            className="max-md:order-1"
             label={`Weitere Aktionen zu ${o.name}`}
             items={[
               { label: "Option umbenennen", icon: Pencil, onSelect: () => setOffen("name") },
