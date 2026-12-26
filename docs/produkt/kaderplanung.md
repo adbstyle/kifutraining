@@ -118,6 +118,9 @@ und trägt überall „hört auf". Beides, die freien Einträge und „Hört auf
 
 ## Optionen vergleichen
 
+Ab zwei Optionen führt „Optionen vergleichen" hinter den drei Punkten oben auf der Seite zum Vergleich,
+für alle, die die Planung sehen.
+
 Der Vergleich stellt zwei Optionen Team für Team gegenüber: welche Teams nur in einer vorkommen, und
 worin sich bei den übrigen Angaben, Spieler:innen, Trainer:innen und Kader unterscheiden. Gleiche
 Teams sind am Ende nur aufgezählt. Ein neues Team und seine Kopien gelten als dasselbe Team, auch wenn
