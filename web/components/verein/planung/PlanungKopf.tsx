@@ -30,20 +30,18 @@ function naechsterName(namen: string[]): string {
 }
 
 /* Die Aktionen der Kaderplanung in der Kopfzeile: «Option erstellen», im Menü
-   der Rest zur offenen Option und zur ganzen Planung. Was nur der Verwaltung
-   zusteht, fehlt Bearbeitenden ganz (#738 AK 2). */
+   nur, was für alle Optionen gilt; was eine einzelne betrifft, steht unter den
+   Reitern (`OptionenTabs`). Was nur der Verwaltung zusteht, fehlt Bearbeitenden
+   ganz (#738 AK 2). */
 export function PlanungAktionen({ planung, option, vereinId, saisons }: { planung: Planung; option: string; vereinId: string; saisons: number[] }) {
   const router = useRouter();
-  const [offen, setOffen] = useState<"option" | "name" | "weg" | "saison" | "bearbeitende" | "planungWeg" | null>(null);
-  const o = planung.optionen.find((x) => x.id === option)!;
+  const [offen, setOffen] = useState<"option" | "saison" | "bearbeitende" | "planungWeg" | null>(null);
   const verwaltung = planung.rolle === "verwaltung";
   const zu = () => setOffen(null);
 
   if (planung.rolle === "ansicht") return null;
   const items: MenuItemDef[] = [
-    { label: "Option umbenennen", icon: Pencil, onSelect: () => setOffen("name") },
-    ...(planung.optionen.length > 1 ? [{ label: "Option löschen", icon: Trash2, danger: true, onSelect: () => setOffen("weg") }] : []),
-    { label: "Saison ändern", icon: CalendarRange, trenner: true, onSelect: () => setOffen("saison") },
+    { label: "Saison ändern", icon: CalendarRange, onSelect: () => setOffen("saison") },
     ...(verwaltung
       ? [
           { label: "Bearbeitende bestimmen", icon: UserPen, onSelect: () => setOffen("bearbeitende") },
@@ -66,7 +64,7 @@ export function PlanungAktionen({ planung, option, vereinId, saisons }: { planun
         <OptionDialog
           vereinId={vereinId}
           optionen={planung.optionen}
-          aktuell={o.id}
+          aktuell={option}
           teams={planung.teamsHeute}
           vorschlag={naechsterName(planung.optionen.map((x) => x.name))}
           onClose={zu}
@@ -75,32 +73,6 @@ export function PlanungAktionen({ planung, option, vereinId, saisons }: { planun
             router.push(optionPfad(id));
           }}
         />
-      )}
-      {offen === "name" && (
-        <NameDialog
-          titel="Option umbenennen"
-          knopf="Speichern"
-          label="Name"
-          anfang={o.name}
-          max={PLANUNG_NAME_MAX}
-          aktion={(name) => benenneOptionUmAktion(o.id, name)}
-          onClose={zu}
-          onFertig={zu}
-        />
-      )}
-      {offen === "weg" && (
-        <Rueckfrage
-          titel={`${o.name} löschen?`}
-          knopf="Option löschen"
-          aktion={() => loescheOptionAktion(o.id)}
-          onClose={zu}
-          onFertig={() => {
-            zu();
-            router.push(PLANUNG_PFAD);
-          }}
-        >
-          <p>Die Option mit ihren geplanten Teams wird endgültig gelöscht. Die anderen Optionen und die Teams des Vereins bleiben, wie sie sind.</p>
-        </Rueckfrage>
       )}
       {offen === "planungWeg" && (
         <Rueckfrage
@@ -193,11 +165,15 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
 
 /** Die Optionen der Planung als Reiter, jede mit eigener Adresse. Darunter, was
  *  für die offene gilt: links leise Saison und Freigabe (#738 AK 5; Trainer:innen
- *  sehen ohnehin nur freigegebene), rechts die Aktionen der Verwaltung. */
+ *  sehen ohnehin nur freigegebene), rechts die Aktionen
+ *  zur offenen Option: Freigeben und Übernehmen nur für die Verwaltung,
+ *  Umbenennen und Löschen auch für Bearbeitende. */
 export function OptionenTabs({ planung, option, vereinId }: { planung: Planung; option: string; vereinId: string }) {
   const router = useRouter();
   const melde = useSnackbar();
   const [laeuft, setLaeuft] = useState(false);
+  const [offen, setOffen] = useState<"name" | "weg" | null>(null);
+  const zu = () => setOffen(null);
   const o = planung.optionen.find((x) => x.id === option)!;
 
   async function freigabe(frei: boolean) {
@@ -224,22 +200,60 @@ export function OptionenTabs({ planung, option, vereinId }: { planung: Planung; 
         )}
       </div>
       <div className="mt-3 mb-4 flex min-h-9 flex-wrap items-center gap-2">
-        <p className="type-body-small mr-auto text-on-surface-mittel">
+        <p className="type-body-small mr-auto text-on-surface-mittel max-md:w-[calc(100%-2.75rem)]">
           Saison {saisonText(planung.saison)}
           {planung.rolle !== "ansicht" && (o.freigegeben ? " · Für Trainer:innen freigegeben" : " · Nicht freigegeben")}
         </p>
         {planung.rolle === "verwaltung" && (
           <>
             {/* aria-disabled statt disabled: Der Knopf behält den Fokus. */}
-            <Button variant="outlined" className="aria-disabled:opacity-40" aria-disabled={laeuft || undefined} onClick={() => !laeuft && freigabe(!o.freigegeben)}>
+            <Button variant="outlined" className="aria-disabled:opacity-40 max-md:order-2" aria-disabled={laeuft || undefined} onClick={() => !laeuft && freigabe(!o.freigegeben)}>
               {o.freigegeben ? "Freigabe zurücknehmen" : "Option freigeben"}
             </Button>
-            <ButtonLink href={`${PLANUNG_PFAD}/uebernehmen?option=${o.id}`} variant="outlined">
+            <ButtonLink href={`${PLANUNG_PFAD}/uebernehmen?option=${o.id}`} variant="outlined" className="max-md:order-2">
               Option übernehmen
             </ButtonLink>
           </>
         )}
+        {planung.rolle !== "ansicht" && (
+          // Auf schmalen Seiten rückt das Menü neben die Saison: In einer eigenen Zeile
+          // ragte es links aus dem Bild.
+          <OverflowMenu
+            className="max-md:order-1"
+            label={`Weitere Aktionen zu ${o.name}`}
+            items={[
+              { label: "Option umbenennen", icon: Pencil, onSelect: () => setOffen("name") },
+              ...(planung.optionen.length > 1 ? [{ label: "Option löschen", icon: Trash2, danger: true, onSelect: () => setOffen("weg") }] : []),
+            ]}
+          />
+        )}
       </div>
+      {offen === "name" && (
+        <NameDialog
+          titel="Option umbenennen"
+          knopf="Speichern"
+          label="Name"
+          anfang={o.name}
+          max={PLANUNG_NAME_MAX}
+          aktion={(name) => benenneOptionUmAktion(o.id, name)}
+          onClose={zu}
+          onFertig={zu}
+        />
+      )}
+      {offen === "weg" && (
+        <Rueckfrage
+          titel={`${o.name} löschen?`}
+          knopf="Option löschen"
+          aktion={() => loescheOptionAktion(o.id)}
+          onClose={zu}
+          onFertig={() => {
+            zu();
+            router.push(PLANUNG_PFAD);
+          }}
+        >
+          <p>Die Option mit ihren geplanten Teams wird endgültig gelöscht. Die anderen Optionen und die Teams des Vereins bleiben, wie sie sind.</p>
+        </Rueckfrage>
+      )}
     </>
   );
 }

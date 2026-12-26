@@ -10,6 +10,8 @@ import type { Auswahl, Ort, PlanPerson } from "@/lib/planung";
  *  1000 Personen nur die betroffenen Zeilen neu zeichnen (#734 NFR 1). */
 export type ZeilenAktionen = {
   waehle: (a: Auswahl) => void;
+  /** Wählt alle Einträge einer Liste aus oder ab. */
+  waehleAlle: (liste: Auswahl[], an: boolean) => void;
   oeffne: (a: Auswahl) => void;
   ziehe: (a: Auswahl) => void;
   losgelassen: () => void;

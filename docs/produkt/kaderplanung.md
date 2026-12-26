@@ -27,20 +27,20 @@ nächste. In der ersten Option stehen dann schon alle heutigen Teams mit ihren S
 Trainer:innen und Kadern, geordnet nach Alterskategorie; von da aus teilt man um. Steht eine Option
 ohne Teams da, holt „Heutigen Stand übernehmen" sie alle auf einmal.
 
-Die Saison steht unter den Reitern. „Saison ändern" gilt für alle Optionen: Die Teams behalten ihre
-Alterskategorie, die Jahrgänge verschieben sich.
+Die Saison steht unter den Reitern. „Saison ändern" hinter den drei Punkten oben auf der Seite gilt
+für alle Optionen: Die Teams behalten ihre Alterskategorie, die Jahrgänge verschieben sich.
 
 Eine Planung kann beliebig viele weitere Optionen führen, etwa für zwei mögliche
 Zusammensetzungen. Jede Option ist ein Reiter über dem Brett. Darunter steht, was für die offene
 gilt: für Verwaltung und Bearbeitende, ob sie freigegeben ist, und für die Verwaltung „Option
-freigeben" bzw. „Freigabe zurücknehmen" und „Option übernehmen".
+freigeben" bzw. „Freigabe zurücknehmen" und „Option übernehmen". Die drei Punkte daneben führen zu
+„Option umbenennen" und „Option löschen". Oben auf der Seite steht nur, was alle Optionen betrifft.
 
 „Option erstellen" oben auf der Seite geht von einer bestehenden Option aus oder vom heutigen Stand
 der Teams, die man dabei auswählt. Eine Kopie übernimmt Teams, Angaben, Reihenfolge, Zuteilungen und
 Kader und ist danach unabhängig; vom heutigen Stand erhalten Teams die Alterskategorie, die sie in
-der Planung zuletzt hatten. Eine neue Option ist nie freigegeben. Umbenennen lassen sich Optionen
-hinter den drei Punkten der Seite, dort lassen sie sich auch bis auf die letzte löschen,
-die ganze Planung nur von der Verwaltung; beides verlangt eine
+der Planung zuletzt hatten. Eine neue Option ist nie freigegeben. Löschen lassen sich alle
+Optionen bis auf die letzte, die ganze Planung nur von der Verwaltung; beides verlangt eine
 Bestätigung und lässt die Teams des Vereins, wie sie sind.
 
 ## Geplante Teams
@@ -48,8 +48,8 @@ Bestätigung und lässt die Teams des Vereins, wie sie sind.
 „Team aufnehmen" holt ein bestehendes Team in die Option oder plant ein neues. Ein bestehendes bringt
 seine heutigen Spieler:innen, Trainer:innen und Kader mit und kommt je Option höchstens einmal vor.
 Jedes geplante Team hat einen Namen, der in der Option nur einmal vorkommt, eine Alterskategorie
-— G bis A oder eine der Juniorinnen-Kategorien FF-7, FF-9, FF-11, FF-14, FF-17 und FF-21 — oder
-ausdrücklich keine, etwa bei einem Team der Aktiven. Die Plaketten „bestehendes Team" und „neues Team" unterscheiden die beiden. Löst die
+— im Kinderfussball G, F, E, FF-7, FF-9 oder FF-11, im Juniorenfussball D bis A, im
+Juniorinnenfussball FF-14, FF-17 oder FF-21 — oder ausdrücklich keine, etwa bei einem Team der Aktiven. Die Plaketten „bestehendes Team" und „neues Team" unterscheiden die beiden. Löst die
 Verwaltung ein Team ausserhalb der Planung auf, bleibt es darin als neues Team.
 
 Die Alterskategorie eines heutigen Teams erkennt KiFu am Namen („Ea", „D-9", „FF-14b"), sonst an den
@@ -60,7 +60,7 @@ Team, und man wählt sie unter „Bearbeiten".
 Die Jahrgänge gibt niemand ein: Sie folgen aus der Alterskategorie und der Saison, nach der
 Einteilung des SFV. In der Saison 2027/28 sind es:
 
-| Kategorie | Jahrgänge | Juniorinnen | Jahrgänge |
+| Kategorie | Jahrgänge | Kategorie FF | Jahrgänge |
 |---|---|---|---|
 | G | 2021, 2022 | FF-7 | 2021, 2022 |
 | F | 2019, 2020 | FF-9 | 2019, 2020 |
@@ -83,7 +83,8 @@ Kopf des Teams oder im Menü mit „Nach links" und „Nach rechts"; dort liegen
 Links steht immer in voller Höhe die Spalte „In keinem geplanten Team" mit den Spieler:innen und
 Trainer:innen, die in der Option noch keinen Platz haben. Zugeteilt wird durch Ziehen; daneben wählt
 man, ob Ziehen „Verschieben" oder „Zusätzlich zuteilen" bedeutet. Wer mehrere Personen ankreuzt,
-zieht oder verteilt sie gemeinsam. Ohne Ziehen, etwa mit der Tastatur oder am Telefon, geht dasselbe
+zieht oder verteilt sie gemeinsam. „Alle auswählen" über jeder Liste ab zwei Personen kreuzt alle an,
+die sie gerade zeigt, bei aktivem Filter also nur die Treffer. Ohne Ziehen, etwa mit der Tastatur oder am Telefon, geht dasselbe
 über die drei Punkte einer Person oder über „Zuteilen" in der Leiste, die bei einer Auswahl unten
 erscheint. Zurück in die linke Spalte gezogen oder mit „Herausnehmen" verlässt eine Person das Team.
 
