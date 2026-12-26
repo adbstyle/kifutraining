@@ -144,6 +144,11 @@ pruefe("Filter und Jahrgangshinweis (#734 AK 8 und 9, #736 AK 7)", () => {
   assert.ok([person({ hoertAuf: true }), vakant].every((p) => trifft(p, { ...mehrere, status: [...mehrere.status] })));
   assert.ok(!trifft(offen, { ...mehrere, status: [...mehrere.status] }));
   assert.ok(!trifft(vakant, { ...KEIN_FILTER, status: ["vakant"], jahrgaenge: [2016] }));
+  // Die Suche: Teilwörter in beliebiger Reihenfolge, ohne Gross/Klein und Akzente.
+  const zoe = person({ name: "Zoé Müller" });
+  for (const suche of ["zoe", "MUL", "müller zoé", "oé mü"]) assert.ok(trifft(zoe, { ...KEIN_FILTER, suche }), suche);
+  assert.ok(!trifft(zoe, { ...KEIN_FILTER, suche: "zoe meier" }));
+  assert.ok(!trifft(zoe, { ...KEIN_FILTER, suche: "zoe", art: "trainer" }));
   assert.ok(jahrgangPasst(person({}), team("A", [])));
   assert.ok(!jahrgangPasst(person({ jahrgang: 2014 }), team("A", [])));
   assert.ok(jahrgangPasst(person({ jahrgang: null }), team("A", [])));

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterKnopf, Leerzustand, Radio } from "@/components/ui";
+import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterKnopf, FilterSuche, Leerzustand, Radio } from "@/components/ui";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import {
   aendereBesetzungAktion,
@@ -40,6 +40,7 @@ import {
   type Planung,
   type Zuteilart,
 } from "@/lib/planung";
+import { bereinigeSuche } from "@/lib/verein-spielerliste";
 import { NameDialog, PlatzhalterDialog, Rueckfrage, TeamDialog } from "./Dialoge";
 import { Ablage, Personenliste, TeamKarte, ortSchluessel, type Sicht, type TeamAktionen } from "./TeamKarte";
 import type { ZeilenAktionen } from "./PersonZeile";
@@ -181,7 +182,10 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
     const geplant = new Set(teams.map((t) => t.teamId));
     return new Map(planung.teamsHeute.filter((t) => !geplant.has(t.id)).map((t) => [t.id, t]));
   }, [planung.teamsHeute, teams]);
-  const treffer = useMemo(() => personenListe.filter((p) => trifft(p, filter)), [personenListe, filter]);
+  // Wer den Verein verlassen hat und in keinem Team dieser Option steht, ist
+  // nirgends am Brett und zählt darum auch nicht als Treffer.
+  const amBrett = useMemo(() => personenListe.filter((p) => p.imVerein || teamsVon.has(p.k)), [personenListe, teamsVon]);
+  const treffer = useMemo(() => amBrett.filter((p) => trifft(p, filter)), [amBrett, filter]);
   const trefferMenge = useMemo(() => new Set(treffer.map((p) => p.k)), [treffer]);
   const gefiltert = filterAktiv(filter);
   // Was nicht mehr am Brett steht, ist auch nicht mehr ausgewählt.
@@ -323,6 +327,16 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
+        <FilterSuche
+          label="Personen durchsuchen"
+          initial={filter.suche}
+          bereinige={bereinigeSuche}
+          onCommit={(eingabe) => {
+            // Ein Leerzeichen mehr ist keine neue Suche und hebt keine Auswahl auf.
+            const suche = bereinigeSuche(eingabe);
+            if (suche !== filter.suche) setzeFilter({ suche });
+          }}
+        />
         <FilterKnopf label="Personen" wert={filter.art && ART_TEXT[filter.art]} panelClassName="w-max min-w-56">
           <div role="radiogroup" aria-label="Personen" className="flex flex-col">
             {([null, "spieler", "trainer"] as const).map((a) => (
@@ -355,7 +369,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           </Button>
         )}
         <span role="status" className="type-body-small text-on-surface-mittel">
-          {gefiltert ? `${treffer.length} von ${personenZahl(personenListe.length)}` : ""}
+          {gefiltert ? `${treffer.length} von ${personenZahl(amBrett.length)}` : ""}
         </span>
         {darf && (
           <div className="ml-auto flex items-center gap-2 pointer-coarse:hidden">
