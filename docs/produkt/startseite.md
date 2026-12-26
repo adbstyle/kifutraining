@@ -113,13 +113,13 @@ Anfragen, erwähnt „Fragen und Feedback" im Konto-Menü und am privaten Link a
 verweist auf den Quellcode und die Datenschutzerklärung.
 
 Die Datenschutzerklärung beschreibt, welche Daten KiFu bearbeitet, wozu und wie lange: die Konten
-von Trainer:innen und Vereinsverwaltung, die Daten der Spieler:innen, die KiFu im Auftrag des
-Vereins bearbeitet, „Fragen und Feedback" mit seiner Aufbewahrungsfrist, die Besucherstatistik
+von Trainer:innen und Vereinsverwaltung, die Daten der Spieler:innen und der
+[Kaderplanung](kaderplanung.md), die KiFu im Auftrag des Vereins bearbeitet, „Fragen und Feedback" mit seiner Aufbewahrungsfrist, die Besucherstatistik
 und die Seite „Cookies". Sie nennt, wo die Daten liegen — Datenbank und Anwendung in Paris — und
 wer ausserhalb davon etwas erhält: das KI-Modell hinter „Fragen und Feedback", die Dienste, die
 Mitteilungen aufs Mobile zustellen, sowie selbst verbundene KI-Assistenten und abonnierte
 Kalender. Zuletzt die Rechte: Auskunft, Berichtigung, Löschung und Kopie per E-Mail, ohne Konto;
-Anfragen zu Daten einer Spieler:in gehen an ihren Verein. Die Fristen stammen aus denselben
+Anfragen zu Daten einer Spieler:in oder zu einer Kaderplanung gehen an den Verein. Die Fristen stammen aus denselben
 Regeln, nach denen die Anwendung löscht.
 
 Beide Seiten sind ohne Anmeldung erreichbar und stehen im Rahmen der Startseite. Verlinkt sind
@@ -128,8 +128,8 @@ Seite hinter einem privaten Link.
 
 ## Vereinbarung zur Auftragsbearbeitung
 
-Die Vereinbarung zur Auftragsbearbeitung regelt, wie KiFu die Daten der Spieler:innen im Auftrag
-eines Vereins bearbeitet: Gegenstand und Zweck, welche Daten, was der Verein verantwortet, was
+Die Vereinbarung zur Auftragsbearbeitung regelt, wie KiFu die Daten der Spieler:innen und der
+Kaderplanung im Auftrag eines Vereins bearbeitet: Gegenstand und Zweck, welche Daten, was der Verein verantwortet, was
 KiFu zusichert, welche Dienste beteiligt sind, Dauer und Löschen und wie eine neue Fassung
 bekannt wird. Sie steht ohne Anmeldung im Rahmen der Startseite und nennt oben ihre Fassung.
 
@@ -139,8 +139,8 @@ hält fest, welcher Fassung der Verein wann zugestimmt hat. Die Vereinsverwaltun
 „Verwaltung" die Vereinbarung mit „Geltende Fassung lesen" und dem Datum der Zustimmung. Gilt
 inzwischen eine neue Fassung, meldet das die Karte und auch die Übersicht der Teams im Verein, mit
 einem Weg zur Verwaltung; eine erneute Zustimmung verlangt KiFu nicht. Ist für einen Verein
-keine Zustimmung festgehalten — etwa bei Vereinen, die vor dieser Version gegründet wurden —,
-sagt die Karte das. Löscht die Verwaltung den Verein, verschwindet der Nachweis mit ihm.
+keine Zustimmung festgehalten — etwa bei Vereinen, die vor Release 1.53.0 gegründet wurden —,
+erscheint derselbe Hinweis, und die Karte sagt dazu, dass die Zustimmung fehlt. Löscht die Verwaltung den Verein, verschwindet der Nachweis mit ihm.
 
 ## Entwurf
 

@@ -6,7 +6,8 @@ import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, TRAEGERSCHAFT, VEREINBARUNG_PFAD, VER
 
 /* Datenschutzerklärung (#672 AK 3–7). ENTWURF aus dem Ist-Zustand
    (docs/produkt/, Seite «Cookies», lib/browser-speicher.ts): welche Daten,
-   wozu, wie lange; die Spielerdaten im Auftrag der Vereine; wo die Daten
+   wozu, wie lange; die Spielerdaten und die Kaderplanung (Epic #731) im
+   Auftrag der Vereine; wo die Daten
    liegen und wer ausserhalb etwas erhält (Entscheid 5); die Rechte ohne
    Konto per E-Mail (Entscheid 3); der Weg zu «Cookies» (Entscheid 4). Die
    Fristen kommen aus ihren Quellen. Für Suchmaschinen frei (AK 8). */
@@ -25,8 +26,8 @@ export default function DatenschutzSeite() {
           <TextLink href={IMPRESSUM_PFAD}>Impressum</TextLink>). Fragen zum Datenschutz: <KontaktAdresse />
         </p>
         <p>
-          Für die Daten der Spieler:innen ist der Verein verantwortlich, der sie in KiFu führt. KiFu bearbeitet
-          diese Daten in seinem Auftrag: nur, damit der Verein und seine Teams KiFu nutzen können, und nie für
+          Für die Daten der Spieler:innen und für seine Kaderplanung ist der Verein verantwortlich, der sie in KiFu
+          führt. KiFu bearbeitet diese Daten in seinem Auftrag: nur, damit der Verein und seine Teams KiFu nutzen können, und nie für
           eigene Zwecke. Das regelt die <TextLink href={VEREINBARUNG_PFAD}>{VEREINBARUNG_TITEL}</TextLink>, die
           für jeden Verein gilt; wer einen Verein gründet, stimmt ihr für ihn zu.
         </p>
@@ -36,7 +37,11 @@ export default function DatenschutzSeite() {
         <p>Wer ein Konto hat, gibt KiFu:</p>
         <ul>
           <li>die E-Mail-Adresse und das Passwort (nur verschlüsselt gespeichert) für die Anmeldung,</li>
-          <li>einen Anzeigenamen; die anderen Mitglieder eines Teams sehen ihn und die E-Mail-Adresse,</li>
+          <li>
+            einen Anzeigenamen; die anderen Mitglieder eines Teams und die Vereinsverwaltung sehen ihn und die
+            E-Mail-Adresse, in einer freigegebenen Kaderplanung sehen alle Trainer:innen des Vereins den Anzeigenamen
+            und die Teams,
+          </li>
           <li>
             was man in KiFu anlegt: Übungen, Trainings, Bilder, Teams, Termine, Zuteilungen, Kalender-Abos und
             Zugänge für KI-Assistenten.
@@ -69,6 +74,35 @@ export default function DatenschutzSeite() {
         <p>
           Spieler:innen und Eltern brauchen kein Konto. Wer am privaten Link Mitteilungen aufs Mobile einschaltet, gibt KiFu die
           Zustelladresse dieses Geräts; sie gilt, bis die Mitteilungen ausgeschaltet werden.
+        </p>
+      </RechtsAbschnitt>
+
+      <RechtsAbschnitt titel="Kaderplanung">
+        <p>Plant ein Verein in KiFu seine Teams für eine Saison, bearbeitet KiFu dafür in seinem Auftrag:</p>
+        <ul>
+          <li>
+            in welchen Teams Spieler:innen und Trainer:innen vorgesehen sind, bei Spieler:innen auch in welchen Kadern,
+          </li>
+          <li>ob der Verein bei einer Person festgehalten hat, dass sie aufhört,</li>
+          <li>
+            freie Einträge für Personen, die noch nicht in KiFu erfasst sind: eine Bezeichnung, zum Beispiel ein Name,
+            und bei Spieler:innen auf Wunsch der Jahrgang,
+          </li>
+          <li>welche Trainer:innen die Planung mitbearbeiten.</li>
+        </ul>
+        <p>
+          Wozu: damit der Verein seine Teams zusammenstellen, mehrere Optionen vergleichen und eine davon übernehmen
+          kann.
+        </p>
+        <p>
+          Wer es sieht: die Vereinsverwaltung und die Trainer:innen, die sie als Bearbeitende bestimmt. Gibt die
+          Verwaltung eine Option frei, sehen alle Trainer:innen des Vereins ihre Teams und Kader und bei allen
+          Spieler:innen und Trainer:innen des Vereins, wer aufhört. Am privaten Link ist die Planung nicht zu sehen.
+        </p>
+        <p>
+          Wie lange: bis die Verwaltung die Planung oder den Verein löscht. Sie bleibt auch bestehen, nachdem eine
+          Option übernommen ist. Löscht der Verein eine Spieler:in oder löscht jemand das eigene Konto, verschwinden
+          auch die Einträge in der Planung. Wer den Verein nur verlässt, kann weiter darin stehen.
         </p>
       </RechtsAbschnitt>
 
@@ -129,8 +163,8 @@ export default function DatenschutzSeite() {
           <Platzhalter>[Vorgehen zum Ausweisen ergänzen]</Platzhalter>.
         </p>
         <p>
-          Betrifft die Anfrage die Daten einer Spieler:in, leiten wir sie an den Verein weiter, der sie in KiFu
-          führt. Du kannst dich auch direkt an das Team oder den Verein wenden.
+          Betrifft die Anfrage die Daten einer Spieler:in oder die Kaderplanung eines Vereins,
+          leiten wir sie an den Verein weiter, der sie in KiFu führt. Du kannst dich auch direkt an das Team oder den Verein wenden.
         </p>
         <p>
           Mit Konto änderst du deinen Anzeigenamen selbst und löschst dein Konto unter «Konto › Daten und Konto».

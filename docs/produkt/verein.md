@@ -120,7 +120,8 @@ Zahl seiner Spieler:innen, und jedes Team öffnet für sie eine eigene Seite, au
 (siehe unten). Ein Hinweis erinnert sie, dass sie die Inhalte eines Teams nur als Trainer:in im
 Team sieht und sich dort mit „Mich aufnehmen" selbst aufnimmt. Hat der Verein noch kein Team,
 steht „Noch keine Teams", für die Verwaltung mit der Aufforderung, das erste anzulegen. Hat der
-Verein einer älteren Fassung der Vereinbarung zur Auftragsbearbeitung zugestimmt als der geltenden,
+Verein nicht der geltenden Fassung der Vereinbarung zur Auftragsbearbeitung zugestimmt, sondern
+einer älteren oder, vor Release 1.53.0 gegründet, gar keiner,
 sieht die Verwaltung auch hier den Hinweis „Es gilt eine neue Fassung der Vereinbarung zur
 Auftragsbearbeitung. Lies die geltende Fassung." mit dem Link „Zur Verwaltung".
 
@@ -134,11 +135,11 @@ Gefahrenzone mit „Aus der Verwaltung austreten" und „Verein löschen". Wer n
 gehört und die Adresse aufruft, landet auf der Übersicht.
 
 Die Karte „Vereinbarung zur Auftragsbearbeitung" sagt, dass sie regelt, wie KiFu die Daten der
-Spieler:innen im Auftrag des Vereins bearbeitet, führt mit „Geltende Fassung lesen" zur Seite der
+Spieler:innen und der Kaderplanung im Auftrag des Vereins bearbeitet, führt mit „Geltende Fassung lesen" zur Seite der
 Vereinbarung und nennt, wann der Verein zugestimmt hat, etwa „Der Verein hat ihr am 23.11.26
 zugestimmt." Gilt inzwischen eine neue Fassung, steht darunter „Es gilt eine neue Fassung der
 Vereinbarung zur Auftragsbearbeitung. Lies die geltende Fassung." Bei einem Verein, der vor
-Release 1.53.0 gegründet wurde, ist keine Zustimmung festgehalten; dort steht nur „Für den Verein
+Release 1.53.0 gegründet wurde, ist keine Zustimmung festgehalten; dort steht derselbe Hinweis und dazu „Für den Verein
 ist in KiFu keine Zustimmung zur Vereinbarung festgehalten." Beide Hinweise informieren nur: Eine
 erneute Zustimmung verlangt die Anwendung nicht und bietet sie auch nicht an.
 

@@ -7323,7 +7323,7 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.equal(VEREINBARUNG_PFAD, "/vereinbarung");
   assert.equal(VEREINBARUNG_TITEL, "Vereinbarung zur Auftragsbearbeitung");
   // Zwilling der Fassung: vereinbarung_fassung() in der Migration (check:kern-db vergleicht mit der laufenden DB).
-  const migration = readFileSync(join(web, "../supabase/migrations/20261123110000_vereinbarung_auftragsbearbeitung.sql"), "utf8");
+  const migration = readFileSync(join(web, "../supabase/migrations/20261226200000_vereinbarung_kaderplanung.sql"), "utf8");
   assert.ok(migration.includes(`as $$ select '${VEREINBARUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
   // Seite: Gerüst mit Entwurfshinweis, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
   const seite = ohneKommentare(lies("app/(start)/vereinbarung/page.tsx"));
@@ -7357,11 +7357,16 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.match(verwaltung, /vereinbarung=\{<VereinbarungKarte vereinbarung=\{vereinbarung\.wert\} \/>\}/);
   const karte = ohneKommentare(lies("components/verein/VereinbarungKarte.tsx"));
   assert.match(karte, /<ButtonLink href=\{VEREINBARUNG_PFAD\}/);
-  assert.match(karte, /lage === "neue_fassung"[\s\S]*?VEREIN_VEREINBARUNG_TEXT\.neueFassung/);
+  // Eine neue Fassung erfahren auch Vereine ohne festgehaltene Zustimmung (PO 2026-12-26).
+  assert.match(karte, /lage !== "aktuell" && \([\s\S]*?VEREIN_VEREINBARUNG_TEXT\.neueFassung/);
   assert.match(karte, /lage === "ohne"[\s\S]*?VEREIN_VEREINBARUNG_TEXT\.ohneZustimmung/);
   const uebersicht = ohneKommentare(lies("app/(app)/verein/page.tsx"));
   assert.match(uebersicht, /istVerwaltung \? ladeVereinbarung\(/, "nur die Verwaltung fragt");
   assert.match(uebersicht, /\{neueFassung && \(/);
+  assert.match(uebersicht, /zustimmung\?\.fassung \?\? null\) !== "aktuell"/, "auch ohne festgehaltene Zustimmung");
+  // Beide Texte nennen die Kaderplanung (Epic #731).
+  assert.match(ohneKommentare(lies("app/(start)/datenschutz/page.tsx")), /titel="Kaderplanung"/);
+  assert.match(seite, /in der Kaderplanung: vorgesehene Teams und Kader/);
   // Auf der Übersicht ist sie nur ein Hinweis: Lesefehler lassen ihn weg (Deploy-Fenster), werfen nicht.
   assert.ok(!/vereinbarung\.ok\) throw/.test(uebersicht), "Übersicht wirft nicht wegen der Vereinbarung");
   assert.match(uebersicht, /vereinbarung\?\.ok === true &&/);
