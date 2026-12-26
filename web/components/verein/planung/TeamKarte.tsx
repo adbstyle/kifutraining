@@ -29,19 +29,19 @@ export function Ablage({
     <div
       {...rest}
       onDragOver={(e: DragEvent) => {
-        if (!nimmt()) return;
-        e.preventDefault();
-        e.stopPropagation();
-        if (!ueber) setUeber(true);
+        // Eine Ablage darin (Kader im Team) hat schon angenommen: Nur sie hebt
+        // sich hervor.
+        const hier = !e.isDefaultPrevented() && nimmt();
+        if (hier) e.preventDefault();
+        if (ueber !== hier) setUeber(hier);
       }}
       onDragLeave={(e: DragEvent) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setUeber(false);
       }}
       onDrop={(e: DragEvent) => {
         setUeber(false);
-        if (!nimmt()) return;
+        if (e.isDefaultPrevented() || !nimmt()) return;
         e.preventDefault();
-        e.stopPropagation();
         onAblegen();
       }}
       className={cn(className, ueber && ZIEL)}

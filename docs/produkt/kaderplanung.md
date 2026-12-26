@@ -95,7 +95,7 @@ sie anders heissen.
 „Option übernehmen" zeigt der Verwaltung zuerst, was geschieht: je Team, wer dazukommt und wer
 wegfällt, neue Namen, neue Teams und Kader, bei wem das Schnuppern endet und welche bestehenden Kader
 daneben bleiben. Zuoberst steht, was verloren geht: verfallende Meldungen zu künftigen Terminen,
-Termine ohne verantwortliche Trainer:in und Personen, die dem Verein danach nicht mehr angehören.
+verfallende Kennzeichnungen als nicht aufgeboten an künftigen Spielen, Termine ohne verantwortliche Trainer:in und Personen, die dem Verein danach nicht mehr angehören.
 Hat sich ein Team ausserhalb der Planung geändert, seit seine Besetzung hineinkam, steht auch das da.
 
 Steht etwas im Weg — mehr als 30 Teams, 100 Spieler:innen je Team oder 20 Kader, doppelte Namen von
@@ -107,7 +107,9 @@ Nach der Bestätigung haben die geplanten Teams genau die Namen, Spieler:innen, 
 Kader der Option. Aufhörende, nicht erfasste Spieler:innen und gesuchte Trainer:innen kommen in kein
 Team. Wer aus einem Team fällt, bleibt samt privatem Link im Verein. Termine und Team-Trainings
 bleiben, ebenso Kader, die in der Option fehlen, und alle nicht geplanten Teams. Hat sich zwischen
-Anzeige und Bestätigung etwas geändert, geschieht nichts, und die Seite zeigt die neuen Folgen. Die
+Anzeige und Bestätigung etwas geändert, geschieht nichts, und die Seite zeigt die neuen Folgen.
+Bricht die Verbindung beim Übernehmen ab, sagt die Seite, dass der Ausgang offen ist, lädt den Stand
+neu, sobald der Server wieder antwortet, und meldet dann, ob die Option übernommen ist. Die
 Planung bleibt danach bestehen, und eine Option lässt sich auch mehrmals übernehmen.
 
 ## Bekannte Grenzen

@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink, Dialog, SecondaryLozenge, SectionMessage } from "@/components/ui";
 import { uebernimmOptionAktion } from "@/lib/actions/planung";
 import { datumKurz } from "@/lib/zeit";
 import {
   PLANUNG_PFAD,
+  eigentlicheAenderung,
   hindernisText,
   personText,
+  schonUebernommen,
   spielerZahl,
   unterschiedLeer,
   type PersonKurz,
@@ -17,6 +19,7 @@ import {
   type Vorschau,
   type VorschauTeam,
 } from "@/lib/planung";
+import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
 
 /* Die Folgen des Übernehmens und die Bestätigung (#739). Übernommen wird genau
    der gezeigte Stand (`stand`): Hat sich seither etwas geändert, geschieht
@@ -27,6 +30,16 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
   const [fragt, setFragt] = useState(false);
   const [meldung, setMeldung] = useState<string | null>(null);
   const [fertig, setFertig] = useState(false);
+  /** Die Antwort blieb aus: die Vorschau, die damals dastand. Bis eine neue da
+   *  ist, lässt sich nicht noch einmal übernehmen. */
+  const [offenSeit, setOffenSeit] = useState<Vorschau | null>(null);
+  const ausgangOffen = offenSeit === vorschau;
+  useEffect(() => {
+    if (!offenSeit || offenSeit === vorschau) return;
+    setOffenSeit(null);
+    if (schonUebernommen(vorschau)) return setFertig(true);
+    setMeldung(`${option.name} ist nicht übernommen, oder es hat sich seither etwas geändert. Unten steht, was das Übernehmen jetzt ändern würde.`);
+  }, [offenSeit, vorschau, option.name]);
   const zurueck = `${PLANUNG_PFAD}?option=${option.id}`;
 
   if (fertig)
@@ -47,6 +60,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
   const gesperrt = vorschau.hindernisse.length > 0;
   const nenne = (ps: PersonKurz[]) => ps.map(personText).join(", ");
   const meldungen = vorschau.teams.reduce((s, t) => s + (t.meldungen ?? 0), 0);
+  const kennzeichnungen = vorschau.teams.reduce((s, t) => s + (t.kennzeichnungen ?? 0), 0);
   const ohne = vorschau.termine_ohne ?? [];
   const verlassen = vorschau.verlassen ?? [];
   const entfaellt = vorschau.spielerzahl_entfaellt ?? 0;
@@ -54,8 +68,16 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
   function uebernimm() {
     setMeldung(null);
     startTransition(async () => {
-      const r = await uebernimmOptionAktion(vereinId, option.id, vorschau.stand);
+      const r = await sicher(() => uebernimmOptionAktion(vereinId, option.id, vorschau.stand));
       setFragt(false);
+      if (istOhneAntwort(r)) {
+        setOffenSeit(vorschau);
+        setMeldung(
+          `Der Server hat nicht geantwortet. Ob ${option.name} übernommen ist, ist offen. Die Seite lädt den neuen Stand, sobald die Verbindung wieder da ist.`,
+        );
+        void sobaldErreichbar().then(() => router.refresh());
+        return;
+      }
       if (r.ok && r.wert.status === "uebernommen") return setFertig(true);
       setMeldung(r.ok ? "Inzwischen hat sich etwas geändert. Es ist nichts übernommen. Unten stehen die neuen Folgen." : r.error);
       router.refresh();
@@ -81,7 +103,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
         </p>
       )}
 
-      {!gesperrt && (meldungen > 0 || ohne.length > 0 || verlassen.length > 0 || entfaellt > 0) && (
+      {!gesperrt && (meldungen > 0 || kennzeichnungen > 0 || ohne.length > 0 || verlassen.length > 0 || entfaellt > 0) && (
         <SectionMessage appearance="warning">
           <p className="type-title-small">Das geht verloren</p>
           <ul className="mt-1 list-disc pl-5">
@@ -89,6 +111,14 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
               <li>
                 {meldungen === 1 ? "1 Meldung zu einem künftigen Termin verfällt" : `${meldungen} Meldungen zu künftigen Terminen verfallen`} (
                 {vorschau.teams.filter((t) => t.meldungen).map((t) => `${t.name}: ${t.meldungen}`).join(", ")}).
+              </li>
+            )}
+            {kennzeichnungen > 0 && (
+              <li>
+                {kennzeichnungen === 1
+                  ? "1 Kennzeichnung als nicht aufgeboten an einem künftigen Spiel verfällt"
+                  : `${kennzeichnungen} Kennzeichnungen als nicht aufgeboten an künftigen Spielen verfallen`}{" "}
+                ({vorschau.teams.filter((t) => t.kennzeichnungen).map((t) => `${t.name}: ${t.kennzeichnungen}`).join(", ")}).
               </li>
             )}
             {ohne.length > 0 && (
@@ -123,7 +153,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
 
       <div className="flex flex-wrap gap-2">
         {!gesperrt && (
-          <Button onClick={() => setFragt(true)} disabled={pending} aria-haspopup="dialog">
+          <Button onClick={() => setFragt(true)} disabled={pending || ausgangOffen} aria-haspopup="dialog">
             Option übernehmen
           </Button>
         )}
@@ -157,13 +187,10 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
 }
 
 function TeamFolgen({ t }: { t: VorschauTeam }) {
-  const u = t.unterschied;
+  const u = eigentlicheAenderung(t);
   const bleiben = t.kader_bleiben ?? [];
   const endet = t.schnuppern_endet ?? [];
-  // Bestehende Kader ausserhalb der Option verlieren nur, wer aus dem Team
-  // fällt; das steht schon dort.
-  const kader = (u?.kader_geaendert ?? []).filter((k) => !bleiben.includes(k.name));
-  const nichts = !!u && unterschiedLeer({ ...u, kader_geaendert: kader });
+  const nichts = !!u && unterschiedLeer(u);
   return (
     <section className="rounded-flaeche bg-elev-01 p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +205,7 @@ function TeamFolgen({ t }: { t: VorschauTeam }) {
       </div>
       <dl className="mt-2 flex flex-col gap-2">
         {u?.name && !t.neu && <Zeile titel="Neuer Name">{t.name} statt {u.name}</Zeile>}
-        {u && <Aenderungen u={{ ...u, kader_geaendert: kader }} />}
+        {u && <Aenderungen u={u} />}
         {endet.length > 0 && <Zeile titel="Schnuppern endet">{endet.map(personText).join(", ")}</Zeile>}
         {bleiben.length > 0 && <Zeile titel="Kader bleiben">{bleiben.join(", ")} (nicht in der Option, bleiben daneben bestehen)</Zeile>}
         {t.nicht_uebernommen.length > 0 && (

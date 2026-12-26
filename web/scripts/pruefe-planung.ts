@@ -17,6 +17,7 @@ import {
   PLANUNG_NAME_MAX,
   aenderungZwischen,
   ausKaderNehmen,
+  auswahlAbgleichen,
   herausnehmen,
   hindernisText,
   jahrgaengeText,
@@ -24,12 +25,15 @@ import {
   jahrgangsAuswahl,
   ohneKader,
   planungAus,
+  schonUebernommen,
   trifft,
   vergleiche,
   zuteilen,
   type Hindernis,
   type PlanPerson,
   type PlanTeam,
+  type Unterschied,
+  type VorschauTeam,
 } from "../lib/planung";
 
 const WEB = resolve(fileURLToPath(import.meta.url), "../..");
@@ -91,6 +95,29 @@ pruefe("An die Datenebene geht nur der Unterschied", () => {
     weg: [["A", "s:1"]], dazu: [["B", "s:1"]], kaderWeg: [], kaderDazu: [["B-gelb", "s:1"]],
   });
   assert.deepEqual(aenderungZwischen(alt, ausKaderNehmen(alt, [s("s:1", "A", "A-rot")], rang)), { weg: [], dazu: [], kaderWeg: [["A-rot", "s:1"]], kaderDazu: [] });
+});
+
+pruefe("Die Auswahl verliert, was am Brett nicht mehr steht", () => {
+  const alle = new Set(["s:1", "s:2", "s:3", "s:9", "t:1"]);
+  const map = (...l: ReturnType<typeof s>[]) => new Map(l.map((a, i) => [String(i), a]));
+  const bleibt = (l: ReturnType<typeof s>[], teams = stand(), sichtbar = alle) => [...auswahlAbgleichen(map(...l), teams, sichtbar).values()].map((a) => a.k);
+  const gut = map(s("s:1", "A", "A-rot"), s("s:3", "B"), s("s:9", null));
+  assert.equal(auswahlAbgleichen(gut, stand(), alle), gut, "Gültiges bleibt dieselbe Map");
+  assert.deepEqual(bleibt([s("s:1", "A", "A-rot"), s("s:1", "A", "A-blau")], ausKaderNehmen(stand(), [s("s:1", "A", "A-rot")], rang)), ["s:1"], "aus dem Kader genommen");
+  assert.deepEqual(bleibt([s("s:3", "weg"), s("s:3", "B", "weg"), s("s:2", "B")]), [], "Team, Kader oder Zuteilung weg");
+  assert.deepEqual(bleibt([s("s:1", null)]), [], "inzwischen zugeteilt");
+  assert.deepEqual(bleibt([s("s:1", "A")]), [], "steht nicht unter «Ohne Kader»");
+  assert.deepEqual(bleibt([s("s:3", "B")], stand(), new Set(["s:1"])), [], "gelöscht oder ausgeblendet");
+  const t = { k: "t:1", art: "trainer" as const, von: { team: "A", kader: null } };
+  assert.equal(auswahlAbgleichen(new Map([["x", t]]), stand(), alle).size, 1, "Trainer:in in einem Team mit Kadern");
+});
+pruefe("Nach ausgebliebener Antwort erkennt die Seite, ob übernommen ist", () => {
+  const leer: Unterschied = { name: null, spieler_dazu: [], spieler_weg: [], spieler_geloescht: 0, trainer_dazu: [], trainer_weg: [], trainer_geloescht: 0, kader_dazu: [], kader_weg: [], kader_geaendert: [] };
+  const v = (t: Partial<VorschauTeam>) => ({ stand: "x", hindernisse: [], teams: [{ name: "A", neu: false, geaendert: null, nicht_uebernommen: [], unterschied: leer, ...t }] });
+  assert.ok(schonUebernommen(v({})));
+  assert.ok(!schonUebernommen(v({ neu: true })));
+  assert.ok(!schonUebernommen(v({ unterschied: { ...leer, name: "B" } })));
+  assert.ok(!schonUebernommen(v({ unterschied: undefined })));
 });
 
 const person = (p: Partial<PlanPerson>): PlanPerson => ({ k: "s:1", art: "spieler", name: "X", jahrgang: 2016, platzhalter: false, hoertAuf: false, heute: [], imVerein: true, ...p });

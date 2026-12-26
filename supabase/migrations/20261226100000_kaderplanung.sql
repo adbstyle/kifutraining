@@ -522,7 +522,7 @@ begin
                             'im_verein', x.im_verein,
                             'verwaltung', exists (select 1 from verein_verwaltung w where w.verein_id = p_verein and w.user_id = x.user_id))
                           || case when x.hoert_auf then '{"ha": true}'::jsonb else '{}'::jsonb end
-                          || case when v_rolle = 'verwaltung' then jsonb_build_object('email', u.email) else '{}'::jsonb end), '[]')
+                          || case when v_rolle = 'verwaltung' and x.im_verein then jsonb_build_object('email', u.email) else '{}'::jsonb end), '[]')
                   from (select z.user_id, bool_or(z.im_verein) as im_verein, bool_or(z.hoert_auf) as hoert_auf
                           from (select w.user_id, true as im_verein, false as hoert_auf from verein_verwaltung w where w.verein_id = p_verein
                                 union all
@@ -905,12 +905,17 @@ $$;
 -- ── Übernehmen (#739) ───────────────────────────────────────────────────────
 
 -- Meldungen von Spieler:innen zu künftigen Terminen eines Teams.
-create function planung_meldungen(p_team uuid) returns integer
+-- `kennzeichnungen`: als nicht aufgeboten markierte, auch ohne Meldung (#464).
+create function planung_meldungen(p_team uuid) returns jsonb
 language sql stable set search_path = public, pg_temp as $$
-  select ((select count(*) from termin_abmeldungen a join training_termine t on t.id = a.termin_id
+  select jsonb_build_object('meldungen',
+          (select count(*) from termin_abmeldungen a join training_termine t on t.id = a.termin_id
             where t.team_id = p_team and a.verfallen_am is null and not termin_begonnen(t.datum, t.beginn))
         + (select count(*) from spiel_meldungen m join training_termine t on t.id = m.termin_id
-            where t.team_id = p_team and m.zustand is not null and not termin_begonnen(t.datum, t.beginn)))::integer;
+            where t.team_id = p_team and m.zustand is not null and not termin_begonnen(t.datum, t.beginn)),
+          'kennzeichnungen',
+          (select count(*) from spiel_meldungen m join training_termine t on t.id = m.termin_id
+            where t.team_id = p_team and m.nicht_aufgeboten and not termin_begonnen(t.datum, t.beginn)));
 $$;
 
 -- Die künftigen, nicht ausgefallenen Termine eines Teams mit verantwortlicher Trainer:in.
@@ -1150,7 +1155,9 @@ begin
                          where k.team_id = r.team_id and not exists (select 1 from planung_kader pk where pk.planung_team_id = r.id and pk.kader_id = k.id)),
       'spieler', jsonb_array_length(r.basis->'spieler'),
       'trainer', jsonb_array_length(r.basis->'trainer'),
-      'meldungen', coalesce((v_melde->>(r.team_id::text))::integer, 0) - case when v_melde ? r.team_id::text then planung_meldungen(r.team_id) else 0 end));
+      -- Ein neues Team hatte vorher keine.
+      'meldungen', coalesce((v_melde->(r.team_id::text)->>'meldungen')::integer - (planung_meldungen(r.team_id)->>'meldungen')::integer, 0),
+      'kennzeichnungen', coalesce((v_melde->(r.team_id::text)->>'kennzeichnungen')::integer - (planung_meldungen(r.team_id)->>'kennzeichnungen')::integer, 0)));
   end loop;
   return jsonb_build_object(
     'hindernisse', '[]'::jsonb,

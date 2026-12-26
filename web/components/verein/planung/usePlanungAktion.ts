@@ -4,9 +4,41 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { PlanungAntwort } from "@/lib/actions/planung";
 
+/** Eine Antwort, die auch sagen kann, dass keine kam: Ob die Änderung gilt, ist
+ *  dann offen. */
+export type SichereAntwort<T> = PlanungAntwort<T> | { ok: false; error: string; feld?: undefined; ohneAntwort: true };
+
+export const OHNE_ANTWORT = "Der Server hat nicht geantwortet. Ob die Änderung gespeichert ist, ist offen. Die Seite lädt den Stand neu, sobald die Verbindung wieder da ist.";
+
+/** Ruft eine Server Action auf und fängt, was sie wirft (Verbindung weg):
+ *  Ungefangen risse es in einer Transition die ganze Seite mit. */
+export async function sicher<T>(aktion: () => Promise<PlanungAntwort<T>>): Promise<SichereAntwort<T>> {
+  try {
+    return await aktion();
+  } catch {
+    return { ok: false, error: OHNE_ANTWORT, ohneAntwort: true };
+  }
+}
+
+export const istOhneAntwort = (r: SichereAntwort<unknown>) => "ohneAntwort" in r;
+
+/** Wartet, bis der Server wieder erreichbar ist. Nötig vor `router.refresh()`:
+ *  Ohne Verbindung wechselt Next.js sonst zur Fehlerseite des Browsers. */
+export async function sobaldErreichbar(): Promise<void> {
+  for (;;) {
+    try {
+      await fetch("/favicon.ico", { method: "HEAD", cache: "no-store" });
+      return;
+    } catch {
+      await new Promise((weiter) => setTimeout(weiter, 4000));
+    }
+  }
+}
+
 /** Eine Aktion aus einem Dialog der Kaderplanung: läuft, meldet einen Fehler im
  *  Dialog und lädt bei Erfolg die Seite nach. Ist die Seite überholt (`feld`
- *  «planung»), lädt sie ebenso nach; der Satz bleibt stehen. */
+ *  «planung») oder blieb die Antwort aus, lädt sie ebenso nach; der Satz bleibt
+ *  stehen. */
 export function usePlanungAktion() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -18,10 +50,11 @@ export function usePlanungAktion() {
     fuehreAus<T>(aktion: () => Promise<PlanungAntwort<T>>, beiErfolg: (wert: T) => void) {
       setFehler(null);
       startTransition(async () => {
-        const r = await aktion();
+        const r = await sicher(aktion);
         if (r.ok) beiErfolg(r.wert);
         else setFehler({ text: r.error, feld: r.feld });
-        if (r.ok || r.feld === "planung") router.refresh();
+        if (istOhneAntwort(r)) void sobaldErreichbar().then(() => router.refresh());
+        else if (r.ok || r.feld === "planung") router.refresh();
       });
     },
   };

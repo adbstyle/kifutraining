@@ -432,7 +432,7 @@ bekannte Grenze; dann diese wörtlich als Bezug nennen, damit gleiche Wünsche z
 - „Hört auf" und Platzhalter gelten für **alle** Optionen. Filter: Spieler:innen/Trainer:innen, Jahrgang (blendet Trainer:innen aus), Hört auf.
 - Optionen: neu ausgehend von einer Option oder vom heutigen Stand gewählter Teams; umbenennen, löschen (nicht die letzte), vergleichen. Neue sind nie freigegeben; Änderungen an freigegebenen sind sofort sichtbar.
 - Nur Verwaltung: freigeben, Bearbeitende bestimmen, Planung löschen, übernehmen.
-- Übernehmen: zuerst die Folgen (dazu/weg je Team, Schnuppern endet, verfallende Meldungen, Termine ohne Verantwortliche, wer den Verein verlässt, was sich ausserhalb geändert hat, wer nicht mitkommt) bzw. die Gründe, die es verhindern; dann bestätigen. Nicht rückgängig zu machen, keine Benachrichtigung. Aufhörende und Platzhalter kommen in kein Team; Kader, die in der Option fehlen, bleiben bestehen; Termine bleiben; nicht geplante Teams unverändert.
+- Übernehmen: zuerst die Folgen (dazu/weg je Team, Schnuppern endet, verfallende Meldungen und Kennzeichnungen als nicht aufgeboten, Termine ohne Verantwortliche, wer den Verein verlässt, was sich ausserhalb geändert hat, wer nicht mitkommt) bzw. die Gründe, die es verhindern; dann bestätigen. Nicht rückgängig zu machen, keine Benachrichtigung. Aufhörende und Platzhalter kommen in kein Team; Kader, die in der Option fehlen, bleiben bestehen; Termine bleiben; nicht geplante Teams unverändert.
 
 **Team verlassen** („Gefahrenzone" am Ende der Seite „Team", bis 1.55.0 Reiter „Trainer:innen"): kurz bestätigen, **ohne Teamnamen**, auch als letzte Person. Das Team bleibt samt Trainings, Terminen, Spielerliste bestehen (als letzte Person: ohne Trainer:in, bis die Verwaltung jemanden aufnimmt oder es auflöst). Persönliche Trainings bleiben; Abo erlischt (ohne Hinweis). Wer danach in keinem Team und nicht in der Verwaltung ist → Konto ohne Verein. **Auflösen und Umbenennen gibt es im Team nicht** (auch nicht für die Verwaltung im Team), nur im Bereich „Verein".
 
@@ -657,6 +657,7 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Offene Seiten aktualisieren sich nicht von selbst (auch Leiste, Brotkrumen, Termindatum erst beim nächsten Aufruf).
 - Verein löschen oder Team auflösen, während jemand im Team einen Termin ändert, ausfallen lässt oder ein Training löscht → einer der Vorgänge kann abbrechen („noch einmal versuchen"), nichts geht verloren.
 - Spielerbestand: Zuordnen, Herausnehmen und Import prüfen beim Ausführen den aktuellen Stand; hat sich etwas geändert, geschieht nichts und die Anwendung zeigt den neuen Stand.
+- Kaderplanung: „Der Server hat nicht geantwortet …“ → Verbindung weg; ob gespeichert bzw. übernommen, ist offen, die Seite lädt den Stand selbst neu.
 - Kaderplanung: mehrere können gleichzeitig planen; Zuteilungen gelten einzeln, eigene Seite holt den Stand der anderen kurz nach der eigenen letzten Änderung oder beim Neuladen.
 
 ---

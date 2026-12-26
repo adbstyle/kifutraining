@@ -17,6 +17,7 @@ import {
 import { PLANUNG_NAME_MAX, PLANUNG_PFAD, jahrgangsAuswahl, type Planung } from "@/lib/planung";
 import { cn } from "@/lib/cn";
 import { NameDialog, OptionDialog, Rueckfrage } from "./Dialoge";
+import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
 
 const optionPfad = (id: string) => `${PLANUNG_PFAD}?option=${id}`;
 
@@ -44,9 +45,10 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
 
   async function freigabe(frei: boolean) {
     setLaeuft(true);
-    const r = await gibOptionFreiAktion(vereinId, o.id, frei);
+    const r = await sicher(() => gibOptionFreiAktion(vereinId, o.id, frei));
     setLaeuft(false);
     melde(r.ok ? (frei ? `${o.name} ist für alle Trainer:innen des Vereins sichtbar.` : `${o.name} ist nicht mehr freigegeben.`) : r.error);
+    if (istOhneAntwort(r)) await sobaldErreichbar();
     router.refresh();
   }
 
@@ -153,6 +155,12 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
   const melde = useSnackbar();
   const [stand, setStand] = useState(() => new Set(planung.bearbeitende ?? []));
   const [laeuft, setLaeuft] = useState<string | null>(null);
+  // Ein neuer Stand vom Server gilt, etwa nach einer ausgebliebenen Antwort.
+  const [vomServer, setVomServer] = useState(planung.bearbeitende);
+  if (vomServer !== planung.bearbeitende) {
+    setVomServer(planung.bearbeitende);
+    setStand(new Set(planung.bearbeitende ?? []));
+  }
   // Trainer:innen eines Teams; die Verwaltung darf ohnehin alles.
   const zurWahl = planung.personen.filter((p) => p.art === "trainer" && !p.platzhalter && p.imVerein && !p.verwaltung);
 
@@ -167,11 +175,12 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
   async function setze(k: string, an: boolean) {
     setLaeuft(k);
     merke(k, an);
-    const r = await setzeBearbeitendeAktion(vereinId, k.slice(2), an);
+    const r = await sicher(() => setzeBearbeitendeAktion(vereinId, k.slice(2), an));
     setLaeuft(null);
     if (r.ok) return;
     merke(k, !an);
     melde(r.error);
+    if (istOhneAntwort(r)) void sobaldErreichbar().then(() => router.refresh());
   }
   const schliessen = () => {
     onClose();

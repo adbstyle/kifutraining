@@ -89,6 +89,9 @@ insert into termin_abmeldungen (termin_id, spieler_id, team_id) values
   (pg_temp.id('tr1'), pg_temp.id('s1'), pg_temp.id('t1')), (pg_temp.id('tr1'), pg_temp.id('s3'), pg_temp.id('t1'));
 insert into spiel_meldungen (termin_id, spieler_id, team_id, zustand, gewechselt_am) values
   (pg_temp.id('sp1'), pg_temp.id('s3'), pg_temp.id('t1'), 'angemeldet', now());
+-- Nicht aufgeboten, ohne Meldung.
+insert into spiel_meldungen (termin_id, spieler_id, team_id, nicht_aufgeboten) values
+  (pg_temp.id('sp1'), pg_temp.id('s1'), pg_temp.id('t1'), true);
 
 -- Der Stand des laufenden Betriebs, für «ändert nichts».
 create function pg_temp.betrieb() returns text language sql security definer as $$
@@ -265,6 +268,7 @@ begin
   perform pg_temp.erwarte(format('select verein_planung_option_umbenennen(%L, %L)', b, 'X'), 'PLANUNG_NICHT_GEFUNDEN');
   perform pg_temp.als(pg_temp.id('verw'));
   perform pg_temp.pruefe((select not (t->>'im_verein')::boolean from jsonb_array_elements(verein_planung_lesen(v, null)->'trainer') t where t->>'k' = pg_temp.k('b')), 'nicht mehr im Verein, aber geplant');
+  perform pg_temp.pruefe((select bool_and((t ? 'email') = (t->>'im_verein')::boolean) from jsonb_array_elements(verein_planung_lesen(v, null)->'trainer') t), 'E-Mail nur, solange die Person im Verein ist');
   perform pg_temp.zurueck();
   insert into team_members (team_id, user_id) values (pg_temp.id('t2'), pg_temp.id('b'));
   perform pg_temp.pruefe(not exists (select 1 from planung_bearbeitende where user_id = pg_temp.id('b')), 'Rückkehr gibt kein Recht zurück');
@@ -316,6 +320,7 @@ begin
   perform pg_temp.pruefe(jsonb_array_length(t->'unterschied'->'trainer_weg') = 1, 'wegfallende Trainer:in');
   perform pg_temp.pruefe(t->'kader_bleiben' = '["Blau"]' and t->'unterschied'->'kader_geaendert'->1->>'vorher' = 'Rot', 'Kader bleiben, werden umbenannt');
   perform pg_temp.pruefe((t->>'meldungen')::int = 3, 'verfallende Meldungen: ' || (t->>'meldungen'));
+  perform pg_temp.pruefe((t->>'kennzeichnungen')::int = 1 and (s->'teams'->2->>'kennzeichnungen')::int = 0, 'verfallende Kennzeichnungen: ' || (t->>'kennzeichnungen'));
   perform pg_temp.pruefe(t->'geaendert'->'spieler_dazu'->0->>'name' = 'Finn Sechs', 'ausserhalb geändert');
   perform pg_temp.pruefe(t->'nicht_uebernommen'->0->>'grund' = 'hoert_auf', 'Aufhörende kommt nicht mit');
   perform pg_temp.pruefe(s->'teams'->1->'schnuppern_endet'->0->>'name' = 'Dan Vier', 'Schnuppern endet');

@@ -209,6 +209,25 @@ export function ausKaderNehmen(teams: PlanTeam[], auswahl: Auswahl[], rang: Map<
   return zurueck(teams, b, rang);
 }
 
+/** Die Auswahl ohne Einträge, die am Brett nicht mehr stehen: Person, Team oder
+ *  Kader ist weg, die Person steht dort nicht mehr, oder der Filter blendet sie
+ *  aus. Sonst träfe die nächste Sammelaktion Unsichtbares. Bleibt alles gültig,
+ *  kommt dieselbe Map zurück. */
+export function auswahlAbgleichen(auswahl: Map<string, Auswahl>, teams: PlanTeam[], sichtbar: Set<string>): Map<string, Auswahl> {
+  if (auswahl.size === 0) return auswahl;
+  const steht = ({ k, art, von }: Auswahl) => {
+    if (!sichtbar.has(k)) return false;
+    if (!von) return !teams.some((t) => t.personen.includes(k));
+    const t = teams.find((x) => x.id === von.team);
+    if (!t?.personen.includes(k)) return false;
+    if (von.kader) return t.kader.some((x) => x.id === von.kader && x.personen.includes(k));
+    // «Ohne Kader» bzw. ein Team ohne Kader.
+    return art === "trainer" || !t.kader.some((x) => x.personen.includes(k));
+  };
+  const gueltig = [...auswahl].filter(([, a]) => steht(a));
+  return gueltig.length === auswahl.size ? auswahl : new Map(gueltig);
+}
+
 /** Die Paare [Ziel, Person] für `verein_planung_besetzung_aendern`. */
 export type Besetzungsaenderung = { weg: [string, string][]; dazu: [string, string][]; kaderWeg: [string, string][]; kaderDazu: [string, string][] };
 
@@ -398,7 +417,10 @@ export type VorschauTeam = {
   kader_bleiben?: string[];
   spieler?: number;
   trainer?: number;
+  /** Verfallende Ab- und Anmeldungen zu künftigen Terminen. */
   meldungen?: number;
+  /** Verfallende Kennzeichnungen als nicht aufgeboten an künftigen Spielen. */
+  kennzeichnungen?: number;
 };
 export type Hindernis = {
   art: "leer" | "teams_zahl" | "team_name" | "spieler_zahl" | "spieler_doppelt" | "kader_zahl" | "kader_name" | "schnuppern" | "anderer_verein";
@@ -454,3 +476,15 @@ export function unterschiedLeer(u: Unterschied): boolean {
     [u.spieler_dazu, u.spieler_weg, u.trainer_dazu, u.trainer_weg, u.kader_dazu, u.kader_weg, u.kader_geaendert].every((l) => l.length === 0)
   );
 }
+
+/** Was das Übernehmen an einem Team ändert, ohne Kader, die nur daneben
+ *  bestehen bleiben: Wer dort wegfällt, steht schon beim Team. */
+export function eigentlicheAenderung(t: VorschauTeam): Unterschied | null {
+  if (!t.unterschied) return null;
+  const bleiben = t.kader_bleiben ?? [];
+  return { ...t.unterschied, kader_geaendert: t.unterschied.kader_geaendert.filter((k) => !bleiben.includes(k.name)) };
+}
+
+/** Sind alle Teams schon auf dem Stand der Option? */
+export const schonUebernommen = (v: Vorschau): boolean =>
+  v.hindernisse.length === 0 && v.teams.every((t) => { const u = eigentlicheAenderung(t); return !t.neu && !!u && unterschiedLeer(u); });

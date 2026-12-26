@@ -19,6 +19,7 @@ import {
   KEIN_FILTER,
   PLANUNG_KADER_NAME_MAX,
   aenderungZwischen,
+  auswahlAbgleichen,
   ausKaderNehmen,
   filterAktiv,
   herausnehmen,
@@ -40,6 +41,7 @@ import { NameDialog, PlatzhalterDialog, Rueckfrage, TeamDialog } from "./Dialoge
 import { Ablage, Personenliste, TeamKarte, ortSchluessel, type Sicht, type TeamAktionen } from "./TeamKarte";
 import type { ZeilenAktionen } from "./PersonZeile";
 import { ZuteilenDialog } from "./ZuteilenDialog";
+import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
 
 type Offen =
   | { art: "zuteilen"; auswahl: Auswahl[]; einzeln: boolean }
@@ -54,6 +56,10 @@ type Offen =
 /** So lange nach der letzten Änderung lädt die Seite den Stand vom Server nach
  *  (auch, was andere inzwischen geplant haben). */
 const NACHLADEN_MS = 3000;
+/** Änderungen, deren Ergebnis noch kein Stand vom Server enthält. Überlebt das
+ *  Verlassen des Bretts: «Zurück» im Browser zeigt die Seite aus dem Speicher,
+ *  und nur so weiss das neue Brett, dass sie überholt ist. */
+let ungeladen: Promise<void> | null = null;
 
 /* Das Brett der Kaderplanung (Epic #731, Prototyp «Kaderplanung»): links, wer
    in keinem geplanten Team ist, daneben die geplanten Teams von links nach
@@ -86,30 +92,43 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   }, []);
   // Ein neuer Stand vom Server gilt, sobald nichts mehr unterwegs ist; sonst
   // lädt die Seite nach der letzten Änderung noch einmal.
+  const letzterStand = useRef(vomServer);
   useEffect(() => {
     if (laufend.current > 0) return;
+    if (letzterStand.current !== vomServer) ungeladen = null;
+    letzterStand.current = vomServer;
     uebernimm(vomServer);
     setHoertAuf({});
   }, [vomServer, uebernimm]);
-  useEffect(() => () => clearTimeout(uhr.current), []);
+  // Beim Einhängen und beim Verlassen: Steht noch etwas aus, lädt die dann
+  // offene Seite nach, sobald es gespeichert ist; das leert auch den Speicher
+  // für «Zurück».
+  const offenesBrett = useRef(false);
+  useEffect(() => {
+    const nachladen = () => ungeladen?.then(() => router.refresh());
+    offenesBrett.current = true;
+    nachladen();
+    return () => {
+      offenesBrett.current = false;
+      clearTimeout(uhr.current);
+      nachladen();
+    };
+  }, [router]);
 
   const sende = useCallback(
     (aktion: () => Promise<PlanungAntwort<unknown>>) => {
       laufend.current += 1;
       clearTimeout(uhr.current);
       kette.current = kette.current.then(async () => {
-        let fehler: string | null = null;
-        try {
-          const r = await aktion();
-          if (!r.ok) fehler = r.error;
-        } catch {
-          fehler = "Die Änderung liess sich nicht speichern. Prüfe deine Verbindung.";
-        }
+        const r = await sicher(aktion);
+        if (!r.ok) melde(r.error);
+        if (istOhneAntwort(r)) await sobaldErreichbar();
         laufend.current -= 1;
-        if (fehler) melde(fehler);
         clearTimeout(uhr.current);
-        if (laufend.current === 0) uhr.current = setTimeout(() => router.refresh(), fehler ? 0 : NACHLADEN_MS);
+        if (laufend.current === 0 && offenesBrett.current)
+          uhr.current = setTimeout(() => router.refresh(), r.ok ? NACHLADEN_MS : 0);
       });
+      ungeladen = kette.current;
     },
     [melde, router],
   );
@@ -149,6 +168,9 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   const treffer = useMemo(() => personenListe.filter((p) => trifft(p, filter)), [personenListe, filter]);
   const trefferMenge = useMemo(() => new Set(treffer.map((p) => p.k)), [treffer]);
   const gefiltert = filterAktiv(filter);
+  // Was nicht mehr am Brett steht, ist auch nicht mehr ausgewählt.
+  const gueltig = useMemo(() => auswahlAbgleichen(auswahl, teams, trefferMenge), [auswahl, teams, trefferMenge]);
+  if (gueltig !== auswahl) setAuswahl(gueltig);
   const frei = useMemo(() => personenListe.filter((p) => p.imVerein && !teamsVon.has(p.k)), [personenListe, teamsVon]);
 
   // ── Handlungen ────────────────────────────────────────────────────────────
