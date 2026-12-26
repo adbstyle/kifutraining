@@ -212,7 +212,8 @@ export const TeamKarte = memo(function TeamKarte({
       </div>
 
       {sicht.trainer && (
-        <section>
+        // Eine Spalte breit, auch über mehreren Kadern: So steht «⋯» beim Namen.
+        <section className={cn(spalten > 1 && "w-[260px]")}>
           <Zwischentitel zahl={trainer.length}>Trainer:innen</Zwischentitel>
           <Personenliste schluessel={trainer} team={team.id} kader={null} planTeam={team} sicht={sicht} wahl={wahl} leer="Noch keine." label={`Trainer:innen ${team.name}`} />
         </section>
