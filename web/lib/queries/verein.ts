@@ -15,10 +15,12 @@ export type Vereinslage = {
   name: string;
   istVerwaltung: boolean;
   istTeammitglied: boolean;
+  /** Gibt es für dieses Konto in der Kaderplanung etwas zu sehen (#731)? */
+  planung: boolean;
 };
 
 type VereinslageRoh = {
-  verein: { id: string; name: string; ist_verwaltung: boolean; ist_teammitglied: boolean } | null;
+  verein: { id: string; name: string; ist_verwaltung: boolean; ist_teammitglied: boolean; planung?: boolean } | null;
   /** Nur für Konten ohne Verein (#588); mit Verein `null`. */
   grenzen: unknown;
 };
@@ -35,7 +37,7 @@ const leseVereinslage = cache(
     // Zuerst die Lage aus dem Verein: Sie trägt Seitenleiste, Teamkopf und
     // `/verein` (den Weg zur Gründung). Ein Konto mit Verein hat keine Grenzen,
     // dort zählt `grenzen` gar nicht.
-    const lage = v ? { id: v.id, name: v.name, istVerwaltung: v.ist_verwaltung, istTeammitglied: v.ist_teammitglied } : null;
+    const lage = v ? { id: v.id, name: v.name, istVerwaltung: v.ist_verwaltung, istTeammitglied: v.ist_teammitglied, planung: v.planung === true } : null;
     if (lage) return { lage, grenzen: null, fehler: null };
     // Ohne Verein: Eine Antwort, deren `grenzen` nicht dem Vertrag entspricht,
     // ergibt keine Anzeige (protokolliert) — sie reisst die Lage nicht mit.

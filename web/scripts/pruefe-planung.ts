@@ -1,0 +1,193 @@
+// Prüft die Kaderplanung (Epic #731): die reinen Regeln in lib/planung.ts an
+// kleinen Beispielen, ihre Zwillinge in der Datenbank und die Wächter um den
+// Kern. Was die Datenbank selbst zusichert, prüft
+// supabase/tests/kaderplanung.sql.
+//
+//   npm run check:planung
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  KEIN_FILTER,
+  PLANUNG_KADER_MAX,
+  PLANUNG_KADER_NAME_MAX,
+  PLANUNG_KATEGORIEN,
+  PLANUNG_MELDUNG,
+  PLANUNG_NAME_MAX,
+  aenderungZwischen,
+  ausKaderNehmen,
+  herausnehmen,
+  hindernisText,
+  jahrgaengeText,
+  jahrgangPasst,
+  jahrgangsAuswahl,
+  ohneKader,
+  planungAus,
+  trifft,
+  vergleiche,
+  zuteilen,
+  type Hindernis,
+  type PlanPerson,
+  type PlanTeam,
+} from "../lib/planung";
+
+const WEB = resolve(fileURLToPath(import.meta.url), "../..");
+const SQL = readFileSync(join(WEB, "../supabase/migrations/20261226100000_kaderplanung.sql"), "utf8");
+
+let gelaufen = 0;
+let gescheitert = 0;
+function pruefe(was: string, fn: () => void) {
+  try {
+    fn();
+    gelaufen++;
+    console.log(`✓ ${was}`);
+  } catch (fehler) {
+    gescheitert++;
+    console.error(`✗ ${was}`);
+    console.error(`  ${fehler instanceof Error ? fehler.message : String(fehler)}`);
+  }
+}
+
+const team = (id: string, personen: string[], kader: Record<string, string[]> = {}, rest: Partial<PlanTeam> = {}): PlanTeam => ({
+  id, herkunft: `h-${id}`, teamId: null, name: id, kategorie: "E", jahrgaenge: [2016], personen,
+  kader: Object.entries(kader).map(([n, p]) => ({ id: `${id}-${n}`, herkunft: `h-${id}-${n}`, name: n, personen: p })), ...rest,
+});
+const rang = new Map(["s:1", "s:2", "s:3", "t:1"].map((k, i) => [k, i]));
+const stand = () => [team("A", ["s:1", "s:2", "t:1"], { rot: ["s:1"], blau: ["s:1", "s:2"] }), team("B", ["s:3"], { gelb: [] })];
+const s = (k: string, t: string | null, kader: string | null = null) => ({ k, art: "spieler" as const, von: t ? { team: t, kader } : null });
+const kurz = (teams: PlanTeam[]) => Object.fromEntries(teams.map((t) => [t.id, [t.personen.join(), ...t.kader.map((k) => `${k.name}=${k.personen.join()}`)].join(" ")]));
+
+pruefe("Verschieben in ein anderes Team nimmt die Person samt Kadern mit weg (#734 AK 3)", () => {
+  const neu = zuteilen(stand(), [s("s:1", "A", "A-rot")], { team: "B", kader: "B-gelb" }, "verschieben", rang);
+  assert.deepEqual(kurz(neu), { A: "s:2,t:1 rot= blau=s:2", B: "s:1,s:3 gelb=s:1" });
+});
+pruefe("Zusätzlich zuteilen lässt den alten Ort stehen (#734 AK 4)", () => {
+  const alt = stand();
+  const neu = zuteilen(alt, [s("s:1", "A", "A-rot")], { team: "B", kader: null }, "dazu", rang);
+  assert.deepEqual(kurz(neu), { A: "s:1,s:2,t:1 rot=s:1 blau=s:1,s:2", B: "s:1,s:3 gelb=" });
+  assert.equal(neu[0], alt[0], "das unberührte Team bleibt dasselbe Objekt");
+});
+pruefe("Innerhalb des Teams wechselt nur der Kader; «ohne Kader» leert alle (#735 AK 6 bis 8)", () => {
+  assert.equal(kurz(zuteilen(stand(), [s("s:2", "A", "A-blau")], { team: "A", kader: "A-rot" }, "verschieben", rang)).A, "s:1,s:2,t:1 rot=s:1,s:2 blau=s:1");
+  assert.equal(kurz(zuteilen(stand(), [s("s:1", "A", "A-rot")], { team: "A", kader: null }, "verschieben", rang)).A, "s:1,s:2,t:1 rot= blau=s:2");
+  assert.equal(kurz(ausKaderNehmen(stand(), [s("s:1", "A", "A-rot")], rang)).A, "s:1,s:2,t:1 rot= blau=s:1,s:2");
+  assert.deepEqual(ohneKader(stand()[0], ["s:1", "s:2", "s:3"]), ["s:3"]);
+});
+pruefe("Trainer:innen gehören zum Team, nie zu einem Kader (#735 OoS 1)", () => {
+  const neu = zuteilen(stand(), [{ k: "t:1", art: "trainer", von: { team: "A", kader: null } }], { team: "B", kader: "B-gelb" }, "verschieben", rang);
+  assert.deepEqual(kurz(neu), { A: "s:1,s:2 rot=s:1 blau=s:1,s:2", B: "s:3,t:1 gelb=" });
+});
+pruefe("Mehrere aufs Mal, auch aus keinem Team; Herausnehmen leert Team und Kader", () => {
+  const neu = zuteilen(stand(), [s("s:3", "B"), s("s:9", null)], { team: "A", kader: null }, "verschieben", new Map([...rang, ["s:9", 9]]));
+  assert.deepEqual(kurz(neu), { A: "s:1,s:2,s:3,t:1,s:9 rot=s:1 blau=s:1,s:2", B: " gelb=" });
+  assert.equal(kurz(herausnehmen(stand(), [s("s:1", "A", "A-rot")], rang)).A, "s:2,t:1 rot= blau=s:2");
+  assert.equal(aenderungZwischen(stand(), zuteilen(stand(), [s("s:9", null)], { team: "weg", kader: null }, "dazu", rang)), null, "ein verschwundenes Ziel ändert nichts");
+});
+pruefe("An die Datenebene geht nur der Unterschied", () => {
+  const alt = stand();
+  assert.equal(aenderungZwischen(alt, alt), null);
+  assert.deepEqual(aenderungZwischen(alt, zuteilen(alt, [s("s:1", "A", "A-rot")], { team: "B", kader: "B-gelb" }, "verschieben", rang)), {
+    weg: [["A", "s:1"]], dazu: [["B", "s:1"]], kaderWeg: [], kaderDazu: [["B-gelb", "s:1"]],
+  });
+  assert.deepEqual(aenderungZwischen(alt, ausKaderNehmen(alt, [s("s:1", "A", "A-rot")], rang)), { weg: [], dazu: [], kaderWeg: [["A-rot", "s:1"]], kaderDazu: [] });
+});
+
+const person = (p: Partial<PlanPerson>): PlanPerson => ({ k: "s:1", art: "spieler", name: "X", jahrgang: 2016, platzhalter: false, hoertAuf: false, heute: [], imVerein: true, ...p });
+pruefe("Filter und Jahrgangshinweis (#734 AK 8 und 9, #736 AK 7)", () => {
+  assert.ok(trifft(person({}), KEIN_FILTER));
+  assert.ok(trifft(person({}), { ...KEIN_FILTER, jahrgaenge: [2015, 2016] }));
+  assert.ok(!trifft(person({ art: "trainer", jahrgang: null }), { ...KEIN_FILTER, jahrgaenge: [2016] }));
+  assert.ok(!trifft(person({}), { ...KEIN_FILTER, hoertAuf: true }));
+  assert.ok(!trifft(person({ hoertAuf: true }), { ...KEIN_FILTER, hoertAuf: true, art: "trainer" }));
+  assert.ok(jahrgangPasst(person({}), team("A", [])));
+  assert.ok(!jahrgangPasst(person({ jahrgang: 2014 }), team("A", [])));
+  assert.ok(jahrgangPasst(person({ jahrgang: null }), team("A", [])));
+});
+pruefe("Jahrgänge in Worten und zur Auswahl", () => {
+  assert.equal(jahrgaengeText([2019, 2015, 2017, 2016]), "2015–2017, 2019");
+  assert.equal(jahrgaengeText([2016, 2015]), "2015, 2016");
+  const w = jahrgangsAuswahl(2026, [2001, null, 2016]);
+  assert.equal(w[0], 2022);
+  assert.equal(w.at(-1), 2001);
+  assert.equal(new Set(w).size, w.length);
+});
+pruefe("Vergleich: gleiche Teams über die Herkunft, Kader über Herkunft oder Namen (#737 AK 5 und 6)", () => {
+  const b = stand();
+  b[0] = { ...b[0], name: "A neu", personen: ["s:1", "s:2"], kader: [{ ...b[0].kader[0], name: "grün" }, { ...b[0].kader[1], herkunft: "anders", personen: ["s:2"] }] };
+  b[1] = team("C", []);
+  const v = vergleiche(stand(), b, (k) => k.startsWith("t:"));
+  assert.deepEqual(v.map((x) => [x.name, x.nur ?? "", x.gleich]), [["A", "", false], ["B", "a", false], ["C", "b", false]]);
+  assert.deepEqual(v[0].angaben, ["Name: A statt A neu"]);
+  assert.deepEqual(v[0].trainer, { nurA: ["t:1"], nurB: [] });
+  assert.deepEqual(v[0].spieler, { nurA: [], nurB: [] });
+  assert.deepEqual(v[0].kader.map((k) => [k.name, k.frueher, k.personen.nurA]), [["grün", "rot", []], ["blau", undefined, ["s:1"]]]);
+  assert.ok(vergleiche(stand(), stand(), () => false).every((x) => x.gleich));
+});
+pruefe("Die Antwort der Datenebene: Personen nach Namen, Zuteilungen in derselben Folge", () => {
+  const p = planungAus({
+    rolle: "ansicht", planung: "p", optionen: [{ id: "o", name: "Option A", freigegeben: true, teams: 1 }],
+    spieler: [{ k: "s:2", v: "Zoé", n: "A", j: 2016 }, { k: "s:1", v: "Änne", n: "B", j: 2016, ha: true }],
+    trainer: [{ k: "t:1", name: "Mo", im_verein: false }],
+    details: [{ id: "o", teams: [{ ...team("A", ["s:2", "t:1", "s:1", "s:weg"]), team: null } as never] }],
+  });
+  assert.deepEqual(p?.personen.map((x) => x.k), ["s:1", "t:1", "s:2"]);
+  assert.deepEqual(p?.details[0].teams[0].personen, ["s:1", "t:1", "s:2"]);
+  assert.equal(p?.personen[1].email, undefined);
+  assert.equal(planungAus({ rolle: "ansicht", planung: null }), null);
+});
+
+// ── Zwillinge in der Datenbank ──────────────────────────────────────────────
+const funktion = (name: string) => {
+  const von = SQL.indexOf(`function ${name}(`);
+  assert.ok(von >= 0, `${name} fehlt in der Migration`);
+  const n = SQL.indexOf("create function", von + 10);
+  return SQL.slice(von, n < 0 ? undefined : n);
+};
+pruefe("Kategorien, Grenzen und Längen stimmen mit der Migration überein", () => {
+  const sql = [...funktion("planung_kategorie_gueltig").split(";")[0].matchAll(/'([A-G]|FF-\d+)'/g)].map((m) => m[1]);
+  assert.deepEqual(sql, [...PLANUNG_KATEGORIEN]);
+  assert.match(funktion("planung_kader_grenze"), new RegExp(`>= ${PLANUNG_KADER_MAX} then`));
+  for (const [c, max] of [["pt_name", PLANUNG_NAME_MAX], ["po_name", PLANUNG_NAME_MAX], ["pp_bezeichnung", PLANUNG_NAME_MAX], ["pk_name", PLANUNG_KADER_NAME_MAX]] as const)
+    assert.match(SQL, new RegExp(`constraint ${c}\\s+check \\([^;]*?between 1 and ${max}\\)`), c);
+});
+pruefe("Jeder Marker der Migration hat einen Satz, und keiner ist verwaist", () => {
+  const sql = new Set([...SQL.matchAll(/raise exception '(PLANUNG_\w+)'/g)].map((m) => m[1]));
+  assert.deepEqual([...sql].sort(), Object.keys(PLANUNG_MELDUNG).sort());
+});
+pruefe("Jedes Hindernis beim Übernehmen hat einen Satz", () => {
+  const arten = new Set([...funktion("planung_uebernehmen_kern").matchAll(/'art',\s*'(\w+)'/g)].map((m) => m[1]));
+  assert.equal(arten.size, 9, `nur ${arten.size} Hindernisse gefunden`);
+  const p = [{ id: "1", name: "Ada", jahrgang: 2016 }];
+  for (const art of arten) {
+    const text = hindernisText({ art, teams: ["Ea", "Eb"], personen: p, zahl: 31, kader: "Rot" } as Hindernis);
+    assert.ok(typeof text === "string" && text.length > 10 && !/undefined|null/.test(text), `${art}: ${text}`);
+  }
+});
+
+// ── Wächter ─────────────────────────────────────────────────────────────────
+const quelldateien = (ordner: string): string[] =>
+  readdirSync(ordner, { withFileTypes: true }).flatMap((e) => {
+    const p = join(ordner, e.name);
+    return e.isDirectory() ? quelldateien(p) : /\.tsx?$/.test(e.name) ? [p] : [];
+  });
+pruefe("Die Planung gehört zum Bereich «Verein»: nichts davon im KI-Weg oder am Team-Ort (AP §4)", () => {
+  const treffer = ["lib/mcp", "components/team", "app/(app)/team"]
+    .flatMap((o) => quelldateien(join(WEB, o)))
+    .filter((d) => /verein_planung|(kern|actions)\/planung["']/.test(readFileSync(d, "utf8")))
+    .map((d) => relative(WEB, d));
+  assert.deepEqual(treffer, []);
+  const kerne = quelldateien(join(WEB, "lib/kern")).filter((d) => !d.endsWith("kern/planung.ts") && /verein_planung|kern\/planung["']/.test(readFileSync(d, "utf8")));
+  assert.deepEqual(kerne, []);
+});
+pruefe("Jede API-Funktion der Planung beginnt mit nur_in_der_anwendung()", () => {
+  const namen = [...SQL.matchAll(/create function (?:public\.)?(verein_planung_\w+)\(/g)].map((m) => m[1]);
+  assert.ok(namen.length >= 20, `nur ${namen.length} gefunden`);
+  for (const n of namen) {
+    const erste = funktion(n).replace(/--.*$/gm, "").match(/\bbegin\s+([^;]+);/)?.[1];
+    assert.match(erste ?? "", /^perform (public\.)?nur_in_der_anwendung\(\)$/, n);
+  }
+});
+
+console.log(`\n${gelaufen} Prüfungen bestanden${gescheitert ? `, ${gescheitert} gescheitert` : ""}.`);
+if (gescheitert) process.exit(1);

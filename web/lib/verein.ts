@@ -24,6 +24,7 @@ export const VEREIN_TEAMS_MAX = 30;
 export const VEREIN_SEITEN = {
   teams: "Teams",
   spieler: "Spieler:innen",
+  planung: "Kaderplanung",
 } as const;
 
 /** Die Sätze mit dem Grund einer Sperre in der Kopfzeile des Vereins (#707

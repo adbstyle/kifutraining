@@ -32,6 +32,7 @@
     "check:material": "tsx scripts/pruefe-material.ts",
     "check:freitext": "tsx scripts/pruefe-freitext.ts",
     "check:hinweise": "tsx scripts/pruefe-hinweise.ts",
+    "check:planung": "tsx scripts/pruefe-planung.ts",
     "check:kern-db": "tsx --conditions=react-server scripts/pruefe-kern-db.ts",
     "sync:storage": "tsx scripts/sync-storage-staging.ts",
     "gen:feedback-wissen": "node scripts/gen-feedback-wissen.mjs",
