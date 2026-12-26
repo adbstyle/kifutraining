@@ -106,7 +106,7 @@ export function Personenliste({
           <Checkbox
             label={<span className="text-on-surface-mittel">Alle auswählen</span>}
             aria-label={`Alle auswählen: ${label}`}
-            className="gap-4"
+            className="gap-2"
             checked={alle}
             teilweise={zahl > 0 && !alle}
             onChange={() =>
