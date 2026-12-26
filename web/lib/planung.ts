@@ -299,16 +299,32 @@ export function jahrgangPasst(p: PlanPerson, team: PlanTeam): boolean {
   return p.art === "trainer" || p.jahrgang === null || team.kategorie === null || team.jahrgaenge.includes(p.jahrgang);
 }
 
-export type PlanFilter = { art: PersonArt | null; jahrgaenge: number[]; hoertAuf: boolean };
-export const KEIN_FILTER: PlanFilter = { art: null, jahrgaenge: [], hoertAuf: false };
-export const filterAktiv = (f: PlanFilter) => f.art !== null || f.jahrgaenge.length > 0 || f.hoertAuf;
+/** Wonach der Filter «Status» eingrenzt; die Reihenfolge ist die der Auswahl.
+ *  «vakant» ist die gesuchte Trainer:in, «nicht erfasst» die Spieler:in ohne
+ *  Eintrag im Verein: dieselben Wörter trägt die Plakette an der Person. */
+export const PLAN_STATUS = { hoert_auf: "Hört auf", vakant: "Vakant", nicht_erfasst: "Nicht erfasst" } as const;
+export type PlanStatus = keyof typeof PLAN_STATUS;
 
-/** Ein Jahrgang grenzt auf Spieler:innen ein: Trainer:innen haben keinen. */
+/** Trifft der Status auf die Person zu? */
+export function hatStatus(p: PlanPerson, s: PlanStatus): boolean {
+  if (s === "hoert_auf") return p.hoertAuf;
+  return p.platzhalter && p.art === (s === "vakant" ? "trainer" : "spieler");
+}
+
+/** Das Wort an der Plakette eines freien Eintrags. */
+export const platzhalterText = (art: PersonArt) => PLAN_STATUS[art === "spieler" ? "nicht_erfasst" : "vakant"].toLowerCase();
+
+export type PlanFilter = { art: PersonArt | null; jahrgaenge: number[]; status: PlanStatus[] };
+export const KEIN_FILTER: PlanFilter = { art: null, jahrgaenge: [], status: [] };
+export const filterAktiv = (f: PlanFilter) => f.art !== null || f.jahrgaenge.length > 0 || f.status.length > 0;
+
+/** Ein Jahrgang grenzt auf Spieler:innen ein: Trainer:innen haben keinen.
+ *  Mehrere Status gelten als «oder», wie mehrere Jahrgänge. */
 export function trifft(p: PlanPerson, f: PlanFilter): boolean {
   return (
     (f.art === null || p.art === f.art) &&
     (f.jahrgaenge.length === 0 || (p.jahrgang !== null && f.jahrgaenge.includes(p.jahrgang))) &&
-    (!f.hoertAuf || p.hoertAuf)
+    (f.status.length === 0 || f.status.some((s) => hatStatus(p, s)))
   );
 }
 
@@ -500,7 +516,7 @@ export function hindernisText(h: Hindernis): string {
 export function grundText({ grund, art }: VorschauTeam["nicht_uebernommen"][number]): string {
   if (grund === "hoert_auf") return "hört auf";
   if (grund === "nicht_im_verein") return "nicht mehr im Verein";
-  return art === "spieler" ? "nicht erfasst" : "gesucht";
+  return platzhalterText(art);
 }
 
 /** Ändert sich am Team etwas? */

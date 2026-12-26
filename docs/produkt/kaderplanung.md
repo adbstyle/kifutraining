@@ -94,8 +94,9 @@ Fa"). Gehört ein Jahrgang nicht zum Team, steht „Jahrgang passt nicht" dabei;
 nichts. Eine Trainer:in, die den Verein verlassen hat, bleibt mit dem Hinweis „nicht mehr im Verein"
 in ihren geplanten Teams.
 
-Über dem Brett grenzt man auf Spieler:innen oder Trainer:innen, auf Jahrgänge und auf Aufhörende
-ein. Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. Die Zahlen bei Teams und Kadern
+Über dem Brett grenzt man auf Spieler:innen oder Trainer:innen, auf Jahrgänge und auf einen Status
+ein: „Hört auf", „Vakant" (gesuchte Trainer:innen) oder „Nicht erfasst" (nicht erfasste Spieler:innen).
+Mehrere Status oder Jahrgänge gelten als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. Die Zahlen bei Teams und Kadern
 nennen immer alle, nicht nur die eingegrenzten.
 
 ## Kader
@@ -109,7 +110,7 @@ Plakette „Pooltraining".
 
 „Nicht erfasste Spieler:in" und „Gesuchte Trainer:in" nehmen jemanden mit einer freien Bezeichnung in
 die Planung auf, bei Spieler:innen auf Wunsch mit Jahrgang. Sie lassen sich zuteilen wie alle anderen,
-tragen die Plakette „nicht erfasst" oder „gesucht" und zählen mit. Hinter den drei Punkten ändert man
+tragen die Plakette „nicht erfasst" oder „vakant" und zählen mit. Hinter den drei Punkten ändert man
 ihre Angaben oder entfernt sie aus der ganzen Planung.
 
 Bei jeder erfassten Person lässt sich „Hört auf" einschalten. Sie bleibt dann, wo sie zugeteilt ist,
