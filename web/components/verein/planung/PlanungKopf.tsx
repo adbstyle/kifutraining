@@ -43,7 +43,7 @@ export function PlanungAktionen({ planung, option, vereinId, saisons }: { planun
   const darf = planung.rolle !== "ansicht";
   const items: MenuItemDef[] = [
     ...(planung.optionen.length > 1
-      ? [{ label: "Optionen vergleichen", icon: ArrowLeftRight, onSelect: () => router.push(`${PLANUNG_PFAD}/vergleich?a=${option}`) }]
+      ? [{ label: "Optionen vergleichen", icon: ArrowLeftRight, href: `${PLANUNG_PFAD}/vergleich?a=${option}` }]
       : []),
     ...(darf ? [{ label: "Saison ändern", icon: CalendarRange, onSelect: () => setOffen("saison") }] : []),
     ...(verwaltung
