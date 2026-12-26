@@ -10,6 +10,7 @@ import {
   entferneGeplantenKaderAktion,
   entferneGeplantesTeamAktion,
   entfernePlatzhalterAktion,
+  holeHeutigenStandAktion,
   legeGeplantenKaderAnAktion,
   setzeHoertAufAktion,
   verschiebeGeplantesTeamAktion,
@@ -41,7 +42,7 @@ import { NameDialog, PlatzhalterDialog, Rueckfrage, TeamDialog } from "./Dialoge
 import { Ablage, Personenliste, TeamKarte, ortSchluessel, type Sicht, type TeamAktionen } from "./TeamKarte";
 import type { ZeilenAktionen } from "./PersonZeile";
 import { ZuteilenDialog } from "./ZuteilenDialog";
-import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
+import { istOhneAntwort, sicher, sobaldErreichbar, usePlanungAktion } from "./usePlanungAktion";
 
 type Offen =
   | { art: "zuteilen"; auswahl: Auswahl[]; einzeln: boolean }
@@ -60,6 +61,20 @@ const NACHLADEN_MS = 3000;
  *  Verlassen des Bretts: «Zurück» im Browser zeigt die Seite aus dem Speicher,
  *  und nur so weiss das neue Brett, dass sie überholt ist. */
 let ungeladen: Promise<void> | null = null;
+
+/** Eine leere Option mit allen heutigen Teams füllen (#733 AK 2). */
+function HeutigerStand({ option }: { option: string }) {
+  const melde = useSnackbar();
+  const { pending, fehler, fuehreAus } = usePlanungAktion(() => {});
+  return (
+    <>
+      <Button disabled={pending} onClick={() => fuehreAus(() => holeHeutigenStandAktion(option), () => melde("Alle heutigen Teams stehen in der Option."))}>
+        Heutigen Stand übernehmen
+      </Button>
+      {fehler && <p role="alert" className="type-body-small text-error">{fehler.text}</p>}
+    </>
+  );
+}
 
 /* Das Brett der Kaderplanung (Epic #731, Prototyp «Kaderplanung»): links, wer
    in keinem geplanten Team ist, daneben die geplanten Teams von links nach
@@ -382,9 +397,16 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
             {teams.length === 0 ? (
               <Leerzustand
                 titel="Noch kein geplantes Team"
-                aktion={<Button onClick={() => setOffen({ art: "team" })}>Team aufnehmen</Button>}
+                aktion={
+                  <div className="flex flex-col gap-2">
+                    {planung.teamsHeute.length > 0 && <HeutigerStand option={option} />}
+                    <Button variant="outlined" onClick={() => setOffen({ art: "team" })}>
+                      Team aufnehmen
+                    </Button>
+                  </div>
+                }
               >
-                Nimm bestehende Teams mit ihrer heutigen Besetzung auf oder plane neue.
+                Übernimm alle heutigen Teams mit ihren Spieler:innen, Trainer:innen und Kadern und teile danach um. Oder nimm Teams einzeln auf.
               </Leerzustand>
             ) : (
               <Button variant="outlined" onClick={() => setOffen({ art: "team" })}>
@@ -434,7 +456,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
         />
       )}
       {offen?.art === "team" && (
-        <TeamDialog option={option} team={offen.team} waehlbar={[...nichtGeplant.values()]} jahrgaenge={jahrgaenge} onClose={zu} onFertig={zu} />
+        <TeamDialog option={option} team={offen.team} waehlbar={[...nichtGeplant.values()]} kategorien={planung.kategorien} onClose={zu} onFertig={zu} />
       )}
       {offen?.art === "teamWeg" && (
         <Rueckfrage

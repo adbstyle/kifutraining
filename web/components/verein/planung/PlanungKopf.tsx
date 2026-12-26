@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CopyPlus, Eye, EyeOff, Pencil, Trash2, UserPen } from "lucide-react";
+import { CalendarRange, CopyPlus, Eye, EyeOff, Pencil, Trash2, UserPen } from "lucide-react";
 import { Button, ButtonLink, Checkbox, Dialog, Lozenge, OverflowMenu, chipBase, chipOutlined, chipSelected, type MenuItemDef } from "@/components/ui";
 import { KopfAktionen, KopfKnopfText } from "@/components/layout/KopfAktionen";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
@@ -14,9 +14,9 @@ import {
   loeschePlanungAktion,
   setzeBearbeitendeAktion,
 } from "@/lib/actions/planung";
-import { PLANUNG_NAME_MAX, PLANUNG_PFAD, jahrgangsAuswahl, type Planung } from "@/lib/planung";
+import { PLANUNG_NAME_MAX, PLANUNG_PFAD, saisonText, type Planung } from "@/lib/planung";
 import { cn } from "@/lib/cn";
-import { NameDialog, OptionDialog, Rueckfrage } from "./Dialoge";
+import { NameDialog, OptionDialog, Rueckfrage, SaisonDialog } from "./Dialoge";
 import { istOhneAntwort, sicher, sobaldErreichbar } from "./usePlanungAktion";
 
 const optionPfad = (id: string) => `${PLANUNG_PFAD}?option=${id}`;
@@ -34,10 +34,10 @@ function naechsterName(namen: string[]): string {
 /* Die Aktionen der Kaderplanung in der Kopfzeile: «Übernehmen» für die
    Verwaltung, alles zur offenen Option und zur ganzen Planung im Menü. Was nur
    der Verwaltung zusteht, fehlt Bearbeitenden ganz (#738 AK 2). */
-export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: Planung; option: string; vereinId: string; jahr: number }) {
+export function PlanungAktionen({ planung, option, vereinId, saisons }: { planung: Planung; option: string; vereinId: string; saisons: number[] }) {
   const router = useRouter();
   const melde = useSnackbar();
-  const [offen, setOffen] = useState<"option" | "name" | "weg" | "bearbeitende" | "planungWeg" | null>(null);
+  const [offen, setOffen] = useState<"option" | "name" | "weg" | "saison" | "bearbeitende" | "planungWeg" | null>(null);
   const [laeuft, setLaeuft] = useState(false);
   const o = planung.optionen.find((x) => x.id === option)!;
   const verwaltung = planung.rolle === "verwaltung";
@@ -64,9 +64,10 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
         ]
       : []),
     ...(planung.optionen.length > 1 ? [{ label: "Option löschen", icon: Trash2, danger: true, onSelect: () => setOffen("weg") }] : []),
+    { label: "Saison ändern", icon: CalendarRange, trenner: true, onSelect: () => setOffen("saison") },
     ...(verwaltung
       ? [
-          { label: "Bearbeitende bestimmen", icon: UserPen, trenner: true, onSelect: () => setOffen("bearbeitende") },
+          { label: "Bearbeitende bestimmen", icon: UserPen, onSelect: () => setOffen("bearbeitende") },
           { label: "Ganze Planung löschen", icon: Trash2, danger: true, onSelect: () => setOffen("planungWeg") },
         ]
       : []),
@@ -90,7 +91,6 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
           optionen={planung.optionen}
           aktuell={o.id}
           teams={planung.teamsHeute}
-          jahrgaenge={jahrgangsAuswahl(jahr, planung.personen.map((p) => p.jahrgang))}
           vorschlag={naechsterName(planung.optionen.map((x) => x.name))}
           onClose={zu}
           onFertig={(id) => {
@@ -143,6 +143,7 @@ export function PlanungAktionen({ planung, option, vereinId, jahr }: { planung: 
           <p>Die Teams des Vereins und ihre Besetzung bleiben, wie sie sind.</p>
         </Rueckfrage>
       )}
+      {offen === "saison" && <SaisonDialog vereinId={vereinId} saisons={saisons} saison={planung.saison} onClose={zu} />}
       {offen === "bearbeitende" && <BearbeitendeDialog planung={planung} vereinId={vereinId} onClose={zu} />}
     </>
   );
@@ -219,6 +220,7 @@ function BearbeitendeDialog({ planung, vereinId, onClose }: { planung: Planung; 
 export function OptionenWahl({ planung, option }: { planung: Planung; option: string }) {
   return (
     <nav aria-label="Optionen der Planung" className="mt-4 mb-4 flex flex-wrap items-center gap-2">
+      <span className="type-label-large text-on-surface">Saison {saisonText(planung.saison)}</span>
       {planung.optionen.map((o) => (
         <Link
           key={o.id}

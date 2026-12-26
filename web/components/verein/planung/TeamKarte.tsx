@@ -200,9 +200,9 @@ export const TeamKarte = memo(function TeamKarte({
         <div className="min-w-0 grow">
           <div className="flex min-h-9 items-center gap-2">
             <h3 className="type-title-medium min-w-0 break-words text-on-surface">{team.name}</h3>
-            <PlanKategorie k={team.kategorie} />
+            {team.kategorie && <PlanKategorie k={team.kategorie} />}
           </div>
-          <p className="type-body-small text-on-surface-mittel">Jahrgänge {jahrgaengeText(team.jahrgaenge)}</p>
+          <p className="type-body-small text-on-surface-mittel">{team.kategorie ? `Jahrgänge ${jahrgaengeText(team.jahrgaenge)}` : "Alterskategorie fehlt"}</p>
           <div className="mt-1 flex flex-wrap gap-1">
             <SecondaryLozenge appearance={team.teamId ? "neutral" : "success"}>{team.teamId ? "bestehendes Team" : "neues Team"}</SecondaryLozenge>
             {team.kader.length >= 2 && <SecondaryLozenge appearance="information">Pooltraining</SecondaryLozenge>}

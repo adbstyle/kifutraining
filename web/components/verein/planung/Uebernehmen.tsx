@@ -8,6 +8,7 @@ import { datumKurz } from "@/lib/zeit";
 import {
   PLANUNG_PFAD,
   eigentlicheAenderung,
+  grundText,
   hindernisText,
   personText,
   schonUebernommen,
@@ -223,7 +224,7 @@ function TeamFolgen({ t }: { t: VorschauTeam }) {
         {t.nicht_uebernommen.length > 0 && (
           <Zeile titel="Nicht übernommen">
             {t.nicht_uebernommen
-              .map((p) => `${p.name} (${p.grund === "hoert_auf" ? "hört auf" : p.art === "spieler" ? "nicht erfasst" : "gesucht"})`)
+              .map((p) => `${p.name} (${grundText(p)})`)
               .join(", ")}
           </Zeile>
         )}

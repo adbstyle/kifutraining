@@ -23,7 +23,10 @@ async function mit<T>(tue: (s: SupabaseClient) => Promise<KernErgebnis<T>>): Pro
   return r.ok ? { ok: true, wert: r.wert } : { ok: false, error: r.meldung, feld: r.feld };
 }
 
-export const legePlanungAnAktion = async (vereinId: string, name: string) => mit((s) => kern.legePlanungAn(s, vereinId, name));
+export const legePlanungAnAktion = async (vereinId: string, name: string, saison: number) =>
+  mit((s) => kern.legePlanungAn(s, vereinId, name, saison));
+export const setzeSaisonAktion = async (vereinId: string, saison: number) => mit((s) => kern.setzeSaison(s, vereinId, saison));
+export const holeHeutigenStandAktion = async (option: string) => mit((s) => kern.holeHeutigenStand(s, option));
 export const loeschePlanungAktion = async (vereinId: string) => mit((s) => kern.loeschePlanung(s, vereinId));
 
 export const legeOptionAnAktion = async (vereinId: string, name: string, von: kern.OptionVon) =>

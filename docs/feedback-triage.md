@@ -427,12 +427,13 @@ bekannte Grenze; dann diese wörtlich als Bezug nennen, damit gleiche Wünsche z
 - Bekannt: Wer die Adresse + Namen/Jahrgang kennt, kann fremde Spieler:innen ab-/anmelden, für alle ihre Teams (vom Team bewusst getragen).
 
 **Kaderplanung (Bereich „Verein"):** Eintrag sieht die Verwaltung immer, Bearbeitende bei bestehender Planung, übrige Trainer:innen nur bei mindestens einer freigegebenen Option (nur ansehen und vergleichen, ohne E-Mails).
-- Brett: links „In keinem geplanten Team", rechts die geplanten Teams von links nach rechts (Reihenfolge per Ziehen oder ⋮ „Nach links/rechts"). Team aufnehmen: bestehendes bringt heutige Spieler:innen, Trainer:innen und Kader mit; neues ist leer. Pflicht: Name (≤ 60, in der Option eindeutig), eine Alterskategorie (G–A, FF-9/12/15/19), ≥ 1 Jahrgang.
+- Brett: links „In keinem geplanten Team", rechts die geplanten Teams von links nach rechts (Reihenfolge per Ziehen oder ⋮ „Nach links/rechts"). Team aufnehmen: bestehendes bringt heutige Spieler:innen, Trainer:innen und Kader mit; neues ist leer. Pflicht: Name (≤ 60, in der Option eindeutig), eine Alterskategorie (G–A, FF-7/9/11/14/17/21) oder ausdrücklich keine. Jahrgänge gibt man nicht ein: Sie folgen aus Kategorie und Saison der Planung (SFV-Einteilung 2026/27, je weitere Saison ein Jahr später).
+- Beginnen: Saison wählen (vorgeschlagen die nächste); alle heutigen Teams stehen samt Besetzung in der ersten Option. Leere Option: „Heutigen Stand übernehmen“. ⋮ „Saison ändern“ gilt für alle Optionen.
 - Zuteilen: ziehen („Verschieben" oder „Zusätzlich zuteilen"), Kästchen für mehrere, „⋯" je Person (auch Tastatur/Telefon). In mehreren Teams und Kadern möglich; Trainer:innen nur im Team, nie im Kader. Hinweise „auch in …", „heute in …" (Team nicht in der Option), „Jahrgang passt nicht" (verhindert nichts), „nicht mehr im Verein".
 - „Hört auf" und Platzhalter gelten für **alle** Optionen. Filter: Spieler:innen/Trainer:innen, Jahrgang (blendet Trainer:innen aus), Hört auf.
 - Optionen: neu ausgehend von einer Option oder vom heutigen Stand gewählter Teams; umbenennen, löschen (nicht die letzte), vergleichen. Neue sind nie freigegeben; Änderungen an freigegebenen sind sofort sichtbar.
 - Nur Verwaltung: freigeben, Bearbeitende bestimmen, Planung löschen, übernehmen.
-- Übernehmen: zuerst die Folgen (dazu/weg je Team, Schnuppern endet, verfallende Meldungen und Kennzeichnungen als nicht aufgeboten, Termine ohne Verantwortliche, wer den Verein verlässt, was sich ausserhalb geändert hat, wer nicht mitkommt) bzw. die Gründe, die es verhindern; dann bestätigen. Nicht rückgängig zu machen, keine Benachrichtigung. Aufhörende und Platzhalter kommen in kein Team; Kader, die in der Option fehlen, bleiben bestehen; Termine bleiben; nicht geplante Teams unverändert.
+- Übernehmen: zuerst die Folgen (dazu/weg je Team, Schnuppern endet, verfallende Meldungen und Kennzeichnungen als nicht aufgeboten, Termine ohne Verantwortliche, wer den Verein verlässt, was sich ausserhalb geändert hat, wer nicht mitkommt) bzw. die Gründe, die es verhindern; dann bestätigen. Nicht rückgängig zu machen, keine Benachrichtigung. Aufhörende, Platzhalter und Trainer:innen, die den Verein verlassen haben, kommen in kein Team; Kader, die in der Option fehlen, bleiben bestehen; Termine bleiben; nicht geplante Teams unverändert.
 
 **Team verlassen** („Gefahrenzone" am Ende der Seite „Team", bis 1.55.0 Reiter „Trainer:innen"): kurz bestätigen, **ohne Teamnamen**, auch als letzte Person. Das Team bleibt samt Trainings, Terminen, Spielerliste bestehen (als letzte Person: ohne Trainer:in, bis die Verwaltung jemanden aufnimmt oder es auflöst). Persönliche Trainings bleiben; Abo erlischt (ohne Hinweis). Wer danach in keinem Team und nicht in der Verwaltung ist → Konto ohne Verein. **Auflösen und Umbenennen gibt es im Team nicht** (auch nicht für die Verwaltung im Team), nur im Bereich „Verein".
 
@@ -643,6 +644,8 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Verein gründen: „Du gehörst schon einem Verein an …" → inzwischen aufgenommen worden; nur Konten ohne Verein gründen.
 - Zwei Vereine mit gleichem Namen → erlaubt, Namen sind nicht eindeutig.
 - Kaderplanung fehlt in der Seitenleiste oder „Hier gibt es noch nichts zu sehen" → keine Option freigegeben; Absicht, die Verwaltung gibt frei.
+- Kaderplanung: „Alterskategorie fehlt“ → weder Name noch Jahrgänge des Teams ergaben eine; unter „Bearbeiten“ wählen.
+- Kaderplanung: „Jahrgang passt nicht“ bei Jahrgängen, die der SFV nur „zusätzlich“ zulässt → Absicht, nur ein Hinweis.
 - In der Kaderplanung geändert, aber das Team ist gleich → Absicht, erst „Übernehmen" ändert die Teams.
 - Nach dem Übernehmen fehlt jemand im Team → hört auf oder ist ein Platzhalter („nicht erfasst"/„gesucht"); stand vorher unter „Nicht übernommen".
 - Nach dem Übernehmen sind alte Kader noch da → Absicht; das Team räumt sie selbst auf.
@@ -746,7 +749,7 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Link-Stand: „abgeholt" sagt nicht, wer ihn hat oder wie oft abgeholt wurde; „zugestellt" ist nur eine Markierung (KiFu verschickt nichts, weiss nicht, ob er ankam oder geöffnet wurde); wer markiert hat und wann, wird nicht festgehalten; nur einzeln markierbar; ob ein Link benutzt wird, zeigt kein Stand.
 - Link: Weitergabe nicht erkennbar; wer meldet (Eltern oder Spieler:in) nicht unterscheidbar; Sperren nur durch Erneuern, einzeln (gilt dann für alle Teams). Ein Link je Spieler:in für alle Teams, nicht je Team. Die Seite „Infos" hinter dem Link nennt, wer die Angaben sieht; was gespeichert ist, nur die Abholseite.
 - Selbstabholung für alle oder keine; ein Team, das sie ausschaltet, sperrt den Link nicht, wenn ein anderes Team sie an hat; Sperre trifft Internetanschluss.
-- Kaderplanung: eine Planung je Verein; Übernehmen nicht rückgängig, nicht auf ein Datum, ohne Benachrichtigung; Freigabe nur für alle Trainer:innen; Platzhalter wird nicht durch eine erfasste Person ersetzt (entfernen und neu zuteilen); keine Eingrenzung nach Geschlecht; kein KI-Zugang, kein Druck, kein Export.
+- Kaderplanung: eine Planung je Verein; Jahrgänge nur nach SFV-Einteilung, nicht je Team; Übernehmen nicht rückgängig, nicht auf ein Datum, ohne Benachrichtigung; Freigabe nur für alle Trainer:innen; Platzhalter wird nicht durch eine erfasste Person ersetzt (entfernen und neu zuteilen); keine Eingrenzung nach Geschlecht; kein KI-Zugang, kein Druck, kein Export.
 
 ---
 

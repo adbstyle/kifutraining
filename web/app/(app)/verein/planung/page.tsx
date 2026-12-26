@@ -7,6 +7,7 @@ import { PlanungAnlegen } from "@/components/verein/planung/PlanungAnlegen";
 import { PlanungBoard } from "@/components/verein/planung/PlanungBoard";
 import { OptionenWahl, PlanungAktionen } from "@/components/verein/planung/PlanungKopf";
 import { ladePlanung } from "@/lib/kern/planung";
+import { saisonAuswahl } from "@/lib/planung";
 import { getMeinVereinOderWurf } from "@/lib/queries/verein";
 import { createClient } from "@/lib/supabase/server";
 import { VEREIN_SEITEN } from "@/lib/verein";
@@ -33,8 +34,8 @@ export default async function KaderplanungSeite({ searchParams }: { searchParams
       <VereinSeite vereinName={verein.name} seite={VEREIN_SEITEN.planung}>
         <div className="mt-6">
           {rolle === "verwaltung" ? (
-            <Leerzustand icon={SquareKanban} titel="Noch keine Planung" aktion={<PlanungAnlegen vereinId={verein.id} />}>
-              Plane die Teams der nächsten Saison in einer oder mehreren Optionen. An den heutigen Teams ändert sich nichts, bis du eine Option übernimmst.
+            <Leerzustand icon={SquareKanban} titel="Noch keine Planung" aktion={<PlanungAnlegen vereinId={verein.id} saisons={saisonAuswahl(new Date())} />}>
+              Beginne mit allen heutigen Teams und teile für die nächste Saison um, in einer oder mehreren Optionen. An den heutigen Teams ändert sich nichts, bis du eine Option übernimmst.
             </Leerzustand>
           ) : (
             <Leerzustand icon={SquareKanban} titel="Hier gibt es noch nichts zu sehen">
@@ -51,7 +52,7 @@ export default async function KaderplanungSeite({ searchParams }: { searchParams
     <VereinSeite
       vereinName={verein.name}
       seite={VEREIN_SEITEN.planung}
-      aktionen={<PlanungAktionen key={option} planung={planung} option={option} vereinId={verein.id} jahr={jahr} />}
+      aktionen={<PlanungAktionen key={option} planung={planung} option={option} vereinId={verein.id} saisons={saisonAuswahl(new Date(), planung.saison)} />}
     >
       <OptionenWahl planung={planung} option={option} />
       <PlanungBoard key={option} planung={planung} option={option} vereinId={verein.id} jahr={jahr} />

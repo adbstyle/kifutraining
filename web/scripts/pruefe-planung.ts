@@ -19,12 +19,16 @@ import {
   ausKaderNehmen,
   auswahlAbgleichen,
   herausnehmen,
+  grundText,
   hindernisText,
   jahrgaengeText,
   jahrgangPasst,
   jahrgangsAuswahl,
+  laufendeSaison,
   ohneKader,
   planungAus,
+  saisonAuswahl,
+  saisonText,
   schonUebernommen,
   trifft,
   vergleiche,
@@ -37,7 +41,8 @@ import {
 } from "../lib/planung";
 
 const WEB = resolve(fileURLToPath(import.meta.url), "../..");
-const SQL = readFileSync(join(WEB, "../supabase/migrations/20261226100000_kaderplanung.sql"), "utf8");
+const migration = (name: string) => readFileSync(join(WEB, "../supabase/migrations", name), "utf8");
+const SQL = migration("20261226100000_kaderplanung.sql") + migration("20261226130000_kaderplanung_saison.sql");
 
 let gelaufen = 0;
 let gescheitert = 0;
@@ -133,6 +138,7 @@ pruefe("Filter und Jahrgangshinweis (#734 AK 8 und 9, #736 AK 7)", () => {
   assert.ok(jahrgangPasst(person({}), team("A", [])));
   assert.ok(!jahrgangPasst(person({ jahrgang: 2014 }), team("A", [])));
   assert.ok(jahrgangPasst(person({ jahrgang: null }), team("A", [])));
+  assert.ok(jahrgangPasst(person({}), team("A", [], {}, { kategorie: null, jahrgaenge: [] })), "ohne Alterskategorie kein Hinweis");
 });
 pruefe("Jahrgänge in Worten und zur Auswahl", () => {
   assert.equal(jahrgaengeText([2019, 2015, 2017, 2016]), "2015–2017, 2019");
@@ -156,26 +162,28 @@ pruefe("Vergleich: gleiche Teams über die Herkunft, Kader über Herkunft oder N
 });
 pruefe("Die Antwort der Datenebene: Personen nach Namen, Zuteilungen in derselben Folge", () => {
   const p = planungAus({
-    rolle: "ansicht", planung: "p", optionen: [{ id: "o", name: "Option A", freigegeben: true, teams: 1 }],
+    rolle: "ansicht", planung: "p", saison: 2027, kategorien: { E: [2017, 2018] }, optionen: [{ id: "o", name: "Option A", freigegeben: true, teams: 1 }],
     spieler: [{ k: "s:2", v: "Zoé", n: "A", j: 2016 }, { k: "s:1", v: "Änne", n: "B", j: 2016, ha: true }],
     trainer: [{ k: "t:1", name: "Mo", im_verein: false }],
     details: [{ id: "o", teams: [{ ...team("A", ["s:2", "t:1", "s:1", "s:weg"]), team: null } as never] }],
   });
   assert.deepEqual(p?.personen.map((x) => x.k), ["s:1", "t:1", "s:2"]);
   assert.deepEqual(p?.details[0].teams[0].personen, ["s:1", "t:1", "s:2"]);
+  assert.deepEqual(p?.details[0].teams[0].jahrgaenge, [2017, 2018], "aus Kategorie und Saison");
   assert.equal(p?.personen[1].email, undefined);
   assert.equal(planungAus({ rolle: "ansicht", planung: null }), null);
 });
 
 // ── Zwillinge in der Datenbank ──────────────────────────────────────────────
 const funktion = (name: string) => {
-  const von = SQL.indexOf(`function ${name}(`);
+  // Die letzte Fassung gilt.
+  const von = Math.max(SQL.lastIndexOf(`create function ${name}(`), SQL.lastIndexOf(`create or replace function ${name}(`));
   assert.ok(von >= 0, `${name} fehlt in der Migration`);
-  const n = SQL.indexOf("create function", von + 10);
-  return SQL.slice(von, n < 0 ? undefined : n);
+  const n = SQL.slice(von).search(/\ncreate (or replace )?function/);
+  return SQL.slice(von, n < 0 ? undefined : von + n);
 };
 pruefe("Kategorien, Grenzen und Längen stimmen mit der Migration überein", () => {
-  const sql = [...funktion("planung_kategorie_gueltig").split(";")[0].matchAll(/'([A-G]|FF-\d+)'/g)].map((m) => m[1]);
+  const sql = [...funktion("planung_kategorien").matchAll(/'([A-G]|FF-\d+)'/g)].map((m) => m[1]);
   assert.deepEqual(sql, [...PLANUNG_KATEGORIEN]);
   assert.match(funktion("planung_kader_grenze"), new RegExp(`>= ${PLANUNG_KADER_MAX} then`));
   for (const [c, max] of [["pt_name", PLANUNG_NAME_MAX], ["po_name", PLANUNG_NAME_MAX], ["pp_bezeichnung", PLANUNG_NAME_MAX], ["pk_name", PLANUNG_KADER_NAME_MAX]] as const)
@@ -187,12 +195,27 @@ pruefe("Jeder Marker der Migration hat einen Satz, und keiner ist verwaist", () 
 });
 pruefe("Jedes Hindernis beim Übernehmen hat einen Satz", () => {
   const arten = new Set([...funktion("planung_uebernehmen_kern").matchAll(/'art',\s*'(\w+)'/g)].map((m) => m[1]));
-  assert.equal(arten.size, 9, `nur ${arten.size} Hindernisse gefunden`);
+  assert.equal(arten.size, 8, `nur ${arten.size} Hindernisse gefunden`);
   const p = [{ id: "1", name: "Ada", jahrgang: 2016 }];
   for (const art of arten) {
     const text = hindernisText({ art, teams: ["Ea", "Eb"], personen: p, zahl: 31, kader: "Rot" } as Hindernis);
     assert.ok(typeof text === "string" && text.length > 10 && !/undefined|null/.test(text), `${art}: ${text}`);
   }
+});
+
+pruefe("Jeder Grund, warum jemand nicht mitkommt, hat ein eigenes Wort (#739 AK 8)", () => {
+  assert.equal(grundText({ grund: "hoert_auf", art: "trainer", name: "x" }), "hört auf");
+  assert.equal(grundText({ grund: "nicht_im_verein", art: "trainer", name: "x" }), "nicht mehr im Verein");
+  assert.equal(grundText({ grund: "platzhalter", art: "spieler", name: "x" }), "nicht erfasst");
+});
+pruefe("Die Saison beginnt am 1. Juli, Zürcher Zeit; zur Wahl stehen drei und die gewählte (#733 AK 2)", () => {
+  assert.equal(laufendeSaison(new Date("2026-12-26T12:00:00Z")), 2026);
+  assert.equal(laufendeSaison(new Date("2027-06-30T21:59:00Z")), 2026);
+  assert.equal(laufendeSaison(new Date("2027-06-30T22:01:00Z")), 2027);
+  assert.deepEqual(saisonAuswahl(new Date("2026-12-26T12:00:00Z")), [2026, 2027, 2028]);
+  assert.deepEqual(saisonAuswahl(new Date("2026-12-26T12:00:00Z"), 2025), [2025, 2026, 2027, 2028]);
+  assert.equal(saisonText(2027), "2027/28");
+  assert.equal(saisonText(2099), "2099/00");
 });
 
 // ── Wächter ─────────────────────────────────────────────────────────────────

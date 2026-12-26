@@ -112,25 +112,45 @@ declare
   o uuid; p1 uuid; p2 uuid; n uuid; l jsonb; v_stand text := pg_temp.betrieb();
 begin
   perform pg_temp.als(pg_temp.id('a'));
-  perform pg_temp.erwarte(format('select verein_planung_anlegen(%L, %L)', pg_temp.id('v'), 'X'), 'VEREIN_NICHT_GEFUNDEN');
+  perform pg_temp.erwarte(format('select verein_planung_anlegen(%L, %L, 2027)', pg_temp.id('v'), 'X'), 'VEREIN_NICHT_GEFUNDEN');
   perform pg_temp.pruefe(verein_planung_lesen(pg_temp.id('v'), null) = '{"rolle": "ansicht", "planung": null}', 'ohne Planung leer');
   perform pg_temp.pruefe(not (meine_vereinslage()->'verein'->>'planung')::boolean, 'Trainer:in ohne Zugang');
   perform pg_temp.als(pg_temp.id('wverw'));
   perform pg_temp.erwarte(format('select verein_planung_lesen(%L, null)', pg_temp.id('v')), 'VEREIN_NICHT_GEFUNDEN');
 
   perform pg_temp.als(pg_temp.id('verw'));
-  o := (verein_planung_anlegen(pg_temp.id('v'), ' Option  A ')->>'option')::uuid;
-  perform pg_temp.erwarte(format('select verein_planung_anlegen(%L, %L)', pg_temp.id('v'), 'B'), 'PLANUNG_BESTEHT_SCHON');
-  p1 := (verein_planung_team_anlegen(o, pg_temp.id('t1'), 'Ea', 'E', array[2015, 2016, 2015])->>'team')::uuid;
-  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, %L, 'Ex', 'E', array[2015])$s$, o, pg_temp.id('t1')), 'PLANUNG_TEAM_SCHON_DABEI');
-  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, %L, 'Ex', 'E', array[2015])$s$, o, pg_temp.id('tw')), 'PLANUNG_UEBERHOLT');
-  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, 'eA ', 'E', array[2015])$s$, o), 'PLANUNG_NAME_TEAM');
-  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, 'Neu', 'E', '{}')$s$, o), 'PLANUNG_ANGABEN_UNGUELTIG');
-  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, 'Neu', 'X', array[2015])$s$, o), 'PLANUNG_ANGABEN_UNGUELTIG');
-  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, %L, 'E', array[2015])$s$, o, repeat('x', 61)), 'PLANUNG_ANGABEN_UNGUELTIG');
-  p2 := (verein_planung_team_anlegen(o, pg_temp.id('t2'), 'Eb', 'E', array[2016])->>'team')::uuid;
-  n := (verein_planung_team_anlegen(o, null, 'FF Eins', 'FF-12', array[2015, 2016])->>'team')::uuid;
-  perform pg_temp.erwarte(format($s$select verein_planung_team_aendern(%L, 'EB', 'E', array[2015])$s$, n), 'PLANUNG_NAME_TEAM');
+  perform pg_temp.erwarte(format('select verein_planung_anlegen(%L, %L, null)', pg_temp.id('v'), 'X'), 'PLANUNG_ANGABEN_UNGUELTIG');
+  perform pg_temp.erwarte(format('select verein_planung_anlegen(%L, %L, 2024)', pg_temp.id('v'), 'X'), 'PLANUNG_ANGABEN_UNGUELTIG');
+  o := (verein_planung_anlegen(pg_temp.id('v'), ' Option  A ', 2027)->>'option')::uuid;
+  -- Die Planung beginnt mit allen heutigen Teams samt Besetzung (PC 4).
+  l := verein_planung_lesen(pg_temp.id('v'), null);
+  perform pg_temp.pruefe(l->>'saison' = '2027' and l->'kategorien'->'E' = '[2017, 2018]' and l->'kategorien'->'FF-21' = '[2007, 2008, 2009, 2010]', 'Saison und Jahrgänge');
+  perform pg_temp.pruefe((select array_agg((t->>'name') || '/' || (t->>'kategorie') order by nr) from jsonb_array_elements(l->'details'->0->'teams') with ordinality x(t, nr))
+                       = array['Fa/F', 'Ea/E', 'Eb/E'], 'alle heutigen Teams, nach Kategorie geordnet');
+  perform pg_temp.pruefe((select sum(jsonb_array_length(t->'personen')) from jsonb_array_elements(l->'details'->0->'teams') t) = 9
+                     and jsonb_array_length(l->'details'->0->'teams'->1->'kader') = 2, 'heutige Besetzung von Anfang an');
+  -- Leeren und wieder holen; in eine Option mit Teams geht es nicht.
+  perform pg_temp.erwarte(format('select verein_planung_heute_holen(%L)', o), 'PLANUNG_UEBERHOLT');
+  perform verein_planung_team_entfernen((t->>'id')::uuid) from jsonb_array_elements(l->'details'->0->'teams') t;
+  perform verein_planung_heute_holen(o);
+  l := verein_planung_lesen(pg_temp.id('v'), null)->'details'->0->'teams';
+  perform pg_temp.pruefe(jsonb_array_length(l) = 3, 'heutigen Stand geholt');
+  perform verein_planung_team_entfernen((t->>'id')::uuid) from jsonb_array_elements(l) t;
+  -- Eine andere Saison verschiebt die Jahrgänge.
+  perform pg_temp.erwarte(format('select verein_planung_saison_setzen(%L, 2101)', pg_temp.id('v')), 'PLANUNG_ANGABEN_UNGUELTIG');
+  perform verein_planung_saison_setzen(pg_temp.id('v'), 2026);
+  perform pg_temp.pruefe(verein_planung_lesen(pg_temp.id('v'), null)->'kategorien'->'E' = '[2016, 2017]', 'Jahrgänge der Saison 2026/27');
+  perform verein_planung_saison_setzen(pg_temp.id('v'), 2027);
+  perform pg_temp.erwarte(format('select verein_planung_anlegen(%L, %L, 2027)', pg_temp.id('v'), 'B'), 'PLANUNG_BESTEHT_SCHON');
+  p1 := (verein_planung_team_anlegen(o, pg_temp.id('t1'), 'Ea', 'E')->>'team')::uuid;
+  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, %L, 'Ex', 'E')$s$, o, pg_temp.id('t1')), 'PLANUNG_TEAM_SCHON_DABEI');
+  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, %L, 'Ex', 'E')$s$, o, pg_temp.id('tw')), 'PLANUNG_UEBERHOLT');
+  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, 'eA ', 'E')$s$, o), 'PLANUNG_NAME_TEAM');
+  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, 'Neu', 'X')$s$, o), 'PLANUNG_ANGABEN_UNGUELTIG');
+  perform pg_temp.erwarte(format($s$select verein_planung_team_anlegen(%L, null, %L, 'E')$s$, o, repeat('x', 61)), 'PLANUNG_ANGABEN_UNGUELTIG');
+  p2 := (verein_planung_team_anlegen(o, pg_temp.id('t2'), 'Eb', 'E')->>'team')::uuid;
+  n := (verein_planung_team_anlegen(o, null, 'FF Eins', 'FF-11')->>'team')::uuid;
+  perform pg_temp.erwarte(format($s$select verein_planung_team_aendern(%L, 'EB', 'E')$s$, n), 'PLANUNG_NAME_TEAM');
   perform verein_planung_team_verschieben(n, 1);
   l := verein_planung_lesen(pg_temp.id('v'), null);
   perform pg_temp.pruefe(l->'optionen'->0->>'name' = 'Option A' and l->>'rolle' = 'verwaltung', 'Option bereinigt');
@@ -143,7 +163,6 @@ begin
   l := verein_planung_lesen(pg_temp.id('v'), null)->'details'->0->'teams';
   perform pg_temp.pruefe((select array_agg(t->>'name') from jsonb_array_elements(l) t) = array['Ea', 'Eb', 'FF Eins'], 'Reihenfolge Mitte');
   -- Stories 2 und 3, PC 1: Die heutige Besetzung kommt mit.
-  perform pg_temp.pruefe(l->0->'jahrgaenge' = '[2015, 2016]', 'Jahrgänge bereinigt');
   perform pg_temp.pruefe(jsonb_array_length(l->0->'personen') = 5 and l->0->'personen' ? pg_temp.k('s1') and l->0->'personen' ? pg_temp.k('a'), 'Besetzung kommt mit');
   perform pg_temp.pruefe((select k->'personen' from jsonb_array_elements(l->0->'kader') k where k->>'name' = 'Blau') = jsonb_build_array(pg_temp.k('s2')), 'Kader kommen mit');
   perform pg_temp.zurueck();
@@ -212,8 +231,7 @@ begin
   perform pg_temp.pruefe(jsonb_array_length(verein_planung_lesen(pg_temp.id('v'), array[o])->'details'->0->'teams') = 3, 'A unverändert');
   -- Vom heutigen Stand, mit den zuletzt geplanten Angaben aus teams_heute.
   perform pg_temp.pruefe((select t->>'kategorie' from jsonb_array_elements(l->'teams_heute') t where t->>'id' = pg_temp.id('t1')::text) = 'E', 'zuletzt geplante Angaben');
-  h := (verein_planung_option_anlegen(pg_temp.id('v'), 'Heute', null, jsonb_build_array(
-         jsonb_build_object('team', pg_temp.id('t1'), 'kategorie', 'E', 'jahrgaenge', array[2015])))->>'option')::uuid;
+  h := (verein_planung_option_anlegen(pg_temp.id('v'), 'Heute', null, array[pg_temp.id('t1')])->>'option')::uuid;
   l := verein_planung_lesen(pg_temp.id('v'), array[h, o]);
   perform pg_temp.pruefe((select (d->'teams'->0->>'herkunft') from jsonb_array_elements(l->'details') d where d->>'id' = h::text)
                        = (select (d->'teams'->0->>'herkunft') from jsonb_array_elements(l->'details') d where d->>'id' = o::text), 'gleiches Team in beiden');
@@ -221,6 +239,34 @@ begin
   perform verein_planung_option_loeschen(h);
   perform pg_temp.zurueck();
   insert into ids values ('ob', b);
+end $$;
+
+-- ── Einteilung und Vorschlag der Kategorie ──────────────────────────────────
+do $$
+declare
+  r record; v_team uuid := gen_random_uuid(); v_jahr integer := planung_saison_laufend();
+begin
+  -- SFV, Ausführungsbestimmungen 2026/27, S. 6.
+  for r in select * from (values ('G', '[2020, 2021]'), ('F', '[2018, 2019]'), ('E', '[2016, 2017]'), ('D', '[2013, 2014, 2015]'),
+    ('C', '[2011, 2012]'), ('B', '[2008, 2009, 2010]'), ('A', '[2006, 2007, 2008]'), ('FF-7', '[2020, 2021]'), ('FF-9', '[2018, 2019]'),
+    ('FF-11', '[2016, 2017]'), ('FF-14', '[2013, 2014, 2015]'), ('FF-17', '[2009, 2010, 2011, 2012]'), ('FF-21', '[2006, 2007, 2008, 2009]')) x(k, j) loop
+    perform pg_temp.pruefe(planung_jahrgaenge_von(r.k, 2026) = r.j::jsonb, 'SFV-Einteilung ' || r.k);
+  end loop;
+  insert into teams (id, name, verein_id) values (v_team, 'X', pg_temp.id('w'));
+  for r in select * from (values ('Ed', 'E'), ('E1', 'E'), ('D-9 rot', 'D'), ('FC Wyler F Junioren', 'F'), ('B-Junioren', 'B'), ('FF-14b', 'FF-14'),
+    ('ff 11', 'FF-11'), ('FF17', 'FF-17'), ('FF-12', null), ('E/F Mix', null), ('1. Mannschaft', null), ('Flöhe', null), ('FC Ost', null)) x(name, k) loop
+    update teams set name = r.name where id = v_team;
+    perform pg_temp.pruefe(planung_kategorie_vorschlag(v_team) is not distinct from r.k, 'Vorschlag für ' || r.name);
+  end loop;
+  -- Ohne Kürzel im Namen entscheiden die Jahrgänge der laufenden Saison.
+  insert into spieler (verein_id, vorname, nachname, jahrgang)
+    select pg_temp.id('w'), 'V' || g, 'Vorschlag', v_jahr - a from unnest(array[9, 10, 12]) with ordinality x(a, g);
+  insert into team_spieler (team_id, spieler_id, verein_id) select v_team, id, verein_id from spieler where nachname = 'Vorschlag' and verein_id = pg_temp.id('w');
+  perform pg_temp.pruefe(planung_kategorie_vorschlag(v_team) = 'E', 'Vorschlag aus den Jahrgängen');
+  update teams set name = 'Juniorinnen' where id = v_team;
+  perform pg_temp.pruefe(planung_kategorie_vorschlag(v_team) = 'FF-11', 'Vorschlag für Juniorinnen');
+  delete from teams where id = v_team;
+  delete from spieler where nachname = 'Vorschlag' and verein_id = pg_temp.id('w');
 end $$;
 
 -- ── Story 6: Bearbeitende und Freigabe ──────────────────────────────────────
@@ -284,7 +330,7 @@ begin
   -- Teams; Kader «Rot» neu benannt wie der bestehende «Blau», der nicht vorkommt.
   perform pg_temp.als(pg_temp.id('verw'));
   perform verein_planung_besetzung_aendern(o, null, jsonb_build_array(jsonb_build_array(n, pg_temp.k('s4'))), null, null);
-  perform verein_planung_team_aendern(n, 'FA', 'FF-12', array[2015]);
+  perform verein_planung_team_aendern(n, 'FA', 'FF-11');
   s := verein_planung_lesen(v, array[o])->'details'->0->'teams'->0->'kader';
   kb := (select (k->>'id')::uuid from jsonb_array_elements(s) k where k->>'name' = 'Blau');
   perform verein_planung_kader_entfernen(kb);
@@ -298,10 +344,10 @@ begin
   -- Auflösen: s4 nur FF Eins (Schnuppern endet), Namen tauschen Ea und Eb,
   -- «Rot» heisst neu «Gelb», «Blau» fehlt in der Option und bleibt.
   perform verein_planung_besetzung_aendern(o, jsonb_build_array(jsonb_build_array(p2, pg_temp.k('s4'))), null, null, null);
-  perform verein_planung_team_aendern(n, 'FF Eins', 'FF-12', array[2015]);
-  perform verein_planung_team_aendern(p1, 'Tausch', 'E', array[2015]);
-  perform verein_planung_team_aendern(p2, 'Ea', 'E', array[2016]);
-  perform verein_planung_team_aendern(p1, 'Eb', 'E', array[2015]);
+  perform verein_planung_team_aendern(n, 'FF Eins', 'FF-11');
+  perform verein_planung_team_aendern(p1, 'Tausch', 'E');
+  perform verein_planung_team_aendern(p2, 'Ea', 'E');
+  perform verein_planung_team_aendern(p1, 'Eb', 'E');
   perform verein_planung_kader_umbenennen((select (k->>'id')::uuid from jsonb_array_elements(verein_planung_lesen(v, array[o])->'details'->0->'teams'->0->'kader') k), 'Gelb');
   perform pg_temp.zurueck();
   -- Ausserhalb geändert: s6 kommt in Ea.
@@ -378,7 +424,7 @@ begin
   perform pg_temp.pruefe(not exists (select 1 from planung_personen where spieler_id = pg_temp.id('s1')), 'gelöschte Spieler:in');
   delete from auth.users where id = pg_temp.id('a');
   perform pg_temp.pruefe(not exists (select 1 from planung_personen where user_id = pg_temp.id('a')), 'gelöschtes Konto');
-  -- Trainer:in in einem anderen Verein ist ein Hindernis.
+  -- Trainer:in inzwischen in einem anderen Verein: kein Hindernis, kommt nicht mit.
   delete from team_members where user_id = pg_temp.id('b');
   insert into team_members (team_id, user_id) values (pg_temp.id('tw'), pg_temp.id('b'));
   -- Über 100 Spieler:innen.
@@ -389,7 +435,8 @@ begin
   perform pg_temp.als(pg_temp.id('verw'));
   s := verein_planung_vorschau(v, o);
   h := array(select x->>'art' from jsonb_array_elements(s->'hindernisse') x);
-  perform pg_temp.pruefe(h = array['spieler_zahl', 'anderer_verein'], 'Hindernisse: ' || h::text);
+  perform pg_temp.pruefe(h = array['spieler_zahl'], 'Hindernisse: ' || h::text);
+  perform pg_temp.pruefe(exists (select 1 from jsonb_array_elements(s->'teams') t, jsonb_array_elements(t->'nicht_uebernommen') n where n->>'grund' = 'nicht_im_verein' and n->>'art' = 'trainer'), 'ausgetretene Trainer:in ist genannt');
   -- Planung löschen: endgültig, der Betrieb bleibt.
   perform verein_planung_loeschen(v);
   perform pg_temp.pruefe(verein_planung_lesen(v, null)->'planung' = 'null', 'Planung gelöscht');
