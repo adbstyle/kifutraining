@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterChip, FilterKnopf, Leerzustand, Radio } from "@/components/ui";
+import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterKnopf, Leerzustand, Radio } from "@/components/ui";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import {
   aendereBesetzungAktion,
@@ -25,6 +25,7 @@ import {
   filterAktiv,
   herausnehmen,
   jahrgangsAuswahl,
+  PLAN_STATUS,
   personenZahl,
   trifft,
   zuteilen,
@@ -34,6 +35,7 @@ import {
   type PlanFilter,
   type PlanKader,
   type PlanPerson,
+  type PlanStatus,
   type PlanTeam,
   type Planung,
   type Zuteilart,
@@ -341,9 +343,12 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           value={filter.jahrgaenge.map(String)}
           onChange={(w) => setzeFilter({ jahrgaenge: w.map(Number) })}
         />
-        <FilterChip selected={filter.hoertAuf} onClick={() => setzeFilter({ hoertAuf: !filter.hoertAuf })}>
-          Hört auf
-        </FilterChip>
+        <AuswahlFilter
+          label="Status"
+          options={Object.entries(PLAN_STATUS).map(([value, label]) => ({ value, label }))}
+          value={filter.status}
+          onChange={(w) => setzeFilter({ status: w as PlanStatus[] })}
+        />
         {gefiltert && (
           <Button variant="text" onClick={() => setzeFilter(KEIN_FILTER)}>
             Zurücksetzen

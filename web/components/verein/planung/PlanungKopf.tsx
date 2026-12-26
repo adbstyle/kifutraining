@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarRange, Pencil, Trash2, UserPen } from "lucide-react";
+import { ArrowLeftRight, CalendarRange, Pencil, Trash2, UserPen } from "lucide-react";
 import { Button, ButtonLink, Checkbox, Dialog, OverflowMenu, TabNav, type MenuItemDef } from "@/components/ui";
 import { KopfAktionen, KopfKnopfText } from "@/components/layout/KopfAktionen";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
@@ -30,18 +30,22 @@ function naechsterName(namen: string[]): string {
 }
 
 /* Die Aktionen der Kaderplanung in der Kopfzeile: «Option erstellen», im Menü
-   nur, was für alle Optionen gilt; was eine einzelne betrifft, steht unter den
-   Reitern (`OptionenTabs`). Was nur der Verwaltung zusteht, fehlt Bearbeitenden
-   ganz (#738 AK 2). */
+   nur, was die Optionen gemeinsam betrifft; was eine einzelne betrifft, steht
+   unter den Reitern (`OptionenTabs`). Vergleichen darf, wer die Planung sieht;
+   das Übrige fehlt Trainer:innen ohne Recht, was nur der Verwaltung zusteht,
+   auch Bearbeitenden (#738 AK 2). */
 export function PlanungAktionen({ planung, option, vereinId, saisons }: { planung: Planung; option: string; vereinId: string; saisons: number[] }) {
   const router = useRouter();
   const [offen, setOffen] = useState<"option" | "saison" | "bearbeitende" | "planungWeg" | null>(null);
   const verwaltung = planung.rolle === "verwaltung";
   const zu = () => setOffen(null);
 
-  if (planung.rolle === "ansicht") return null;
+  const darf = planung.rolle !== "ansicht";
   const items: MenuItemDef[] = [
-    { label: "Saison ändern", icon: CalendarRange, onSelect: () => setOffen("saison") },
+    ...(planung.optionen.length > 1
+      ? [{ label: "Optionen vergleichen", icon: ArrowLeftRight, href: `${PLANUNG_PFAD}/vergleich?a=${option}` }]
+      : []),
+    ...(darf ? [{ label: "Saison ändern", icon: CalendarRange, onSelect: () => setOffen("saison") }] : []),
     ...(verwaltung
       ? [
           { label: "Bearbeitende bestimmen", icon: UserPen, onSelect: () => setOffen("bearbeitende") },
@@ -49,14 +53,17 @@ export function PlanungAktionen({ planung, option, vereinId, saisons }: { planun
         ]
       : []),
   ];
+  if (!darf && items.length === 0) return null;
 
   return (
     <>
       <KopfAktionen
         haupt={
-          <Button aria-haspopup="dialog" onClick={() => setOffen("option")}>
-            <KopfKnopfText label="Option erstellen" kurz="Erstellen" />
-          </Button>
+          darf && (
+            <Button aria-haspopup="dialog" onClick={() => setOffen("option")}>
+              <KopfKnopfText label="Option erstellen" kurz="Erstellen" />
+            </Button>
+          )
         }
         menue={<OverflowMenu items={items} label="Weitere Aktionen zur Planung" />}
       />
@@ -187,18 +194,11 @@ export function OptionenTabs({ planung, option, vereinId }: { planung: Planung; 
 
   return (
     <>
-      <div className="mt-2 flex flex-wrap items-end gap-x-4">
-        <TabNav
-          ariaLabel="Optionen der Planung"
-          className="min-w-0 grow"
-          items={planung.optionen.map((x) => ({ label: x.name, href: optionPfad(x.id), current: x.id === option }))}
-        />
-        {planung.optionen.length > 1 && (
-          <ButtonLink href={`${PLANUNG_PFAD}/vergleich?a=${option}`} variant="text">
-            Optionen vergleichen
-          </ButtonLink>
-        )}
-      </div>
+      <TabNav
+        ariaLabel="Optionen der Planung"
+        className="mt-2"
+        items={planung.optionen.map((x) => ({ label: x.name, href: optionPfad(x.id), current: x.id === option }))}
+      />
       <div className="mt-3 mb-4 flex min-h-9 flex-wrap items-center gap-2">
         <p className="type-body-small mr-auto text-on-surface-mittel max-md:w-[calc(100%-2.75rem)]">
           Saison {saisonText(planung.saison)}
