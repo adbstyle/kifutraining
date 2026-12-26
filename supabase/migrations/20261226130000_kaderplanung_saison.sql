@@ -100,14 +100,16 @@ begin
 end;
 $$;
 
--- «Ohne Alterskategorie» merkt sie sich nur, wo vorher eine stand: Nicht erkannt
--- ist nicht «ausdrücklich keine», dort gilt später ein neuer Vorschlag.
+-- «Ohne Alterskategorie» merkt sie sich nur, wo eine stand oder vorgeschlagen
+-- wird: Nicht erkannt ist nicht «ausdrücklich keine», dort gilt später ein neuer
+-- Vorschlag.
 create function planung_angaben_merken(p_planung uuid, p_team uuid, p_kategorie text) returns void
 language sql set search_path = public, pg_temp as $$
   insert into planung_angaben (planung_id, team_id, kategorie)
   select p_planung, p_team, p_kategorie
    where p_team is not null
-     and (p_kategorie is not null or exists (select 1 from planung_angaben where planung_id = p_planung and team_id = p_team))
+     and (p_kategorie is not null or planung_kategorie_vorschlag(p_team) is not null
+          or exists (select 1 from planung_angaben where planung_id = p_planung and team_id = p_team))
   on conflict (planung_id, team_id) do update set kategorie = excluded.kategorie;
 $$;
 
@@ -642,7 +644,7 @@ begin
      and not exists (select 1 from planung_kader o where o.planung_team_id = zt.id and o.kader_id = q.kader_id);
   update planung_teams z set basis = planung_abbild(z.team_id)
     from planung_teams q where q.option_id = p_option and z.team_id = q.team_id;
-  perform planung_angaben_merken(v_planung, team_id, kategorie) from planung_teams where option_id = p_option;
+  perform planung_angaben_merken(v_planung, team_id, kategorie) from planung_teams where option_id = p_option and kategorie is not null;
 
   -- Die Folgen, je Team in der Reihenfolge der Option.
   v_neu := '[]';

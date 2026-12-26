@@ -295,6 +295,13 @@ begin
   perform pg_temp.zurueck();
   perform pg_temp.pruefe(not exists (select 1 from planung_angaben a join planungen p on p.id = a.planung_id
                                       where p.verein_id = pg_temp.id('w') and a.kategorie is null), 'nicht erkannt gilt nicht als ausdrücklich keine');
+  -- Ein abgelehnter Vorschlag bleibt gemerkt, auch wenn vorher nichts stand.
+  delete from planung_angaben where team_id = pg_temp.id('tw');
+  perform pg_temp.als(pg_temp.id('wverw'));
+  perform verein_planung_team_aendern((t->>'id')::uuid, 'Ea', null)
+     from jsonb_array_elements(verein_planung_lesen(pg_temp.id('w'), null)->'details'->0->'teams') t where t->>'name' = 'Ea';
+  perform pg_temp.pruefe((select t->'kategorie' from jsonb_array_elements(verein_planung_lesen(pg_temp.id('w'), null)->'teams_heute') t where t->>'id' = pg_temp.id('tw')::text) = 'null', 'abgelehnter Vorschlag gemerkt');
+  perform pg_temp.zurueck();
   -- Löschen geht auch, wenn mehrere Vereine planen und der andere später begann.
   perform pg_temp.zurueck();
   update planungen set id = id where verein_id = pg_temp.id('v');
