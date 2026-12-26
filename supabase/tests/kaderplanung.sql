@@ -453,6 +453,13 @@ begin
   perform pg_temp.pruefe(verein_planung_uebernehmen(v, o, s->>'stand')->>'status' = 'uebernommen', 'mehrmals möglich');
   perform pg_temp.zurueck();
   perform pg_temp.pruefe(pg_temp.betrieb() = v_stand, 'zweites Übernehmen ändert nichts');
+  -- Eine leere Alterskategorie der übernommenen Option löscht keine bekannte.
+  update planung_teams set kategorie = null where option_id = o and team_id = pg_temp.id('t1');
+  update planung_angaben set kategorie = 'E' where team_id = pg_temp.id('t1');
+  perform pg_temp.als(pg_temp.id('verw'));
+  perform pg_temp.pruefe(verein_planung_uebernehmen(v, o, verein_planung_vorschau(v, o)->>'stand')->>'status' = 'uebernommen', 'ohne Kategorie übernommen');
+  perform pg_temp.zurueck();
+  perform pg_temp.pruefe((select kategorie from planung_angaben where team_id = pg_temp.id('t1')) = 'E', 'bekannte Kategorie bleibt');
 end $$;
 
 -- ── Was ausserhalb geschieht ────────────────────────────────────────────────

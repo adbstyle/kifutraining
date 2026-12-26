@@ -650,8 +650,7 @@ begin
   update planung_teams z set basis = planung_abbild(z.team_id)
     from planung_teams q where q.option_id = p_option and z.team_id = q.team_id;
   perform planung_angaben_merken(v_planung, team_id, kategorie) from planung_teams pt
-   where option_id = p_option
-     and (kategorie is not null or exists (select 1 from planung_angaben a where a.planung_id = v_planung and a.team_id = pt.team_id));
+   where option_id = p_option and kategorie is not null; -- eine leere löscht nie eine bekannte
 
   -- Die Folgen, je Team in der Reihenfolge der Option.
   v_neu := '[]';
