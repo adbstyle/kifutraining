@@ -37,8 +37,10 @@ bedienen lässt. Gibt es nur einen Bereich, ist es eine Anzeige ohne Liste. Daru
 Einträge des gewählten Bereichs: bei einem Team „Trainingsplan", „Spieler:innen", „Trainings" und
 „Team" (siehe [Team-Bereich](team-bereich.md#vier-seiten)) — „Spieler:innen" öffnet immer die
 Liste ohne Eingrenzung und bleibt in jedem seiner Reiter hervorgehoben, „Team" führt zu den
-Mitgliedern, den Teamangaben und „Team verlassen" —, beim Verein „Teams", „Spieler:innen" und, nur für
-die Vereinsverwaltung, „Verwaltung" (siehe [Verein](verein.md#der-bereich-verein)).
+Mitgliedern, den Teamangaben und „Team verlassen" —, beim Verein „Teams", „Spieler:innen",
+„Kaderplanung", sobald es für die Person dort etwas zu sehen gibt (siehe
+[Kaderplanung](kaderplanung.md#wer-was-darf)), und, nur für die Vereinsverwaltung, „Verwaltung"
+(siehe [Verein](verein.md#der-bereich-verein)).
 
 Wer welche Bereiche sieht, folgt aus der Lage im Verein: eine Trainer:in die eigenen Teams und den
 Verein, die Vereinsverwaltung ohne eigenes Team nur den Verein. Ein Konto ohne Verein hat keinen

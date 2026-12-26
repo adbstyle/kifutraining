@@ -107,7 +107,8 @@ declare
   v jsonb := meine_vereinslage();
 begin
   if v <> jsonb_build_object('verein', jsonb_build_object('id', pg_temp.id('v1'), 'name', 'Test-Verein Eins',
-                                                          'ist_verwaltung', false, 'ist_teammitglied', true),
+                                                          'ist_verwaltung', false, 'ist_teammitglied', true,
+                                                          'planung', false),
                              'grenzen', null) then
     raise exception 'meine_vereinslage (Mitglied): %', v;
   end if;

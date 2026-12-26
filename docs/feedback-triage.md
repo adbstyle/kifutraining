@@ -127,6 +127,8 @@ bekannte Grenze; dann diese wörtlich als Bezug nennen, damit gleiche Wünsche z
 - **Arbeitsbereich** – wohin ki-fu.ch Angemeldete führt: der zuletzt in diesem Browser gewählte Bereich (Team → Trainingsplan, Verein → Teams), sonst das alphabetisch erste eigene Team, dann der Verein; Konto ohne Verein → Einstieg unter „Teams".
 - **Rahmen der Startseite** – Kopf- und Fusszeile der Startseite um Seiten, die man ohne Konto erreicht (Impressum, Datenschutz, Vereinbarung, „Versionen", „Cookies", Styleguide, unbekannte Adresse).
 - **Vereinbarung zur Auftragsbearbeitung** – regelt, wie KiFu die Daten der Spieler:innen im Auftrag eines Vereins bearbeitet; Zustimmung beim Gründen eines Vereins (seit 1.53.0). Wer „AVV", „ADV" oder „Auftragsverarbeitung" schreibt, meint sie.
+- **Kaderplanung** – Bereich „Verein" → „Kaderplanung": die nächste Saison planen, ohne die laufende zu ändern. Eine **Planung** je Verein mit einer oder mehreren **Optionen** (Fassungen), darin **geplante Teams** („bestehendes Team"/„neues Team"). **Freigeben** = alle Trainer:innen des Vereins dürfen die Option ansehen. **Bearbeitende** = Trainer:innen, die mitplanen. **Übernehmen** = die Teams des Vereins auf den Stand der Option bringen.
+- **Pooltraining** – geplantes Team mit mindestens zwei Kadern (nur eine Anzeige in der Kaderplanung). **Nicht erfasste Spieler:in / gesuchte Trainer:in** – Platzhalter mit freiem Namen, nur in der Planung.
 - **Rechtsseiten** – Impressum, Datenschutzerklärung und Vereinbarung zur Auftragsbearbeitung; alle drei sind seit 1.53.0 ein sichtbar markierter **Entwurf** („Entwurf – rechtlich noch nicht geprüft.") mit Platzhaltern in eckigen Klammern.
 - **Snackbar / Zeile am unteren Rand** – kurze Rückmeldung zu einem Vorgang. **Hinweis (Section Message)** – bleibender Zustand im Seiteninhalt.
 
@@ -424,6 +426,14 @@ bekannte Grenze; dann diese wörtlich als Bezug nennen, damit gleiche Wünsche z
 - **Sperre:** 5 Fehlversuche in 15 min → 15 min Sperre für den **Internetanschluss** (alle Teams; trifft auch andere Eltern im selben WLAN).
 - Bekannt: Wer die Adresse + Namen/Jahrgang kennt, kann fremde Spieler:innen ab-/anmelden, für alle ihre Teams (vom Team bewusst getragen).
 
+**Kaderplanung (Bereich „Verein"):** Eintrag sieht die Verwaltung immer, Bearbeitende bei bestehender Planung, übrige Trainer:innen nur bei mindestens einer freigegebenen Option (nur ansehen und vergleichen, ohne E-Mails).
+- Brett: links „In keinem geplanten Team", rechts die geplanten Teams von links nach rechts (Reihenfolge per Ziehen oder ⋮ „Nach links/rechts"). Team aufnehmen: bestehendes bringt heutige Spieler:innen, Trainer:innen und Kader mit; neues ist leer. Pflicht: Name (≤ 60, in der Option eindeutig), eine Alterskategorie (G–A, FF-9/12/15/19), ≥ 1 Jahrgang.
+- Zuteilen: ziehen („Verschieben" oder „Zusätzlich zuteilen"), Kästchen für mehrere, „⋯" je Person (auch Tastatur/Telefon). In mehreren Teams und Kadern möglich; Trainer:innen nur im Team, nie im Kader. Hinweise „auch in …", „heute in …" (Team nicht in der Option), „Jahrgang passt nicht" (verhindert nichts), „nicht mehr im Verein".
+- „Hört auf" und Platzhalter gelten für **alle** Optionen. Filter: Spieler:innen/Trainer:innen, Jahrgang (blendet Trainer:innen aus), Hört auf.
+- Optionen: neu ausgehend von einer Option oder vom heutigen Stand gewählter Teams; umbenennen, löschen (nicht die letzte), vergleichen. Neue sind nie freigegeben; Änderungen an freigegebenen sind sofort sichtbar.
+- Nur Verwaltung: freigeben, Bearbeitende bestimmen, Planung löschen, übernehmen.
+- Übernehmen: zuerst die Folgen (dazu/weg je Team, Schnuppern endet, verfallende Meldungen und Kennzeichnungen als nicht aufgeboten, Termine ohne Verantwortliche, wer den Verein verlässt, was sich ausserhalb geändert hat, wer nicht mitkommt) bzw. die Gründe, die es verhindern; dann bestätigen. Nicht rückgängig zu machen, keine Benachrichtigung. Aufhörende und Platzhalter kommen in kein Team; Kader, die in der Option fehlen, bleiben bestehen; Termine bleiben; nicht geplante Teams unverändert.
+
 **Team verlassen** („Gefahrenzone" am Ende der Seite „Team", bis 1.55.0 Reiter „Trainer:innen"): kurz bestätigen, **ohne Teamnamen**, auch als letzte Person. Das Team bleibt samt Trainings, Terminen, Spielerliste bestehen (als letzte Person: ohne Trainer:in, bis die Verwaltung jemanden aufnimmt oder es auflöst). Persönliche Trainings bleiben; Abo erlischt (ohne Hinweis). Wer danach in keinem Team und nicht in der Verwaltung ist → Konto ohne Verein. **Auflösen und Umbenennen gibt es im Team nicht** (auch nicht für die Verwaltung im Team), nur im Bereich „Verein".
 
 ---
@@ -457,8 +467,8 @@ bekannte Grenze; dann diese wörtlich als Bezug nennen, damit gleiche Wünsche z
 | Ohne Konto | Startseite, Impressum, Datenschutz, Vereinbarung zur Auftragsbearbeitung, Versionen, Styleguide, Cookies (im Rahmen der Startseite). **Keine Übungen und Trainings** (seit 1.53.0, auch nicht Manual/Community) |
 | Konto ohne Verein | Übungsbestand (Manual + Community), Trainings der Community (ansehen, drucken, durchführen) + eigene Übungen/Trainings (≤ 50/30), Favoriten, Übernehmen, KI-Assistent, Verein gründen; keine Teams |
 | Trainer:in (Team-Mitglied) | im Team: alles, gleichberechtigt (Termine, Trainings, Spielerliste, Mitglieder aufnehmen/entfernen); E-Mails der Mitglieder; alle Termine (unabhängig von Kadern). Nicht: Team umbenennen/auflösen, Spieler:in löschen, Import, bestehende Spieler:in ins Team holen |
-| Vereinsmitglied (jede Trainer:in) | im Bereich „Verein": Vereinsname, Verwaltung (nur Anzeigename), alle Teams, Vereinsliste (Name, Jahrgang, Teams aller Spieler:innen); ändert dort nichts. J+S, Link und Meldungen nur der eigenen Teams |
-| Vereinsverwaltung | im Bereich „Verein": Teams anlegen/umbenennen/auflösen, Trainer:innen und Verwaltung aufnehmen/entfernen, Spielerbestand (hinzufügen, ändern, zuordnen, herausnehmen, löschen, Link abrufen/erneuern/als zugestellt markieren, Import), Verein umbenennen/löschen; E-Mails aller Trainer:innen. Team-Inhalte (Termine, Trainings, Spiele, Kader, Abmeldungen) nur als Trainer:in im Team; dort keine weiteren Rechte |
+| Vereinsmitglied (jede Trainer:in) | im Bereich „Verein": Vereinsname, Verwaltung (nur Anzeigename), alle Teams, Vereinsliste (Name, Jahrgang, Teams aller Spieler:innen), freigegebene Optionen der Kaderplanung; ändert dort nichts, ausser als Bearbeitende die Kaderplanung. J+S, Link und Meldungen nur der eigenen Teams |
+| Vereinsverwaltung | im Bereich „Verein": Kaderplanung (alles, auch übernehmen), Teams anlegen/umbenennen/auflösen, Trainer:innen und Verwaltung aufnehmen/entfernen, Spielerbestand (hinzufügen, ändern, zuordnen, herausnehmen, löschen, Link abrufen/erneuern/als zugestellt markieren, Import), Verein umbenennen/löschen; E-Mails aller Trainer:innen. Team-Inhalte (Termine, Trainings, Spiele, Kader, Abmeldungen) nur als Trainer:in im Team; dort keine weiteren Rechte |
 | Spieler:innen und Eltern (privater Link) | nur eigene Spieler:in: anstehende Termine aller ihrer Teams (die für sie gelten; Kader selbst stehen nicht am Link), Verein als verantwortlich, eigener Status, Spielerzahl, Verantwortliche:r, Ort samt Kartenlink (Linkziel verantwortet das Team), Ausfallgrund, Hinweis am privaten Link (Trainings und Spiele), Treffpunkte (Spiele) bzw. Treffpunkt (Trainings), Benachrichtigungen (Glocke); Seite „Infos": wie man meldet, Infos zum Team jedes Teams mit Infos (nicht beim Schnuppern), Info-Schreiben (nur beim Schnuppern), wer die Angaben sieht; nie die Bemerkung; keine anderen Namen, keine Trainingsinhalte |
 | Mit Abholadresse | Link einer Spieler:in bei exaktem Vorname+Nachname+Jahrgang |
 | KI-Assistent | wie Trainer:in der eigenen Teams (auch für die Verwaltung), eingeschränkt auf angebotene Werkzeuge; nie Verwaltung, keine Vereinsliste, keine E-Mails |
@@ -632,6 +642,11 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Aufnahme abgewiesen „Diese Person gehört schon einem Verein an …" ohne Vereinsnamen → Absicht (höchstens ein Verein je Person, Datenschutz).
 - Verein gründen: „Du gehörst schon einem Verein an …" → inzwischen aufgenommen worden; nur Konten ohne Verein gründen.
 - Zwei Vereine mit gleichem Namen → erlaubt, Namen sind nicht eindeutig.
+- Kaderplanung fehlt in der Seitenleiste oder „Hier gibt es noch nichts zu sehen" → keine Option freigegeben; Absicht, die Verwaltung gibt frei.
+- In der Kaderplanung geändert, aber das Team ist gleich → Absicht, erst „Übernehmen" ändert die Teams.
+- Nach dem Übernehmen fehlt jemand im Team → hört auf oder ist ein Platzhalter („nicht erfasst"/„gesucht"); stand vorher unter „Nicht übernommen".
+- Nach dem Übernehmen sind alte Kader noch da → Absicht; das Team räumt sie selbst auf.
+- „Inzwischen hat sich etwas geändert. Es ist nichts übernommen." → jemand hat Planung oder Teams geändert; neue Folgen lesen, erneut bestätigen.
 
 ---
 
@@ -642,6 +657,8 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Offene Seiten aktualisieren sich nicht von selbst (auch Leiste, Brotkrumen, Termindatum erst beim nächsten Aufruf).
 - Verein löschen oder Team auflösen, während jemand im Team einen Termin ändert, ausfallen lässt oder ein Training löscht → einer der Vorgänge kann abbrechen („noch einmal versuchen"), nichts geht verloren.
 - Spielerbestand: Zuordnen, Herausnehmen und Import prüfen beim Ausführen den aktuellen Stand; hat sich etwas geändert, geschieht nichts und die Anwendung zeigt den neuen Stand.
+- Kaderplanung: „Der Server hat nicht geantwortet …“ → Verbindung weg; ob gespeichert bzw. übernommen, ist offen, die Seite lädt den Stand selbst neu.
+- Kaderplanung: mehrere können gleichzeitig planen; Zuteilungen gelten einzeln, eigene Seite holt den Stand der anderen kurz nach der eigenen letzten Änderung oder beim Neuladen.
 
 ---
 
@@ -729,6 +746,7 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 - Link-Stand: „abgeholt" sagt nicht, wer ihn hat oder wie oft abgeholt wurde; „zugestellt" ist nur eine Markierung (KiFu verschickt nichts, weiss nicht, ob er ankam oder geöffnet wurde); wer markiert hat und wann, wird nicht festgehalten; nur einzeln markierbar; ob ein Link benutzt wird, zeigt kein Stand.
 - Link: Weitergabe nicht erkennbar; wer meldet (Eltern oder Spieler:in) nicht unterscheidbar; Sperren nur durch Erneuern, einzeln (gilt dann für alle Teams). Ein Link je Spieler:in für alle Teams, nicht je Team. Die Seite „Infos" hinter dem Link nennt, wer die Angaben sieht; was gespeichert ist, nur die Abholseite.
 - Selbstabholung für alle oder keine; ein Team, das sie ausschaltet, sperrt den Link nicht, wenn ein anderes Team sie an hat; Sperre trifft Internetanschluss.
+- Kaderplanung: eine Planung je Verein; Übernehmen nicht rückgängig, nicht auf ein Datum, ohne Benachrichtigung; Freigabe nur für alle Trainer:innen; Platzhalter wird nicht durch eine erfasste Person ersetzt (entfernen und neu zuteilen); keine Eingrenzung nach Geschlecht; kein KI-Zugang, kein Druck, kein Export.
 
 ---
 
@@ -752,6 +770,7 @@ Private Übungen/Trainings anderer sind nirgends sichtbar (auch nicht für den A
 | Spielerliste | ≤ 100 Spieler:innen je Team; Vor-/Nachname 1–60; J+S ≤ 20 |
 | Verein | ≤ 30 Teams; ≤ 1000 Spieler:innen (inkl. ohne Team, Schnuppernde, Doppeleinträge); Name 1–60, nicht eindeutig |
 | Teamname | ≤ 60 Zeichen, im Verein eindeutig |
+| Kaderplanung | 1 Planung je Verein; Option, geplantes Team, Platzhalter ≤ 60 Zeichen; Kader ≤ 30 Zeichen, ≤ 20 je geplantes Team |
 | Konto ohne Verein | ≤ 50 eigene Übungen, ≤ 30 eigene Trainings |
 | Import (nur Verwaltung) | ≤ 1000 Zeilen, ≤ 1 MB, CSV |
 | Vereinsliste | 50 je Schritt („Weitere anzeigen") |
