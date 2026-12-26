@@ -133,8 +133,17 @@ pruefe("Filter und Jahrgangshinweis (#734 AK 8 und 9, #736 AK 7)", () => {
   assert.ok(trifft(person({}), KEIN_FILTER));
   assert.ok(trifft(person({}), { ...KEIN_FILTER, jahrgaenge: [2015, 2016] }));
   assert.ok(!trifft(person({ art: "trainer", jahrgang: null }), { ...KEIN_FILTER, jahrgaenge: [2016] }));
-  assert.ok(!trifft(person({}), { ...KEIN_FILTER, hoertAuf: true }));
-  assert.ok(!trifft(person({ hoertAuf: true }), { ...KEIN_FILTER, hoertAuf: true, art: "trainer" }));
+  assert.ok(!trifft(person({}), { ...KEIN_FILTER, status: ["hoert_auf"] }));
+  assert.ok(!trifft(person({ hoertAuf: true }), { ...KEIN_FILTER, status: ["hoert_auf"], art: "trainer" }));
+  const vakant = person({ k: "p:1", art: "trainer", jahrgang: null, platzhalter: true });
+  const offen = person({ k: "p:2", platzhalter: true });
+  assert.ok(trifft(vakant, { ...KEIN_FILTER, status: ["vakant"] }) && !trifft(offen, { ...KEIN_FILTER, status: ["vakant"] }));
+  assert.ok(trifft(offen, { ...KEIN_FILTER, status: ["nicht_erfasst"] }) && !trifft(vakant, { ...KEIN_FILTER, status: ["nicht_erfasst"] }));
+  // Mehrere Status gelten als «oder», mit den anderen Filtern als «und».
+  const mehrere = { ...KEIN_FILTER, status: ["hoert_auf", "vakant"] as const };
+  assert.ok([person({ hoertAuf: true }), vakant].every((p) => trifft(p, { ...mehrere, status: [...mehrere.status] })));
+  assert.ok(!trifft(offen, { ...mehrere, status: [...mehrere.status] }));
+  assert.ok(!trifft(vakant, { ...KEIN_FILTER, status: ["vakant"], jahrgaenge: [2016] }));
   assert.ok(jahrgangPasst(person({}), team("A", [])));
   assert.ok(!jahrgangPasst(person({ jahrgang: 2014 }), team("A", [])));
   assert.ok(jahrgangPasst(person({ jahrgang: null }), team("A", [])));

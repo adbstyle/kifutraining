@@ -4,7 +4,7 @@ import { memo } from "react";
 import { GripVertical, MoreHorizontal } from "lucide-react";
 import { Checkbox, IconButton, Lozenge, SecondaryLozenge } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import type { Auswahl, Ort, PlanPerson } from "@/lib/planung";
+import { platzhalterText, type Auswahl, type Ort, type PlanPerson } from "@/lib/planung";
 
 /** Was eine Zeile auslösen kann; der Aufrufer hält das Objekt stabil, damit bei
  *  1000 Personen nur die betroffenen Zeilen neu zeichnen (#734 NFR 1). */
@@ -77,7 +77,7 @@ export const PersonZeile = memo(function PersonZeile({
         {marken && (
           <div className="mt-0.5 flex flex-wrap gap-1">
             {person.platzhalter && (
-              <SecondaryLozenge appearance="discovery">{person.art === "spieler" ? "nicht erfasst" : "gesucht"}</SecondaryLozenge>
+              <SecondaryLozenge appearance="discovery">{platzhalterText(person.art)}</SecondaryLozenge>
             )}
             {person.hoertAuf && <Lozenge appearance="warning">hört auf</Lozenge>}
             {!passt && <SecondaryLozenge appearance="danger">Jahrgang passt nicht</SecondaryLozenge>}
