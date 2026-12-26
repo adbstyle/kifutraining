@@ -182,8 +182,9 @@ declare
 begin
   -- Alle auf einmal, aufsteigend (Sperrordnung).
   perform sperre_teams(v_teams);
-  for r in select x.id, x.name, x.kategorie
-             from (select t.id, t.name, case when a.team_id is null then planung_kategorie_vorschlag(t.id) else a.kategorie end as kategorie
+  for r in select x.id, x.name, x.kategorie, x.gemerkt
+             from (select t.id, t.name, case when a.team_id is null then planung_kategorie_vorschlag(t.id) else a.kategorie end as kategorie,
+                          a.team_id is not null as gemerkt
                      from teams t left join planung_angaben a on a.planung_id = p_planung and a.team_id = t.id
                     where t.id = any(v_teams)) x
              left join planung_kategorien() k on k.kategorie = x.kategorie
@@ -197,6 +198,10 @@ begin
       v_name := left(r.name, 55) || ' (' || n || ')';
     end loop;
     perform planung_team_einfuegen(p_planung, p_option, r.id, v_name, r.kategorie);
+    -- Nicht erkannt ist nicht «ausdrücklich keine»: Später gilt ein neuer Vorschlag.
+    if r.kategorie is null and not r.gemerkt then
+      delete from planung_angaben where planung_id = p_planung and team_id = r.id;
+    end if;
   end loop;
 end;
 $$;

@@ -39,8 +39,19 @@ export async function sobaldErreichbar(): Promise<void> {
 /** Zuteilungen vom Brett, die noch unterwegs sind oder deren Ergebnis noch kein
  *  Stand vom Server enthält. Überlebt das Verlassen des Bretts: «Zurück» im
  *  Browser zeigt die Seite aus dem Speicher, und nur so weiss das neue Brett,
- *  dass sie überholt ist. Lehnt nie ab. */
-export const ausstehend: { kette: Promise<void> | null } = { kette: null };
+ *  dass sie überholt ist. Lehnt nie ab. `getrennt`: Die Kette wartet auf die
+ *  Verbindung, das kann beliebig lange dauern. */
+export const ausstehend: { kette: Promise<void> | null; getrennt: boolean } = { kette: null, getrennt: false };
+
+/** Wartet, bis die Zuteilungen gespeichert sind; `false`, wenn die Verbindung weg ist. */
+async function zuteilungenGespeichert(): Promise<boolean> {
+  let offen = ausstehend.kette !== null;
+  const ende = ausstehend.kette?.then(() => {
+    offen = false;
+  });
+  while (offen && !ausstehend.getrennt) await Promise.race([ende, new Promise((weiter) => setTimeout(weiter, 200))]);
+  return !offen;
+}
 
 /** Eine Aktion aus einem Dialog der Kaderplanung: läuft, sobald die Zuteilungen
  *  vom Brett gespeichert sind (sonst überholte sie diese: Ein entferntes Team
@@ -61,7 +72,10 @@ export function usePlanungAktion(onClose: () => void) {
     fuehreAus<T>(aktion: () => Promise<PlanungAntwort<T>>, beiErfolg: (wert: T) => void) {
       setFehler(null);
       startTransition(async () => {
-        await ausstehend.kette;
+        if (!(await zuteilungenGespeichert())) {
+          setFehler({ text: "Keine Verbindung zum Server. Versuche es noch einmal, sobald sie wieder da ist." });
+          return;
+        }
         const r = await sicher(aktion);
         if (istOhneAntwort(r)) {
           onClose();
