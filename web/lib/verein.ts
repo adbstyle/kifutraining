@@ -150,13 +150,13 @@ export const VEREIN_GRUENDEN_TEXT = {
 } as const;
 
 /** Die Vereinbarung zur Auftragsbearbeitung in der Verwaltung des Vereins
- *  (#675 AK 3, 4). `neueFassung` erscheint, wenn eine neuere Fassung gilt als
- *  die, der der Verein zugestimmt hat; `ohneZustimmung` bei Vereinen ohne
+ *  (#675 AK 3, 4). `neueFassung` erscheint immer, wenn der Verein nicht der
+ *  geltenden Fassung zugestimmt hat; `ohneZustimmung` dazu bei Vereinen ohne
  *  festgehaltene Zustimmung (gegründet vor #675). Beides informiert nur und
  *  verlangt keine erneute Zustimmung (Out of Scope 2, Entscheid 3). */
 export const VEREIN_VEREINBARUNG_TEXT = {
   titel: "Vereinbarung zur Auftragsbearbeitung",
-  text: "Sie regelt, wie KiFu die Daten der Spieler:innen im Auftrag des Vereins bearbeitet.",
+  text: "Sie regelt, wie KiFu die Daten der Spieler:innen und der Kaderplanung im Auftrag des Vereins bearbeitet.",
   lesen: "Geltende Fassung lesen",
   zugestimmt: (datum: string) => `Der Verein hat ihr am ${datum} zugestimmt.`,
   neueFassung: "Es gilt eine neue Fassung der Vereinbarung zur Auftragsbearbeitung. Lies die geltende Fassung.",

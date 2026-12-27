@@ -24,7 +24,7 @@ export const RECHTLICHE_LINKS = [
 export const ENTWURF_HINWEIS = "Entwurf – rechtlich noch nicht geprüft.";
 
 /** Stand des Entwurfs, oben auf beiden Seiten. */
-export const RECHTLICHES_STAND = "November 2026";
+export const RECHTLICHES_STAND = "Dezember 2026";
 
 /** Die Trägerschaft von KiFu (Entscheid 1: Verein oder Organisation, noch
  *  nicht gegründet). Platzhalter, klar als solche erkennbar. */
@@ -43,10 +43,11 @@ export const VEREINBARUNG_PFAD = "/vereinbarung";
 export const VEREINBARUNG_TITEL = "Vereinbarung zur Auftragsbearbeitung";
 
 /** Die geltende Fassung der Vereinbarung. Zwilling: `vereinbarung_fassung()`
- *  (Migration vereinbarung_auftragsbearbeitung); `check:kern-db` vergleicht
+ *  (Migration vereinbarung_kaderplanung); `check:kern-db` vergleicht
  *  beide. Eine neue Fassung ändert beide Stellen in einem Zug — die
- *  Verwaltung sieht dann im Bereich «Verein» den Hinweis (AK 4). */
-export const VEREINBARUNG_FASSUNG = "2026-11-entwurf";
+ *  Verwaltung sieht dann im Bereich «Verein» den Hinweis (AK 4), auch wenn für
+ *  ihren Verein keine Zustimmung festgehalten ist. */
+export const VEREINBARUNG_FASSUNG = "2026-12-entwurf";
 
 /* Die Fristen der Datenschutzerklärung (AK 3) stehen nicht hier, sondern
    kommen aus ihren Quellen: AUFBEWAHRUNG_MONATE (lib/feedback/regeln.ts) und

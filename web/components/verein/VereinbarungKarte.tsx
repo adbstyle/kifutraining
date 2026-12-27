@@ -7,8 +7,8 @@ import type { VereinVereinbarung } from "@/lib/verein-antwort";
 
 /* Die Vereinbarung zur Auftragsbearbeitung in der Verwaltung des Vereins
    (#675 AK 3, 4): die geltende Fassung zum Lesen, wann der Verein zugestimmt
-   hat, und ein Hinweis, wenn inzwischen eine neue Fassung gilt oder keine
-   Zustimmung festgehalten ist. Der Hinweis informiert nur (Entscheid 3);
+   hat, ein Hinweis, wenn inzwischen eine neue Fassung gilt (auch ohne
+   festgehaltene Zustimmung), und einer, wenn keine Zustimmung festgehalten ist. Der Hinweis informiert nur (Entscheid 3);
    eine erneute Zustimmung gibt es nicht (Out of Scope 2). Kein neuer
    Baustein: Card wie die übrigen Abschnitte der Verwaltung, SectionMessage
    für den Hinweis. */
@@ -32,7 +32,7 @@ export function VereinbarungKarte({ vereinbarung }: { vereinbarung: VereinVerein
       {zustimmung && (
         <p className="type-body-medium mt-3 text-on-surface">{VEREIN_VEREINBARUNG_TEXT.zugestimmt(formatDate(zustimmung.am))}</p>
       )}
-      {lage === "neue_fassung" && (
+      {lage !== "aktuell" && (
         <SectionMessage appearance="information" className="mt-3">
           {VEREIN_VEREINBARUNG_TEXT.neueFassung}
         </SectionMessage>

@@ -72,10 +72,11 @@ export default async function VereinPage({
   // zeigt die Vereinbarung selbst und wirft dort.
   if (vereinbarung && !vereinbarung.ok) console.error("verein_vereinbarung:", vereinbarung.meldung);
   const { name, verwaltung, teams, spielerZahl } = ansicht.wert;
-  // Eine neue Fassung meldet auch die Übersicht, damit die Verwaltung sie nicht erst in «Verwaltung» findet.
+  // Eine neue Fassung meldet auch die Übersicht, damit die Verwaltung sie nicht erst in «Verwaltung» findet;
+  // auch Vereinen ohne festgehaltene Zustimmung (PO 2026-12-26).
   const neueFassung =
     vereinbarung?.ok === true &&
-    vereinbarungLage(vereinbarung.wert.geltend, vereinbarung.wert.zustimmung?.fassung ?? null) === "neue_fassung";
+    vereinbarungLage(vereinbarung.wert.geltend, vereinbarung.wert.zustimmung?.fassung ?? null) !== "aktuell";
 
   const spalten = istVerwaltung
     ? // Kopf und Zeilen sind getrennte Raster: die letzte Spalte fest, breit
