@@ -101,6 +101,14 @@ Trainer:innen) und „Nicht erfasst" (nicht erfasste Spieler:innen); mehrere Sta
 als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. Die Zahlen bei Teams und
 Kadern nennen immer alle, nicht nur die eingegrenzten.
 
+Mit „Teams" grenzt man das Brett auf eines oder mehrere geplante Teams ein, etwa nur auf die Mädchen- und
+Frauenteams. Die linke Spalte zeigt weiterhin alle, die in keinem geplanten Team der Option sind. Wer nur
+in ausgeblendeten Teams ist, steht nicht am Brett und wird auch über die Suche nicht gefunden. Die
+Trefferzahl zählt, wer zu sehen ist. „auch in …" und der Dialog „Zuteilen" nennen auch
+ausgeblendete Teams. Ein Team, das man jetzt aufnimmt, erscheint zusätzlich. Umordnen setzt ein Team
+direkt vor oder hinter ein sichtbares. Alle Filter gelten nur für einen selbst und nur, bis man die Option
+wechselt oder die Seite neu lädt. Vergleichen und Übernehmen betreffen immer alle Teams.
+
 ## Kader
 
 Jedes geplante Team kann bis zu 20 Kader haben. Sie stehen im Team nebeneinander, zuletzt die

@@ -22,6 +22,7 @@ import {
   aenderungZwischen,
   auswahlAbgleichen,
   ausKaderNehmen,
+  eingegrenzteTeams,
   filterAktiv,
   herausnehmen,
   jahrgangsAuswahl,
@@ -93,6 +94,8 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   const [teams, setTeams] = useState(vomServer);
   const [hoertAuf, setHoertAuf] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState<PlanFilter>(KEIN_FILTER);
+  // Die Teams, auf die das Brett eingegrenzt ist; leer heisst alle.
+  const [teamWahl, setTeamWahl] = useState<string[]>([]);
   const artName = useId();
   const [auswahl, setAuswahl] = useState<Map<string, Auswahl>>(new Map());
   const [ziehart, setZiehart] = useState<Zuteilart>("verschieben");
@@ -185,7 +188,14 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   // Wer den Verein verlassen hat und in keinem Team dieser Option steht, ist
   // nirgends am Brett und zählt darum auch nicht als Treffer.
   const amBrett = useMemo(() => personenListe.filter((p) => p.imVerein || teamsVon.has(p.k)), [personenListe, teamsVon]);
-  const treffer = useMemo(() => amBrett.filter((p) => trifft(p, filter)), [amBrett, filter]);
+  const gezeigte = useMemo(() => eingegrenzteTeams(teams, teamWahl), [teams, teamWahl]);
+  const eingegrenzt = teams.some((t) => teamWahl.includes(t.id));
+  // Wer nur in ausgeblendeten Teams ist, steht nicht am Brett. Die linke Spalte
+  // bleibt ganz: Dort stehen alle ohne Team, nicht die aus ausgeblendeten.
+  const treffer = useMemo(() => {
+    const zuSehen = new Set(gezeigte.flatMap((t) => t.personen));
+    return amBrett.filter((p) => (zuSehen.has(p.k) || !teamsVon.has(p.k)) && trifft(p, filter));
+  }, [amBrett, filter, gezeigte, teamsVon]);
   const trefferMenge = useMemo(() => new Set(treffer.map((p) => p.k)), [treffer]);
   const gefiltert = filterAktiv(filter);
   // Was nicht mehr am Brett steht, ist auch nicht mehr ausgewählt.
@@ -264,7 +274,12 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
     ? {
         bearbeite: (team) => setOffen({ art: "team", team }),
         entferne: (team) => setOffen({ art: "teamWeg", team }),
-        verschiebe: (t, richtung) => setzePlatz(t.id, jetzt.current.findIndex((x) => x.id === t.id) + richtung),
+        // Der Nachbar, den man sieht: Dazwischen können ausgeblendete Teams stehen.
+        verschiebe: (t, richtung) => {
+          const liste = eingegrenzteTeams(jetzt.current, teamWahl);
+          const nachbar = liste[liste.findIndex((x) => x.id === t.id) + richtung];
+          if (nachbar) setzePlatz(t.id, jetzt.current.indexOf(nachbar));
+        },
         neuerKader: (team) => setOffen({ art: "kader", team }),
         benenneKader: (kader) => setOffen({ art: "kaderName", kader }),
         entferneKader: (team, kader) => setOffen({ art: "kaderWeg", team, kader }),
@@ -282,7 +297,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           else if (z) fuehreZu(z.auswahl, ziel, ziehart);
         },
       }
-    : null, [darf, fuehreZu, setzePlatz, ziehart]);
+    : null, [darf, fuehreZu, setzePlatz, teamWahl, ziehart]);
   const wahlJeTeam = useMemo(() => {
     const m = new Map<string | null, string>();
     for (const [s, a] of auswahl) {
@@ -296,6 +311,10 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   // Filter fällt sie.
   const setzeFilter = (f: Partial<PlanFilter>) => {
     setFilter((alt) => ({ ...alt, ...f }));
+    setAuswahl(new Map());
+  };
+  const setzeTeamWahl = (ids: string[]) => {
+    setTeamWahl(ids);
     setAuswahl(new Map());
   };
 
@@ -337,6 +356,14 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
             if (suche !== filter.suche) setzeFilter({ suche });
           }}
         />
+        {teams.length > 0 && (
+          <AuswahlFilter
+            label="Teams"
+            options={teams.map((t) => ({ value: t.id, label: t.name }))}
+            value={eingegrenzt ? gezeigte.map((t) => t.id) : []}
+            onChange={setzeTeamWahl}
+          />
+        )}
         <FilterKnopf label="Personen" wert={filter.art && ART_TEXT[filter.art]} panelClassName="w-max min-w-56">
           <div role="radiogroup" aria-label="Personen" className="flex flex-col">
             {([null, "spieler", "trainer"] as const).map((a) => (
@@ -363,13 +390,19 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           value={filter.status}
           onChange={(w) => setzeFilter({ status: w as PlanStatus[] })}
         />
-        {gefiltert && (
-          <Button variant="text" onClick={() => setzeFilter(KEIN_FILTER)}>
+        {(gefiltert || eingegrenzt) && (
+          <Button
+            variant="text"
+            onClick={() => {
+              setzeFilter(KEIN_FILTER);
+              setzeTeamWahl([]);
+            }}
+          >
             Zurücksetzen
           </Button>
         )}
         <span role="status" className="type-body-small text-on-surface-mittel">
-          {gefiltert ? `${treffer.length} von ${personenZahl(amBrett.length)}` : ""}
+          {gefiltert || eingegrenzt ? `${treffer.length} von ${personenZahl(amBrett.length)}` : ""}
         </span>
         {darf && (
           <div className="ml-auto flex items-center gap-2 pointer-coarse:hidden">
@@ -424,8 +457,8 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
             );
           })}
         </Ablage>
-        {teams.map((t, i) => (
-          <TeamKarte key={t.id} team={t} platz={i} anzahl={teams.length} sicht={sicht} wahl={wahlJeTeam.get(t.id) ?? ""} aktionen={teamAktionen} />
+        {gezeigte.map((t, i) => (
+          <TeamKarte key={t.id} team={t} platz={i} anzahl={gezeigte.length} sicht={sicht} wahl={wahlJeTeam.get(t.id) ?? ""} aktionen={teamAktionen} />
         ))}
         {darf ? (
           <div className="w-[300px] shrink-0">
@@ -472,6 +505,8 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           onZuteilen={(ziel, art) => {
             fuehreZu(offen.auswahl, ziel, art);
             zu();
+            // Am Brett wäre davon sonst nichts zu sehen.
+            if (!gezeigte.some((t) => t.id === ziel.team)) melde(`In ${teams.find((t) => t.id === ziel.team)?.name} zugeteilt. Das Team ist ausgeblendet.`);
           }}
           onHerausnehmen={() => {
             nimmHeraus(offen.auswahl);
@@ -491,7 +526,18 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
         />
       )}
       {offen?.art === "team" && (
-        <TeamDialog option={option} team={offen.team} waehlbar={[...nichtGeplant.values()]} kategorien={planung.kategorien} onClose={zu} onFertig={zu} />
+        <TeamDialog
+          option={option}
+          team={offen.team}
+          waehlbar={[...nichtGeplant.values()]}
+          kategorien={planung.kategorien}
+          onClose={zu}
+          onFertig={(neu) => {
+            // Ein neues Team soll man sehen, auch wenn das Brett eingegrenzt ist.
+            if (neu && eingegrenzt) setTeamWahl([...teamWahl, neu]);
+            zu();
+          }}
+        />
       )}
       {offen?.art === "teamWeg" && (
         <Rueckfrage

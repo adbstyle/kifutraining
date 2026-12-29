@@ -18,6 +18,7 @@ import {
   aenderungZwischen,
   ausKaderNehmen,
   auswahlAbgleichen,
+  eingegrenzteTeams,
   herausnehmen,
   grundText,
   hindernisText,
@@ -129,6 +130,14 @@ pruefe("Nach ausgebliebener Antwort erkennt die Seite, ob übernommen ist", () =
 });
 
 const person = (p: Partial<PlanPerson>): PlanPerson => ({ k: "s:1", art: "spieler", name: "X", jahrgang: 2016, platzhalter: false, hoertAuf: false, heute: [], imVerein: true, ...p });
+pruefe("Eingrenzen auf Teams: Reihenfolge der Option, ohne gültige Wahl alle", () => {
+  const drei = [team("A", []), team("B", []), team("C", [])];
+  const ids = (wahl: string[]) => eingegrenzteTeams(drei, wahl).map((t) => t.id);
+  assert.deepEqual(ids([]), ["A", "B", "C"]);
+  assert.deepEqual(ids(["C", "A"]), ["A", "C"]);
+  assert.deepEqual(ids(["B", "weg"]), ["B"]);
+  assert.deepEqual(ids(["weg"]), ["A", "B", "C"]);
+});
 pruefe("Filter und Jahrgangshinweis (#734 AK 8 und 9, #736 AK 7)", () => {
   assert.ok(trifft(person({}), KEIN_FILTER));
   assert.ok(trifft(person({}), { ...KEIN_FILTER, jahrgaenge: [2015, 2016] }));

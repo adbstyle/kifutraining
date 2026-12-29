@@ -319,6 +319,13 @@ export type PlanFilter = { suche: string; art: PersonArt | null; jahrgaenge: num
 export const KEIN_FILTER: PlanFilter = { suche: "", art: null, jahrgaenge: [], status: [] };
 export const filterAktiv = (f: PlanFilter) => f.suche !== "" || f.art !== null || f.jahrgaenge.length > 0 || f.status.length > 0;
 
+/** Die gewählten Teams in der Reihenfolge der Option. Ist keines gewählt oder
+ *  keines der gewählten mehr da, sind es alle. */
+export function eingegrenzteTeams(teams: PlanTeam[], gewaehlt: string[]): PlanTeam[] {
+  const wahl = teams.filter((t) => gewaehlt.includes(t.id));
+  return wahl.length > 0 ? wahl : teams;
+}
+
 /** Kommt jedes gesuchte Wort im Namen vor? Ohne Gross/Klein und Akzente, so
  *  findet sich eine Person auch mit «Nachname Vorname». */
 export function namePasst(name: string, suche: string): boolean {

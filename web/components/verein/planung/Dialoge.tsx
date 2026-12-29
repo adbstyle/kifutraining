@@ -194,7 +194,8 @@ export function TeamDialog({
   waehlbar?: TeamHeute[];
   kategorien: Planung["kategorien"];
   onClose: () => void;
-  onFertig: () => void;
+  /** Mit der ID des Teams, das neu in der Option steht. */
+  onFertig: (neu?: string) => void;
 }) {
   const { pending, fehler, setFehler, fuehreAus } = usePlanungAktion(onClose);
   const [wahl, setWahl] = useState(NEU);
@@ -226,10 +227,8 @@ export function TeamDialog({
         setFehler(problem ? { text: problem, feld: "name" } : null);
         if (problem || !kategorie) return;
         const a = { name, kategorie: kategorie === OHNE ? null : kategorie };
-        fuehreAus<unknown>(
-          () => (team ? aendereGeplantesTeamAktion(team.id, a) : legeGeplantesTeamAnAktion(option, wahl === NEU ? null : wahl, a)),
-          onFertig,
-        );
+        if (team) fuehreAus(() => aendereGeplantesTeamAktion(team.id, a), () => onFertig());
+        else fuehreAus(() => legeGeplantesTeamAnAktion(option, wahl === NEU ? null : wahl, a), (r) => onFertig(r.team));
       }}
     >
       {!team && (
