@@ -59,7 +59,8 @@ export const PersonZeile = memo(function PersonZeile({
       onDragEnd={aktionen?.losgelassen}
       className={cn(
         "flex items-start gap-2 rounded-flaeche px-1 [contain-intrinsic-size:auto_40px] [content-visibility:auto]",
-        aktionen && "cursor-grab",
+        // Überfahren zeigt, was ein Zug gleich greift. Nur ansehen: kein Hover.
+        aktionen && "state cursor-grab",
         gewaehlt && "bg-primary/10",
       )}
     >

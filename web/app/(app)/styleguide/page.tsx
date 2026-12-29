@@ -809,9 +809,13 @@ export default async function Styleguide() {
             Karte, trägt der Link die Ebene und nicht das{" "}
             <code>&lt;div&gt;</code> darum - sonst bliebe sie beim Tabben und beim
             Drücken stumm. <strong>Drei Zustände, nicht Materials vier:</strong>{" "}
-            «gezogen» fehlt, weil das Einzige, was hier gezogen wird,
-            Diagramm-Elemente sind - und die leben im SVG, nicht im DOM
-            (siehe <Siehe id="feld-diagramm" />). <strong>Ebene in Ebene:</strong> Liegt eine bedienbare
+            «gezogen» fehlt: Diagramm-Elemente leben im SVG, nicht im DOM
+            (siehe <Siehe id="feld-diagramm" />), und in der Kaderplanung genügt
+            das Überfahren. Personen und Teamköpfe tragen dort{" "}
+            <code>state</code>, solange man sie ziehen darf, obwohl sie nicht
+            fokussierbar sind: Die Ebene zeigt der Maus, was ein Zug gleich
+            greift. Mit der Tastatur führen Kästchen und «⋯» zum selben
+            Ziel. <strong>Ebene in Ebene:</strong> Liegt eine bedienbare
             Fläche in einer anderen («Training hinzufügen» in der Terminzeile),
             ist beim Überfahren auch die äussere aufgehellt; die innere trägt
             darum 8 % statt 4 % (<code>--state-hover-innen</code>). Menü und
