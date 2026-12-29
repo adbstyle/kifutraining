@@ -212,7 +212,7 @@ export const TeamKarte = memo(function TeamKarte({
       style={{ width: spalten === 1 ? 300 : spalten * 260 + (spalten - 1) * 8 + 24 }}
     >
       <div
-        className={cn("flex items-start gap-1", aktionen && "cursor-grab")}
+        className={cn("-m-1 flex items-start gap-1 rounded-flaeche p-1", aktionen && "state cursor-grab")}
         draggable={!!aktionen}
         onDragStart={(e) => {
           e.dataTransfer.effectAllowed = "move";
