@@ -5,9 +5,10 @@
 // die Datenebene gehen, das Eingrenzen und der Vergleich zweier Optionen.
 //
 // REIN: keine Server-Importe — `check:planung` lädt diese Datei mit tsx.
-import { aufzaehlung } from "@/lib/spieler";
+import { SPIELER_MAX, aufzaehlung } from "@/lib/spieler";
 import { falteSuchtext } from "@/lib/team-spielerliste";
 import { VEREIN_TEAMS_MAX } from "@/lib/verein";
+import { datumKurz } from "@/lib/zeit";
 
 /** Zwilling der Funktion `planung_kategorien`: G bis A und die
  *  FF-Kategorien des SFV (#733 AK 6). Ihre Jahrgänge rechnet die
@@ -503,6 +504,10 @@ export type Vorschau = {
 export const personText = (p: PersonKurz) => (p.jahrgang ? `${p.name} (${p.jahrgang})` : p.name);
 const zitat = (n: string) => `«${n}»`;
 
+/** Die Meldung nach dem Übernehmen, in der Anwendung und beim KI-Assistenten. */
+export const uebernommenText = (option: string) =>
+  `${option} ist übernommen. Die Teams des Vereins haben jetzt die geplante Besetzung. Benachrichtigt wurde niemand.`;
+
 /** Ein Hindernis als Satz: was im Weg steht und wo (AK 10). Zwillinge der
  *  Zahlen: `teams_vorher`, `team_spieler_vorher`, `kader_grenze`. */
 export function hindernisText(h: Hindernis): string {
@@ -516,7 +521,7 @@ export function hindernisText(h: Hindernis): string {
     case "team_name":
       return `Das geplante Team ${teams[0]} heisst gleich wie das bestehende Team ${teams[1]}, das nicht in der Option steht.`;
     case "spieler_zahl":
-      return `Das Team ${teams[0]} hätte ${h.zahl} Spieler:innen. Höchstens 100 sind möglich.`;
+      return `Das Team ${teams[0]} hätte ${h.zahl} Spieler:innen. Höchstens ${SPIELER_MAX} sind möglich.`;
     case "spieler_doppelt":
       return `Im Team ${teams[0]} stehen mehrere Einträge mit gleichem Namen und Jahrgang: ${wer}.`;
     case "kader_zahl":
@@ -549,6 +554,62 @@ export function eigentlicheAenderung(t: VorschauTeam): Unterschied | null {
   if (!t.unterschied) return null;
   const bleiben = t.kader_bleiben ?? [];
   return { ...t.unterschied, kader_geaendert: t.unterschied.kader_geaendert.filter((k) => !bleiben.includes(k.name)) };
+}
+
+/** Die Änderungen an einem Team als Titel und Text, nur was es gibt (AK 6). */
+export function aenderungsZeilen(u: Unterschied): [string, string][] {
+  const geloescht = (n: number) => (n > 0 ? [`${n} gelöscht`] : []);
+  const namen = (ps: PersonKurz[]) => ps.map((p) => p.name).join(", ");
+  const zeilen: [string, string[]][] = [
+    ["Spieler:innen dazu", u.spieler_dazu.map(personText)],
+    ["Spieler:innen weg", [...u.spieler_weg.map(personText), ...geloescht(u.spieler_geloescht)]],
+    ["Trainer:innen dazu", u.trainer_dazu.map(personText)],
+    ["Trainer:innen weg", [...u.trainer_weg.map(personText), ...geloescht(u.trainer_geloescht)]],
+    ["Kader dazu", u.kader_dazu.map((k) => (k.spieler.length > 0 ? `${k.name} (${namen(k.spieler)})` : k.name))],
+    ["Kader weg", u.kader_weg],
+  ];
+  return [
+    ...zeilen.filter(([, werte]) => werte.length > 0).map(([titel, werte]): [string, string] => [titel, werte.join(", ")]),
+    ...u.kader_geaendert.map((k): [string, string] => [
+      `Kader ${k.name}`,
+      [
+        k.vorher && `heisst neu so (bisher «${k.vorher}»)`,
+        k.dazu.length > 0 && `dazu ${namen(k.dazu)}`,
+        k.weg.length > 0 && `weg ${namen(k.weg)}`,
+      ]
+        .filter(Boolean)
+        .join("; "),
+    ]),
+  ];
+}
+
+/** Was beim Übernehmen verloren geht (AK 9), je ein Satz; `punkte` zählt auf,
+ *  was dazugehört. */
+export function verlustSaetze(v: Vorschau): { satz: string; punkte?: string[] }[] {
+  const summe = (feld: "meldungen" | "kennzeichnungen") => v.teams.reduce((s, t) => s + (t[feld] ?? 0), 0);
+  const jeTeam = (feld: "meldungen" | "kennzeichnungen") => v.teams.filter((t) => t[feld]).map((t) => `${t.name}: ${t[feld]}`).join(", ");
+  const meldungen = summe("meldungen");
+  const kennzeichnungen = summe("kennzeichnungen");
+  const ohne = v.termine_ohne ?? [];
+  const verlassen = v.verlassen ?? [];
+  const entfaellt = v.spielerzahl_entfaellt ?? 0;
+  const r: { satz: string; punkte?: string[] }[] = [];
+  if (meldungen > 0)
+    r.push({ satz: `${meldungen === 1 ? "1 Meldung zu einem künftigen Termin verfällt" : `${meldungen} Meldungen zu künftigen Terminen verfallen`} (${jeTeam("meldungen")}).` });
+  if (kennzeichnungen > 0)
+    r.push({
+      satz: `${kennzeichnungen === 1 ? "1 Kennzeichnung als nicht aufgeboten an einem künftigen Spiel verfällt" : `${kennzeichnungen} Kennzeichnungen als nicht aufgeboten an künftigen Spielen verfallen`} (${jeTeam("kennzeichnungen")}).`,
+    });
+  if (ohne.length > 0)
+    r.push({
+      satz: `${ohne.length === 1 ? "1 Termin steht" : `${ohne.length} Termine stehen`} danach ohne verantwortliche Trainer:in da:`,
+      punkte: ohne.map((t) => `${t.team}, ${datumKurz(t.datum)}, ${t.beginn} Uhr, ${t.art === "spiel" ? (t.bezeichnung ? `Spiel «${t.bezeichnung}»` : "Spiel") : "Training"}`),
+    });
+  if (verlassen.length > 0)
+    r.push({ satz: `${verlassen.map(personText).join(", ")} ${verlassen.length === 1 ? "gehört" : "gehören"} dem Verein danach nicht mehr an.` });
+  if (entfaellt > 0)
+    r.push({ satz: `Bei ${entfaellt === 1 ? "1 Termin" : `${entfaellt} Terminen`} entfällt die erwartete Spielerzahl, weil das Team jetzt Spieler:innen führt.` });
+  return r;
 }
 
 /** Sind alle Teams schon auf dem Stand der Option? */

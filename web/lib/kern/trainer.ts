@@ -35,17 +35,17 @@ function bereinigeKennung(id: unknown, feld: string): { ok: true; id?: string } 
   return { ok: true, id: (id as string).toLowerCase() };
 }
 
-/** Die Mitglieder eines Teams mit Anzeigename, ohne E-Mail. */
+/** Die Mitglieder eines Teams mit Anzeigename und E-Mail-Adresse. */
 export async function teamMitglieder(
   supabase: SupabaseClient,
   userId: string,
   e: { teamId: string },
-): Promise<KernErgebnis<{ mitglieder: { id: string; anzeigename: string; ich: boolean }[] }>> {
+): Promise<KernErgebnis<{ mitglieder: { id: string; anzeigename: string; email: string; ich: boolean }[] }>> {
   const team = await pruefeTeamMitglied(supabase, e.teamId);
   if (!team.ok) return team;
   try {
     const m = await getTeamMitgliederFuer(supabase, e.teamId);
-    return ok({ mitglieder: m.map((x) => ({ id: x.userId, anzeigename: x.anzeigeName, ich: x.userId === userId })) });
+    return ok({ mitglieder: m.map((x) => ({ id: x.userId, anzeigename: x.anzeigeName, email: x.email, ich: x.userId === userId })) });
   } catch (err) {
     console.error("[kern] teamMitglieder:", err instanceof Error ? err.message : err);
     return fehlschlag("technisch", "Das Team liess sich gerade nicht lesen. Bitte versuche es noch einmal.", {

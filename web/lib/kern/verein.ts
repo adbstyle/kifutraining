@@ -65,13 +65,13 @@ function teamFehler(e: { message: string; code?: string }) {
 /**
  * Der Spielerbestand des Vereins am Verein-Ort (Epic Vereine #575, Story
  * #579, #580): die Liste für alle Mitglieder (die Verwaltung mit mehr
- * Angaben) und das Zuordnen zu einem Team — nur in der Anwendung, das
- * Zuordnen nur für die Vereinsverwaltung. Es gibt dafür kein KI-Werkzeug
- * (Architekturplan §4.1, §5.5); der Kern steht hier, damit Seite und Action
- * dieselbe Regelquelle nutzen.
+ * Angaben) und das Zuordnen zu einem Team, nur für die Vereinsverwaltung.
+ * Seite, Action und seit Epic #747 die KI-Werkzeuge (lib/mcp/werkzeuge/verein*)
+ * nutzen dieselbe Regelquelle.
  *
  * Geschrieben und gelesen wird nur über die RPCs `verein_*`: Sie prüfen die
- * Rolle als erste Anweisung und rufen `nur_in_der_anwendung()` auf.
+ * Rolle als erste Anweisung. Gründen und Löschen des Vereins (und das
+ * Löschen des Kontos) weisen einen KI-Zugang mit `nur_in_der_anwendung()` ab.
  */
 
 /** Eine Spieler:in, wie jedes Vereinsmitglied sie sieht (Story #580 AK 3):
@@ -250,8 +250,7 @@ export async function ordneSpielerZu(
 // ── Vereinsverwaltung: Ansichten, Teams, Personen (Story #581) ──────────────
 //
 // Wie oben: nur über `verein_*`-RPCs, nur für die Verwaltung (Ausnahmen:
-// `verein_ansicht` für alle Mitglieder, mit weniger Feldern), nur in der
-// Anwendung — kein KI-Werkzeug ruft diese Funktionen (Wächter in `check:kern`).
+// `verein_ansicht` für alle Mitglieder, mit weniger Feldern).
 
 /** Eine Person der Vereinsverwaltung. `userId` und `email` nur, wenn die
  *  Leserin selbst zur Verwaltung gehört; `anzeigeName` ist `null` ohne
@@ -722,11 +721,28 @@ export async function nimmSpielerAusTeamImVerein(
   return ok({ ohneTeam: !!r.ohne_team, schnuppernBeendet: !!r.schnuppern_beendet });
 }
 
+/** Mehrere Spieler:innen gemeinsam aus einem Team nehmen (#752 AK 5, 7), alles
+ *  oder nichts. `teams`: je Spieler:in die Kennungen aller Teams, die die
+ *  Person bei der Bestätigung sah; weicht eine davon ab, ist nichts geändert
+ *  (`geaendert`, PC 1). */
+export async function nimmSpielerGemeinsamHeraus(
+  supabase: SupabaseClient,
+  _userId: string,
+  e: { teamId: string; teams: Record<string, string[]> },
+): Promise<KernErgebnis<{ status: "geaendert" } | { status: "herausgenommen"; spieler: { id: string; ohneTeam: boolean; schnuppernBeendet: boolean }[] }>> {
+  if (!istUuid(e.teamId)) return teamNichtGefunden();
+  const { data, error } = await supabase.rpc("verein_spieler_gemeinsam_herausnehmen", { p_team: e.teamId, p_teams: e.teams });
+  if (error) return teamFehler(error);
+  const r = data as { status: "geaendert" } | { status: "herausgenommen"; spieler: { id: string; ohne_team: boolean; schnuppern_beendet: boolean }[] };
+  if (r.status === "geaendert") return ok({ status: "geaendert" });
+  return ok({ status: "herausgenommen", spieler: r.spieler.map((s) => ({ id: s.id, ohneTeam: !!s.ohne_team, schnuppernBeendet: !!s.schnuppern_beendet })) });
+}
+
 // ── Spielerbestand der Verwaltung (Story #582) ──────────────────────────────
 //
 // Erfassen ohne Team, ändern, löschen und den privaten Link abrufen bzw.
 // erneuern — für jede Spieler:in des Vereins, ohne Mitgliedschaft in ihren
-// Teams. Wie oben: nur `verein_*`-RPCs, nur in der Anwendung, kein KI-Werkzeug.
+// Teams. Wie oben: nur `verein_*`-RPCs.
 // Wer ohne Recht, für eine unbekannte, fremde oder gelöschte Spieler:in fragt,
 // erfährt dasselbe: `SPIELER_NICHT_GEFUNDEN` am Feld `spieler_id`.
 
@@ -823,8 +839,7 @@ export async function holeSpielerLinkImVerein(
 
 /** Den aktuellen Link als zugestellt markieren oder die Markierung
  *  zurücknehmen (#657 AK 2), für jede Spieler:in des Vereins, auch ohne Team.
- *  Ein abgeholter Link bleibt abgeholt (`geaendert: false`, kein Fehler). Nur
- *  in der Anwendung, nie im KI-Weg. */
+ *  Ein abgeholter Link bleibt abgeholt (`geaendert: false`, kein Fehler). */
 export async function setzeLinkZugestelltImVerein(
   supabase: SupabaseClient,
   _userId: string,

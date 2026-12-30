@@ -88,7 +88,57 @@ import {
 } from "@/lib/mcp/werkzeuge/kader";
 import { schnuppertrainingAbrufen, schnuppertrainingFestlegen, spielerSchnuppernSetzen } from "@/lib/mcp/werkzeuge/probe";
 import { teamInfosAbrufen, teamInfosFestlegen } from "@/lib/mcp/werkzeuge/team-infos";
+import { vereinAbrufen, vereinSpielerSuchen } from "@/lib/mcp/werkzeuge/verein";
+import { vereinSpielerlistePruefen, vereinSpielerlisteUebernehmen, vereinSpielerZuordnen } from "@/lib/mcp/werkzeuge/verein-liste";
+import {
+  vereinSpielerAufnehmen,
+  vereinSpielerAendern,
+  vereinSpielerAusTeamNehmen,
+  vereinSpielerLoeschen,
+  vereinSpielerLinkAbrufen,
+  vereinSpielerLinkErneuern,
+  vereinSpielerLinkZugestellt,
+} from "@/lib/mcp/werkzeuge/verein-spieler";
+import {
+  vereinTeamAnlegen,
+  vereinTeamUmbenennen,
+  vereinTeamAufloesen,
+  vereinUmbenennen,
+  vereinTrainerAufnehmen,
+  vereinVerwaltungAufnehmen,
+  vereinTrainerEntfernen,
+  vereinVerwaltungEntfernen,
+} from "@/lib/mcp/werkzeuge/verein-verwaltung";
 import { spielerTeilnahmeAbrufen, teamMeldezeitpunkteAbrufen, teamTeilnahmeAbrufen } from "@/lib/mcp/werkzeuge/teilnahme";
+import {
+  planungAbrufen,
+  planungOptionAbrufen,
+  planungOptionenVergleichen,
+} from "@/lib/mcp/werkzeuge/planung";
+import {
+  planungAnlegen,
+  planungLoeschen,
+  planungSaisonSetzen,
+  planungOptionAnlegen,
+  planungOptionUmbenennen,
+  planungOptionLoeschen,
+  planungHeutigenStandHolen,
+  planungTeamAnlegen,
+  planungTeamAendern,
+  planungKaderAnlegen,
+  planungKaderUmbenennen,
+  planungBesetzungAendern,
+  planungPlatzhalterAnlegen,
+  planungPlatzhalterAendern,
+  planungHoertAufSetzen,
+  planungEntfernen,
+} from "@/lib/mcp/werkzeuge/planung-bearbeiten";
+import {
+  planungBearbeitendeSetzen,
+  planungOptionFreigeben,
+  planungUebernahmePruefen,
+  planungOptionUebernehmen,
+} from "@/lib/mcp/werkzeuge/planung-verwaltung";
 
 /** Der vollständige Werkzeugsatz (Story #142; Epic #139 und #190 hängen ihre
  *  Werkzeuge hier an). Der Werkzeugsatz IST die Grenze eines Zugangs: das
@@ -176,6 +226,49 @@ export const WERKZEUGE = [
   spielerTeilnahmeAbrufen,
   teamTeilnahmeAbrufen,
   teamMeldezeitpunkteAbrufen,
+  vereinAbrufen,
+  vereinSpielerSuchen,
+  vereinSpielerlistePruefen,
+  vereinSpielerlisteUebernehmen,
+  vereinSpielerZuordnen,
+  vereinSpielerAufnehmen,
+  vereinSpielerAendern,
+  vereinSpielerAusTeamNehmen,
+  vereinSpielerLoeschen,
+  vereinSpielerLinkAbrufen,
+  vereinSpielerLinkErneuern,
+  vereinSpielerLinkZugestellt,
+  vereinTeamAnlegen,
+  vereinTeamUmbenennen,
+  vereinTeamAufloesen,
+  vereinUmbenennen,
+  vereinTrainerAufnehmen,
+  vereinVerwaltungAufnehmen,
+  vereinTrainerEntfernen,
+  vereinVerwaltungEntfernen,
+  planungAbrufen,
+  planungOptionAbrufen,
+  planungOptionenVergleichen,
+  planungAnlegen,
+  planungLoeschen,
+  planungSaisonSetzen,
+  planungOptionAnlegen,
+  planungOptionUmbenennen,
+  planungOptionLoeschen,
+  planungHeutigenStandHolen,
+  planungTeamAnlegen,
+  planungTeamAendern,
+  planungKaderAnlegen,
+  planungKaderUmbenennen,
+  planungBesetzungAendern,
+  planungPlatzhalterAnlegen,
+  planungPlatzhalterAendern,
+  planungHoertAufSetzen,
+  planungEntfernen,
+  planungBearbeitendeSetzen,
+  planungOptionFreigeben,
+  planungUebernahmePruefen,
+  planungOptionUebernehmen,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {

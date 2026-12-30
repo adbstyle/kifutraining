@@ -13,10 +13,10 @@
 -- Funktionstext ist `prosrc` und, für Funktionen mit SQL-Standard-Rumpf
 -- (`begin atomic … end`, dort ist `prosrc` leer), `pg_get_function_sqlbody`.
 --
--- Dazu (ab Story 3): Jede RPC `verein_*` beginnt mit nur_in_der_anwendung()
--- und weist ein KI-Token ab; seit Story 9 nachweislich auch der Import
--- verein_spieler_importieren, seit Story 11 Gründen und Löschen des Vereins
--- sowie delete_account und konto_loeschen_info.
+-- Dazu: Gründen und Löschen des Vereins sowie delete_account und
+-- konto_loeschen_info beginnen mit nur_in_der_anwendung() und weisen ein
+-- KI-Token ab. Jede andere RPC `verein_*` steht seit Epic #747 auch einem
+-- KI-Token offen und prüft als Erstes die Rechte der Person.
 --
 -- Selbsttest zuerst: vier Attrappen in `public` (plpgsql und SQL-Standard-
 -- Rumpf mit beiden Prädikatnamen, dazu je eine mit dem Team-Prädikat und dem
@@ -97,48 +97,30 @@ begin
   end if;
 end $$;
 
--- Vereinsverwaltung nie per KI (AP §4.1, Pflicht-Inventar 8): Jede RPC
--- `verein_*` mit API-Recht ruft als erste Anweisung `nur_in_der_anwendung()`
--- (Prüfung am Funktionstext), und ein KI-Token (Claim `client_id`) scheitert
--- daran tatsächlich (ein Aufruf je RPC mit Null-Argumenten; die Prüfung kommt
--- vor allem anderen).
+-- KI-Assistent im Verein (Epic #747): Nur Gründen und Löschen des Vereins
+-- bleiben der Anwendung vorbehalten; keine andere RPC `verein_*` ruft
+-- `nur_in_der_anwendung()`.
 do $$
 declare
-  f regprocedure;
-  ohne text;
+  gesperrt text;
 begin
-  select string_agg(p.oid::regprocedure::text, ', ') into ohne
+  select string_agg(p.oid::regprocedure::text, ', ' order by p.proname) into gesperrt
     from pg_catalog.pg_proc p
    where p.pronamespace = 'public'::regnamespace and p.proname like 'verein\_%'
-     and has_function_privilege('authenticated', p.oid, 'execute')
-     and p.prosrc !~ '^\s*(declare\M.*?)?\mbegin\s+perform\s+nur_in_der_anwendung\(\);';
-  if ohne is not null then
-    raise exception 'verein_*-RPCs ohne nur_in_der_anwendung() als erste Anweisung: %', ohne;
+     and p.prosrc ~ '\mnur_in_der_anwendung\M';
+  if gesperrt is distinct from 'verein_gruenden(text,boolean,text), verein_loeschen(uuid,text)' then
+    raise exception 'Für die KI gesperrt sind genau Gründen und Löschen des Vereins, gefunden: %', gesperrt;
   end if;
 end $$;
 
--- Die Abfragen erfassen die RPCs über ihren Namen; der Import (Story 9) und
--- Gründen und Löschen des Vereins (Story 11) müssen darunter sein, sonst
--- prüften sie sie still nicht.
+-- Konto löschen und seine Vorschau löschen den Verein der einzigen Person mit
+-- (Story 11): dieselbe Regel ausdrücklich, als erste Anweisung.
 do $$
 declare
   f text;
 begin
-  foreach f in array array['verein_spieler_importieren(uuid,jsonb,jsonb)', 'verein_gruenden(text,boolean,text)',
-                           'verein_loeschen(uuid,text)'] loop
-    if to_regprocedure(f) is null or not has_function_privilege('authenticated', f, 'execute') then
-      raise exception 'Ortsprüfung: % fehlt oder hat kein API-Recht', f;
-    end if;
-  end loop;
-end $$;
-
--- Konto löschen und seine Vorschau heissen nicht verein_*, löschen aber den
--- Verein der einzigen Person mit (Story 11): dieselbe Regel ausdrücklich.
-do $$
-declare
-  f text;
-begin
-  foreach f in array array['delete_account(text)', 'konto_loeschen_info()'] loop
+  foreach f in array array['verein_gruenden(text,boolean,text)', 'verein_loeschen(uuid,text)',
+                           'delete_account(text)', 'konto_loeschen_info()'] loop
     if to_regprocedure(f) is null or not has_function_privilege('authenticated', f, 'execute')
        or (select prosrc from pg_catalog.pg_proc where oid = to_regprocedure(f))
           !~ '^\s*(declare\M.*?)?\mbegin\s+perform\s+nur_in_der_anwendung\(\);' then
@@ -151,6 +133,9 @@ select set_config('request.jwt.claims',
          jsonb_build_object('sub', gen_random_uuid(), 'role', 'authenticated', 'client_id', 'ki-client')::text, true)
        is not null as ortspruefung_ki_claims \gset
 set local role authenticated;
+-- Mit KI-Token, ohne jedes Recht und mit Null-Argumenten: Die vier gesperrten
+-- melden NUR_IN_DER_ANWENDUNG, jede andere RPC `verein_*` scheitert an der
+-- Rechteprüfung der Person - nie läuft eine durch.
 do $$
 declare
   r record;
@@ -160,6 +145,7 @@ begin
   for r in select p.oid::regprocedure as f, p.proname, p.pronargs
              from pg_catalog.pg_proc p
             where p.pronamespace = 'public'::regnamespace and p.proname like 'verein\_%'
+              and p.proname not in ('verein_gruenden', 'verein_loeschen')
               and has_function_privilege('authenticated', p.oid, 'execute') loop
     aufruf := format('select %I(%s)', r.proname, (select string_agg('null', ', ') from generate_series(1, r.pronargs)));
     meldung := null;
@@ -168,8 +154,8 @@ begin
     exception when others then
       meldung := sqlerrm;
     end;
-    if position('NUR_IN_DER_ANWENDUNG' in coalesce(meldung, '')) = 0 then
-      raise exception '% mit KI-Token: erwartet NUR_IN_DER_ANWENDUNG, bekommen: %', r.f, coalesce(meldung, 'kein Fehler');
+    if coalesce(meldung, '') !~ '((VEREIN|SPIELER|PLANUNG)_NICHT_GEFUNDEN|PLANUNG_UEBERHOLT)' then
+      raise exception '% mit KI-Token ohne Recht: erwartet «nicht gefunden», bekommen: %', r.f, coalesce(meldung, 'kein Fehler');
     end if;
   end loop;
 end $$;
@@ -178,7 +164,8 @@ declare
   aufruf text;
   meldung text;
 begin
-  foreach aufruf in array array['select delete_account(null)', 'select konto_loeschen_info()'] loop
+  foreach aufruf in array array['select verein_gruenden(null, null, null)', 'select verein_loeschen(null, null)',
+                                'select delete_account(null)', 'select konto_loeschen_info()'] loop
     meldung := null;
     begin
       execute aufruf;

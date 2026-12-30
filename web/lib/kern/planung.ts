@@ -15,10 +15,10 @@ import {
 } from "@/lib/planung";
 
 /**
- * Die Kaderplanung des Vereins (Epic #731). Wie der übrige Verein-Ort nur in
- * der Anwendung und nur über RPCs (`verein_planung_*`): Sie prüfen die Rolle
- * und halten die Vereinssperre. Kein KI-Werkzeug ruft diese Funktionen
- * (#733 OoS 3, Wächter in `check:kern`).
+ * Die Kaderplanung des Vereins (Epic #731), nur über RPCs (`verein_planung_*`):
+ * Sie prüfen die Rolle und halten die Vereinssperre. Aufrufer sind die Actions
+ * der Anwendung und die Planungs-Werkzeuge des KI-Assistenten (Epic #747;
+ * Wächter in `check:planung`).
  */
 
 /** Feld eines Fehlers, nach dem die offene Seite überholt ist und neu lädt. */
@@ -100,6 +100,9 @@ export const aenderePlatzhalter = (s: SupabaseClient, vereinId: string, k: strin
   rufe(s, "verein_planung_platzhalter_aendern", { p_verein: vereinId, p_schluessel: k, p_bezeichnung: bezeichnung, p_jahrgang: jahrgang });
 export const entfernePlatzhalter = (s: SupabaseClient, vereinId: string, k: string) =>
   rufe(s, "verein_planung_platzhalter_entfernen", { p_verein: vereinId, p_schluessel: k });
+/** Geplante Teams, Kader und Platzhalter gemeinsam entfernen, alles oder nichts (#756). */
+export const entferneGeplantes = (s: SupabaseClient, vereinId: string, a: { teams: string[]; kader: string[]; platzhalter: string[] }) =>
+  rufe(s, "verein_planung_entfernen", { p_verein: vereinId, p_teams: a.teams, p_kader: a.kader, p_platzhalter: a.platzhalter });
 export const setzeHoertAuf = (s: SupabaseClient, vereinId: string, k: string, hoertAuf: boolean) =>
   rufe(s, "verein_planung_hoert_auf", { p_verein: vereinId, p_schluessel: k, p_hoert_auf: hoertAuf });
 

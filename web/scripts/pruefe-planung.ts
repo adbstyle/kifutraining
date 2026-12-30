@@ -247,23 +247,15 @@ const quelldateien = (ordner: string): string[] =>
     const p = join(ordner, e.name);
     return e.isDirectory() ? quelldateien(p) : /\.tsx?$/.test(e.name) ? [p] : [];
   });
-pruefe("Die Planung gehört zum Bereich «Verein»: nichts davon im KI-Weg oder am Team-Ort (AP §4)", () => {
+pruefe("Die Planung gehört zum Bereich «Verein»: nichts davon am Team-Ort, im KI-Weg nur in den Planungs-Werkzeugen (AP §4, #747)", () => {
   const treffer = ["lib/mcp", "components/team", "app/(app)/team"]
     .flatMap((o) => quelldateien(join(WEB, o)))
+    .filter((d) => !/lib\/mcp\/werkzeuge\/planung(-\w+)?\.ts$/.test(d) || /verein_planung/.test(readFileSync(d, "utf8")))
     .filter((d) => /verein_planung|(kern|actions)\/planung["']/.test(readFileSync(d, "utf8")))
     .map((d) => relative(WEB, d));
   assert.deepEqual(treffer, []);
   const kerne = quelldateien(join(WEB, "lib/kern")).filter((d) => !d.endsWith("kern/planung.ts") && /verein_planung|kern\/planung["']/.test(readFileSync(d, "utf8")));
   assert.deepEqual(kerne, []);
 });
-pruefe("Jede API-Funktion der Planung beginnt mit nur_in_der_anwendung()", () => {
-  const namen = [...SQL.matchAll(/create function (?:public\.)?(verein_planung_\w+)\(/g)].map((m) => m[1]);
-  assert.ok(namen.length >= 20, `nur ${namen.length} gefunden`);
-  for (const n of namen) {
-    const erste = funktion(n).replace(/--.*$/gm, "").match(/\bbegin\s+([^;]+);/)?.[1];
-    assert.match(erste ?? "", /^perform (public\.)?nur_in_der_anwendung\(\)$/, n);
-  }
-});
-
 console.log(`\n${gelaufen} Prüfungen bestanden${gescheitert ? `, ${gescheitert} gescheitert` : ""}.`);
 if (gescheitert) process.exit(1);

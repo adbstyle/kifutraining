@@ -1,6 +1,6 @@
 # Konto und Zugang
 
-Stand 2026-12-23 (Release 1.57.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
+Stand 2026-12-30 (Release 1.59.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
 
 ## Registrieren und Anmelden
 
@@ -305,9 +305,9 @@ fremdes Training lässt sich nicht löschen.
 Auch in den eigenen Teams arbeitet der Assistent. Er nennt die Teams, in denen man Mitglied ist,
 mit Namen, Mitgliederzahl und dem Namen ihres Vereins. Gehört man keinem Team an, ist die Liste
 leer, und er erfährt warum: Teams, Spielerlisten und Kalender stehen nur Mitgliedern eines Teams
-offen; der Vereinsverwaltung sagt er dazu, wie sie sich in der Anwendung selbst in ein Team
-aufnimmt. Er nennt die Mitglieder eines Teams mit ihrem Anzeigenamen und einer
-Kennung — nie mit der E-Mail-Adresse —, wobei er erfährt, welches davon man selbst ist. Er sucht
+offen; der Vereinsverwaltung sagt er dazu, wie sie sich selbst in ein Team
+aufnimmt. Er nennt die Mitglieder eines Teams mit Anzeigename, E-Mail-Adresse und einer
+Kennung, wie die Mitgliederliste in der Anwendung, wobei er erfährt, welches davon man selbst ist. Er sucht
 im Trainingsbestand eines Teams wie im eigenen — Termin-Trainings stehen nicht darin, die nennt
 der Kalender —; ein älteres Bestands-Training, das einem Termin zugeordnet ist, nennt dabei
 diesen Termin samt Zeit, Ort, Trainer:innen, Feldern und erwarteter Spielerzahl. Ein Training legt er auf Wunsch
@@ -384,15 +384,15 @@ Auch die Spielerliste eines Teams führt der Assistent nach den Regeln des
 J+S-Nummer und den Stand des privaten Links jeder Spieler:in — „abgeholt", „zugestellt" oder „offen" —, dazu den Verein des Teams, je
 Spieler:in die Namen ihrer weiteren Teams und ob nach dem letzten bekannten Stand mindestens ein
 Gerät Mitteilungen aufs Mobile für sie eingeschaltet hat — nur ja oder nein, ohne Zusicherung, dass
-sie ankommen; Geräte und Adressen erfährt er nie, und neu zustimmen muss dafür niemand; die Liste des ganzen Vereins liest er nicht. Er nimmt
+sie ankommen; Geräte und Adressen erfährt er nie, und neu zustimmen muss dafür niemand. Er nimmt
 Spieler:innen auf und ändert sie. Mit „spieler_aus_team_nehmen" nimmt er eine Spieler:in aus einem
 der eigenen Teams, aber erst nach einer Rückfrage: Der erste Aufruf ändert nichts und liefert
 dieselben Sätze wie die Bestätigung in der Anwendung — sie bleibt samt Link im Verein und in ihren
 weiteren Teams, was im Team verfällt, beim letzten Team, dass sie danach keinem Team mehr
-angehört —, beim letzten der eigenen Teams mit ihr dazu, dass sie danach über den Assistenten
+angehört —, beim letzten der eigenen Teams mit ihr dazu, dass sie danach über die Werkzeuge des Teams
 nicht mehr erreichbar ist; erst der zweite Aufruf nimmt sie heraus. Hat sich die Lage inzwischen
-geändert, geschieht nichts, und er fragt neu. Löschen kann er keine Spieler:in; das macht nur die
-Vereinsverwaltung in der Anwendung. Beim ersten Aufnehmen erfährt er, wie viele anstehende Termine ihre erwartete Zahl
+geändert, geschieht nichts, und er fragt neu. Löschen kann eine Spieler:in nur die
+Vereinsverwaltung. Beim ersten Aufnehmen erfährt er, wie viele anstehende Termine ihre erwartete Zahl
 verloren. Jeder Termin, den er nennt, trägt neben der erwarteten Zahl die Spielerzahl, mit der
 geplant wird, samt Quelle: aus der Spielerliste mit den Angemeldeten — ab Beginn den Anwesenden
 — und allen auf der Liste, erwartet oder unbekannt — unbekannt auch an einem ausgefallenen
@@ -431,7 +431,7 @@ ihrer Zahl, und er muss das Einschalten ausdrücklich bestätigen. In der Spiele
 schnuppernder Spieler:in die Anzahl, wie viele Schnuppertrainings sie besucht hat, für wie viele
 sie angemeldet ist und wie viele über den Link noch möglich sind, am Termin, wer schnuppert.
 Meldet er eine schnuppernde Spieler:in über die Anzahl hinaus an, erhält er denselben Hinweis wie
-die Oberfläche. Zum Schnuppern einem Team zuordnen kann er niemanden.
+die Oberfläche. Zum Schnuppern einem Team zuordnen kann er eine Spieler:in nur für die Vereinsverwaltung.
 
 Die Infos zum Team (siehe [Team-Bereich](team-bereich.md#infos-zum-team)) liest der Assistent mit
 „team_infos_abrufen" samt dem Tag der letzten Textänderung und verfasst, ändert oder entfernt sie
@@ -474,7 +474,8 @@ Spielerzahl eines Termins passt, beurteilt der Assistent aus diesen Angaben selb
 Es gelten dieselben Regeln wie in der Anwendung, und abgewiesen wird mit denselben Sätzen.
 Nachfragen muss der Assistent meist nicht: Er entfernt, ersetzt, löst und lässt ausfallen ohne
 Bestätigung, ebenso entfernt er Kader und erneuert die Abholadresse. Ausgenommen sind das
-Herausnehmen von Spieler:innen und das Erneuern eines privaten Links (siehe oben) und Änderungen und Entfernungen einer Serie für folgende oder alle Termine, die vergangene Termine
+Herausnehmen von Spieler:innen und das Erneuern eines privaten Links (siehe oben), Folgenreiches im
+Verein und in der Kaderplanung (siehe unten) und Änderungen und Entfernungen einer Serie für folgende oder alle Termine, die vergangene Termine
 erfassen oder entfallen lassen: Die führt die Anwendung erst aus, wenn der Aufruf das ausdrücklich
 bestätigt, und nennt vorher, wie viele vergangene Termine es trifft. Ebenso verlangt sie eine
 Bestätigung, wenn eine Änderung von Datum oder Beginn Abmeldungen verfallen lässt — am einzelnen
@@ -497,12 +498,50 @@ mit ihnen gelöscht wurde oder im Bestand blieb, welches Termin-Training beim Zu
 welches Training ein ersetztes oder gelöstes war und ob es gelöscht wurde und, falls eine
 gescheiterte Kopie nicht ganz aufgeräumt werden konnte, was davon stehen blieb. Ein Team, in dem man
 nicht Mitglied ist, gilt als nicht gefunden. Kalender-Abos — die der Mitglieder wie die am privaten
-Link einer Spieler:in — holt, zeigt und widerruft der Assistent nicht. Verwalten kann er weder Teams
-noch den Verein, auch nicht für eine Person der Vereinsverwaltung: Teams anlegen, umbenennen und
-auflösen, Personen aufnehmen oder entfernen, Spieler:innen Teams zuordnen, aus dem Verein löschen
-oder importieren und den Verein gründen, umbenennen oder löschen geht nur in der Anwendung. Damit legt
+Link einer Spieler:in — holt, zeigt und widerruft der Assistent nicht. Damit legt
 der Assistent Trainings beider Altersstufen an und führt sie samt dem Kalender der Teams weitgehend
 wie die Anwendung; was ihm fehlt, steht unter den bekannten Grenzen.
+
+Der Assistent handelt auch im Bereich „Verein", genau so weit, wie die Person es im Moment des
+Aufrufs in der Anwendung darf (siehe [Verein](verein.md)). Jede Person eines Vereins erfährt den
+Vereinsnamen, die Anzeigenamen der Vereinsverwaltung, alle Teams und über „verein_spieler_suchen"
+alle Spieler:innen des Vereins mit Jahrgang und Teams. Eine Person der Vereinsverwaltung erfährt
+dazu, was der Bereich „Verein" ihr zeigt: J+S-Nummern, Stand der privaten Links, Schnuppertraining,
+die E-Mail-Adressen der Trainer:innen und der Verwaltung, die Zahlen des Vereins und den Stand der
+Vereinbarung zur Auftragsbearbeitung. Sie führt darüber den Verein: ihn umbenennen, Teams anlegen,
+umbenennen und auflösen, Spieler:innen aufnehmen, ändern, Teams zuordnen, aus Teams nehmen und
+löschen, ihre privaten Links holen, erneuern und als zugestellt markieren sowie Personen in Teams
+und in die Vereinsverwaltung aufnehmen und daraus entfernen, auch sich selbst. Termine, Trainings
+und Kader eines Teams erreicht der Assistent weiterhin nur, wenn die Person dort Trainer:in ist. Den
+Verein gründen und löschen geht nur in der Anwendung.
+
+Eine ganze Spielerliste, die der Assistent aus einer Unterlage gelesen hat, prüft er zuerst
+(„verein_spielerliste_pruefen"): Er erfährt wie beim Import aus einer Datei, wer neu ist, wer schon
+geführt wird, wo sich die J+S-Nummer ändert und was ausgelassen wird, und dazu, was der Import nicht
+sagt: welche Neuen einer bestehenden Spieler:in mit gleichem Jahrgang ähnlich geschrieben sind. Für
+jede davon legt die Person fest, ob dieselbe gemeint ist; erst dann lässt sich die Liste als Ganzes
+übernehmen. Denselben Hinweis gibt es beim Aufnehmen einer einzelnen Spieler:in. Hat sich das
+Ergebnis seit der Prüfung geändert, wird nichts übernommen, und der Assistent erhält das neue.
+
+Folgenreiches führt der Assistent im Bereich „Verein" und in der Kaderplanung erst nach einer
+Bestätigung aus: Der erste Aufruf ändert nichts und nennt die Folgen mit dem Auftrag, sie der Person
+vorzulegen; erst der zweite, mit dem Kennzeichen aus der Antwort, führt aus. Haben sich die Folgen
+inzwischen geändert, geschieht nichts, und er erhält die neuen. Das gilt für das Herausnehmen aus
+einem Team (eine Bestätigung für alle Genannten), das Löschen einer Spieler:in und das Erneuern
+ihres Links (je einzeln), das Auflösen eines Teams (mit der Zahl der Trainings, Termine, Spiele,
+Kader und Zuordnungen, ohne Eintippen des Namens), das Aufnehmen und Entfernen von Personen und in
+der Planung für das Entfernen, Löschen, Freigeben und Übernehmen. Ob der Assistent die Person
+wirklich fragt, kann die Anwendung nicht prüfen.
+
+Die [Kaderplanung](kaderplanung.md) liest der Assistent, soweit die Person sie sieht, und vergleicht
+zwei Optionen. Wer nur freigegebene Optionen sieht und keine hat, erfährt nicht, ob es eine Planung
+gibt. Vereinsverwaltung und Bearbeitende bauen über ihn Optionen auf: Teams, Kader und Reihenfolge,
+eine oder mehrere Personen gemeinsam zuteilen, verschieben und herausnehmen, nicht erfasste
+Spieler:innen und gesuchte Trainer:innen, „hört auf", Saison. Nur die Vereinsverwaltung beginnt und
+löscht die Planung, bestimmt Bearbeitende, gibt Optionen frei und übernimmt eine. Vor dem Übernehmen
+erfährt der Assistent dieselben Hindernisse und Folgen wie die Seite „Option übernehmen" und dazu,
+wer bleibt; nach einem Verbindungsabbruch zeigt dieselbe Prüfung, ob die Option übernommen ist.
+Einen Vorschlag für eine Einteilung macht KiFu nicht.
 
 Verbunden wird in zwei Schritten. Zuerst trägt man die Adresse `https://ki-fu.ch/api/mcp` in
 den Assistenten ein; der Reiter „Verbindungen" im Konto nennt sie unter „KI-Assistenten" ebenfalls
@@ -526,8 +565,8 @@ entfernen, ihnen als Kopie Trainings aus dem Team oder deine persönlichen Train
 wieder lösen, Trainer:innen einladen, ausladen, absagen und wieder zusagen und bestimmen, wer
 verantwortlich ist, Ausfälle festhalten und zurücknehmen sowie die Termine eines Zeitraums
 abrufen; bei neuen Spielen, Ausfällen und ihrer Rücknahme, Verlegungen und beim Entfernen jeweils
-entscheiden, ob die Spielervertretungen am privaten Link benachrichtigt werden"; „die Anzeigenamen der Mitglieder deiner Teams lesen (ohne
-E-Mail-Adressen)"; „die Spielerliste deiner Teams (Vorname, Nachname, Jahrgang, J+S-Nummer) einsehen
+entscheiden, ob die Spielervertretungen am privaten Link benachrichtigt werden"; „die Anzeigenamen und E-Mail-Adressen der
+Mitglieder deiner Teams lesen"; „die Spielerliste deiner Teams (Vorname, Nachname, Jahrgang, J+S-Nummer) einsehen
 und führen, dazu den Verein deiner Teams und die Namen weiterer Teams einer Spieler:in sehen,
 Spieler:innen aus einem deiner Teams nehmen (sie bleiben im Verein), Kader anlegen, umbenennen und
 entfernen und ihnen Spieler:innen zuteilen, Spieler:innen ins Schnuppertraining nehmen und die
@@ -538,17 +577,30 @@ Beginn eines Trainings oder Spiels nachtragen, wer nicht oder doch erschienen is
 sehen, wie oft sie in einem Zeitraum an Trainings und Spielen da war und aus welchem Grund nicht,
 das für alle Spieler:innen eines Teams vergleichen und sehen, wie früh vor Beginn sie sich ab- und
 anmelden, den privaten Link einer Spieler:in holen, erneuern und als zugestellt markieren, die Selbstabholung ein- und ausschalten, die Abholadresse holen
-und erneuern und sehen, welche Links abgeholt oder zugestellt sind". Nie erreichbar sind „deine Favoriten", „die
-Verwaltung deiner Teams und deines Vereins (Verein gründen, umbenennen und löschen, Teams anlegen,
-umbenennen und auflösen, Personen in Teams oder in die Vereinsverwaltung aufnehmen oder daraus
-entfernen, Spieler:innen Teams zuordnen, Spieler:innen aus dem Verein löschen und Spielerlisten
-importieren)" und „dein Konto selbst (Anzeigename, Passwort, Löschen)". Kommt eine dieser
-Fähigkeiten dazu, muss man nicht erneut zustimmen; auch wer seinen Zugang erlaubt hat, bevor der
+und erneuern und sehen, welche Links abgeholt oder zugestellt sind"; „deinen Verein mit seinen
+Teams, den Anzeigenamen der Vereinsverwaltung und allen Spieler:innen des Vereins (Vorname,
+Nachname, Jahrgang, Teams) einsehen; gehörst du der Vereinsverwaltung an, dazu von allen
+Spieler:innen J+S-Nummer, privaten Link und Schnuppertraining, die Anzeigenamen und E-Mail-Adressen
+aller Trainer:innen und der Vereinsverwaltung, die Zahlen des Vereins und seine Zustimmung zur
+Vereinbarung zur Auftragsbearbeitung"; „gehörst du der Vereinsverwaltung an, den Verein verwalten:
+ihn umbenennen, Teams anlegen, umbenennen und auflösen, ganze Spielerlisten übernehmen,
+Spieler:innen aufnehmen, ändern, Teams zuordnen, aus Teams nehmen und aus dem Verein löschen, ihre
+privaten Links holen, erneuern und als zugestellt markieren sowie Personen in Teams und in die
+Vereinsverwaltung aufnehmen und daraus entfernen"; „die Kaderplanung deines Vereins einsehen, soweit
+du sie in KiFu siehst (geplante Teams mit ihren Spieler:innen, Trainer:innen und Platzhaltern sowie
+wer aufhört), und je nach Recht bearbeiten, Bearbeitende bestimmen, Optionen freigeben und
+übernehmen oder die Planung löschen". Nie erreichbar sind „deine Favoriten", „einen Verein gründen
+oder löschen"
+und „dein Konto selbst (Anzeigename, Passwort, Löschen)". Dazu steht dort: „Der Assistent darf immer
+nur, was du in KiFu gerade selbst darfst. Erhältst du später weitere Rechte, etwa in der
+Vereinsverwaltung, gelten sie auch für ihn. Kommen
+Fähigkeiten dazu, musst du nicht erneut zustimmen." Kommt eine dieser Fähigkeiten dazu, muss man nicht
+erneut zustimmen; auch wer seinen Zugang erlaubt hat, bevor der
 Kalender, Platz, Spielerzahl und Treffpunkt der Termine, die Spielerliste samt Abmeldungen, Links und
 Selbstabholung, die Kader, die Spiele, das Schnuppertraining (früher Probetraining), der Verein
 mit den weiteren Teams einer Spieler:in, die Infos zum Team, das Benachrichtigen der
-Spielervertretungen, das Markieren zugestellter Links oder die Teilnahme samt Meldezeitpunkten
-dazukamen, führt ihn ohne neue Zustimmung. Weil jeder Assistent seinen Namen selbst angibt, warnt
+Spielervertretungen, das Markieren zugestellter Links, die Teilnahme samt Meldezeitpunkten, die
+E-Mail-Adressen der Mitglieder oder Verein und Kaderplanung dazukamen, führt ihn ohne neue Zustimmung. Weil jeder Assistent seinen Namen selbst angibt, warnt
 die Seite, nur zu erlauben, wenn man das Verbinden eben selbst gestartet hat.
 
 Beim Erlauben kann man dem Zugang einen eigenen Namen geben, etwa „Claude auf dem Laptop",
@@ -717,8 +769,8 @@ in der Anwendung selbst erscheinen diese Mängel nirgends. Fotos lädt er nicht 
 einzelne Übung kopiert oder verschiebt er nicht von einer Variante in eine andere. Anders als
 der Dialog der Anwendung erzwingt der Weg über den Assistenten beim Anlegen der zweiten Variante
 keinen neuen Namen für die bisherige. Die Reihenfolge
-der Gruppen untereinander ändert er nicht. Die Favoriten erreicht er nicht, Teams und den Verein verwaltet er nicht, Spieler:innen
-löscht oder importiert er nicht, Spieler:innen ohne Team und die Vereinsliste erreicht er nicht, und Kalender-Abos holt oder widerruft er nicht. Eine Übung überführt er nicht in die andere Altersstufe, und die Altersstufe eines Trainings wechselt er so
+der Gruppen untereinander ändert er nicht. Die Favoriten erreicht er nicht, einen Verein gründet oder löscht er nicht, Dateien nimmt die
+Anwendung von ihm nicht entgegen, und Kalender-Abos holt oder widerruft er nicht. Eine Übung überführt er nicht in die andere Altersstufe, und die Altersstufe eines Trainings wechselt er so
 wenig wie die Anwendung. Für den Juniorenfussball gibt es keinen kuratierten Übungsbestand; ein
 Block, zu dem der sichtbare Bestand nichts führt, bleibt leer und wird gemeldet. Die
 Zeitrichtwerte erzwingt die Anwendung weder beim Speichern noch beim In-die-Community-Stellen. Was im

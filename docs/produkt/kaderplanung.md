@@ -159,6 +159,9 @@ Bricht die Verbindung beim Übernehmen ab, sagt die Seite, dass der Ausgang offe
 neu, sobald der Server wieder antwortet, und meldet dann, ob die Option übernommen ist. Die
 Planung bleibt danach bestehen, und eine Option lässt sich auch mehrmals übernehmen.
 
+Mit denselben Rechten lässt sich die Planung auch über einen verbundenen KI-Assistenten führen (siehe
+[Konto und Zugang](konto-und-zugang.md)).
+
 ## Bekannte Grenzen
 
 Übernehmen lässt sich nicht rückgängig machen und nicht auf einen späteren Tag legen, und niemand wird
@@ -167,6 +170,5 @@ Freigabe gilt immer für alle Trainer:innen des Vereins. Ein freier Eintrag wird
 erfasste Person ersetzt: Man teilt sie zu und entfernt den Eintrag. Eingrenzen nach Geschlecht gibt es
 nicht. Jahrgänge einzelner Teams lassen sich nicht abweichend von der Einteilung des SFV festlegen;
 veröffentlicht der SFV für eine neue Saison eine andere Einteilung, kennt KiFu sie erst nach einer
-Anpassung. Zwei Optionen lassen sich nicht zusammenführen, und ein verbundener KI-Assistent sieht die
-Planung nicht. Was andere gleichzeitig ändern, erscheint kurz nach der eigenen nächsten Änderung oder
-beim Neuladen.
+Anpassung. Zwei Optionen lassen sich nicht zusammenführen. Was andere gleichzeitig ändern,
+erscheint kurz nach der eigenen nächsten Änderung oder beim Neuladen.
