@@ -649,7 +649,7 @@ Wie das Löschen ausgeht, hängt von der Lage im Verein ab; der Dialog kennt dre
 - **Einzige Person.** Gehört ausser einem selbst niemand dem Verein an, weder in der
   Verwaltung noch in einem seiner Teams, geht der Verein mit dem Konto. Der Dialog „Konto und Verein löschen"
   zählt auf, was mit dem Verein gelöscht wird — die Teams mit Terminen und Team-Trainings, die
-  Spieler:innen samt Links, Abos und Abholadressen, je mit Anzahl —, sagt, dass sich das nicht
+  Spieler:innen samt Links, Abos und Abholadressen, je mit Anzahl, und die Kaderplanung —, sagt, dass sich das nicht
   rückgängig machen lässt, und verlangt den Vereinsnamen, genau mit Gross- und Kleinschreibung,
   bevor „Konto und Verein löschen" frei wird (siehe [Verein](verein.md#verein-löschen)).
 

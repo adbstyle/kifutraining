@@ -92,18 +92,12 @@ export function VereinLoeschen({
           ausfuehren();
         }}
       >
-        {folgen.geloescht.length > 0 ? (
-          <>
-            <p>{VEREIN_LOESCHEN_TEXT.einleitung}</p>
-            <ul className="list-disc space-y-1 pl-5">
-              {folgen.geloescht.map((zeile) => (
-                <li key={zeile}>{zeile}</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p>{VEREIN_LOESCHEN_TEXT.leer}</p>
-        )}
+        <p>{VEREIN_LOESCHEN_TEXT.einleitung}</p>
+        <ul className="list-disc space-y-1 pl-5">
+          {folgen.geloescht.map((zeile) => (
+            <li key={zeile}>{zeile}</li>
+          ))}
+        </ul>
         <p>{folgen.personen}</p>
         <p className="font-medium text-on-surface">{VEREIN_LOESCHEN_TEXT.endgueltig}</p>
         <NamenBestaetigen

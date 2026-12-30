@@ -414,12 +414,12 @@ Verwaltung gibt es keine Obergrenze.
 
 Löschen kann jede Person der Verwaltung, in der Gefahrenzone unter Verein › Verwaltung. Die
 Gefahrenzone sagt vorab, dass Austreten nur die eigene Person betrifft, Löschen aber alle Teams und
-alle Spieler:innen samt Links und Abos entfernt und alle Personen zu Konten ohne Verein werden, die
+alle Spieler:innen samt Links und Abos und die Kaderplanung entfernt und alle Personen zu Konten ohne Verein werden, die
 ihre eigenen Übungen und Trainings behalten.
 
 Die Bestätigung zählt auf, was unwiderruflich verschwindet — die Teams mit Terminen und
 Team-Trainings und die Spieler:innen samt Links, Abos und Abholadressen, je mit Anzahl, bei den
-Spieler:innen auch, wie viele davon ohne Team sind; ohne beides sagt sie das —, nennt, wie viele
+Spieler:innen auch, wie viele davon ohne Team sind, und immer die Kaderplanung, falls es eine gibt —, nennt, wie viele
 Personen zu Konten ohne Verein werden, und dass sich das nicht rückgängig machen lässt. Freigegeben
 wird der Knopf erst, wenn der Vereinsname genau eingegeben ist, mit Gross- und Kleinschreibung;
 Leerzeichen am Rand zählen nicht. Hat jemand den Verein inzwischen umbenannt, löscht die Anwendung
