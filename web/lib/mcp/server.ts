@@ -133,6 +133,12 @@ import {
   planungHoertAufSetzen,
   planungEntfernen,
 } from "@/lib/mcp/werkzeuge/planung-bearbeiten";
+import {
+  planungBearbeitendeSetzen,
+  planungOptionFreigeben,
+  planungUebernahmePruefen,
+  planungOptionUebernehmen,
+} from "@/lib/mcp/werkzeuge/planung-verwaltung";
 
 /** Der vollständige Werkzeugsatz (Story #142; Epic #139 und #190 hängen ihre
  *  Werkzeuge hier an). Der Werkzeugsatz IST die Grenze eines Zugangs: das
@@ -259,6 +265,10 @@ export const WERKZEUGE = [
   planungPlatzhalterAendern,
   planungHoertAufSetzen,
   planungEntfernen,
+  planungBearbeitendeSetzen,
+  planungOptionFreigeben,
+  planungUebernahmePruefen,
+  planungOptionUebernehmen,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {

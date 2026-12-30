@@ -10,7 +10,7 @@
 // Variablen SUPABASE_URL, SUPABASE_ANON_KEY und SUPABASE_SERVICE_ROLE_KEY
 // kommen aus der Umgebung. Legt eigene Vereine und Konten an und räumt sie ab.
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"])
@@ -348,7 +348,211 @@ async function lauf() {
       assert.equal((await gut(v, "verein_umbenennen", { name: "KI-Verein neu" })).name, "KI-Verein neu");
     });
 
-    void randomUUID;
+    // ── Stories 6 bis 8 (#755–#757): eigener Verein mit bekannter Besetzung ───
+    const [pv, pt, pb] = await Promise.all([konto("Paula Verwaltung"), konto("Theo Trainer"), konto("Bea Bearbeitung")]);
+    const pvid = await verein("KI-Planungsverein", pv);
+    const c = await team("C", pvid);
+    const d = await team("Da", pvid);
+    for (const [team_id, user_id] of [[c, pt.id], [d, pb.id]]) assert.equal((await admin.from("team_members").insert({ team_id, user_id })).error, null);
+    const cSpieler: string[] = [];
+    for (const [vor, j] of [["Ada", 2013], ["Ben", 2013], ["Cem", 2014], ["Dea", 2014]] as const) cSpieler.push(await spieler(vor, "Test", j, null, [c], pvid));
+    const [ada, ben, cem, dea] = cSpieler.map((id) => `s:${id}`);
+    const eli = `s:${await spieler("Eli", "Test", 2016, null, [d], pvid)}`;
+    const frei = `s:${await spieler("Frei", "Test", 2015, null, [], pvid)}`;
+    type P = { person_id: string; name: string; status?: string[]; auch_geplant_in?: string[]; jahrgang_passt_nicht?: true; heute?: string[]; email?: string };
+    type T = { id: string; name: string; kategorie: string | null; jahrgaenge: number[]; spieler: P[]; trainer: P[]; kader: { id: string; name: string; person_ids: string[] }[] };
+    const lies = async (k: Konto, option_id: string) => {
+      const o = await gut(k, "planung_option_abrufen", { option_id });
+      return { ...o, team: (name: string): T => o.teams.find((x: T) => x.name === name) ?? assert.fail(`Team ${name} fehlt`) } as {
+        option: { name: string; freigegeben?: boolean }; teams: T[]; in_keinem_team: { spieler: P[]; trainer: P[] }; nicht_geplante_teams: { name: string }[]; team: (n: string) => T;
+      };
+    };
+    let optA = "";
+    const heuteStand = async () => {
+      const [ts, tm, te, ka] = await Promise.all([
+        admin.from("team_spieler").select("team_id, spieler_id").eq("verein_id", pvid).order("team_id").order("spieler_id"),
+        admin.from("team_members").select("team_id, user_id").in("team_id", [c, d]).order("user_id"),
+        admin.from("teams").select("id, name").eq("verein_id", pvid).order("id"),
+        admin.from("kader").select("id, name").in("team_id", [c, d]).order("id"),
+      ]);
+      return JSON.stringify([ts.data, tm.data, te.data, ka.data]);
+    };
+    const vorPlanung = await heuteStand();
+
+    await pruefe("#756 AK 1, 2, 9; #755 AK 1, 8: Planung beginnen, ohne freigegebene Option dieselbe Auskunft wie ohne Planung", async () => {
+      const ohnePlanung = await gut(pt, "planung_abrufen");
+      assert.equal(ohnePlanung.planung, null);
+      const leer = await gut(pv, "planung_abrufen");
+      assert.match(leer.hinweis, /planung_anlegen/);
+      await schlecht(pt, "planung_anlegen", { saison: 2027 }, "keine_rechte");
+      await schlecht(pv, "planung_anlegen", { saison: 1999 }, "regel", /Möglich sind/);
+      optA = (await gut(pv, "planung_anlegen", { saison: 2027 })).option_id;
+      await schlecht(pv, "planung_anlegen", { saison: 2027 }, "regel", "Der Verein hat schon eine Planung.");
+      assert.deepEqual(await gut(pt, "planung_abrufen"), ohnePlanung, "Trainer:innen erfahren nichts von der Planung");
+      await schlecht(pt, "planung_option_abrufen", { option_id: optA }, "nicht_gefunden", ohnePlanung.hinweis);
+      await schlecht(pt, "planung_option_anlegen", { name: "X" }, "keine_rechte");
+      const p = await gut(pv, "planung_abrufen");
+      assert.deepEqual([p.rolle, p.planung.saison, p.planung.optionen, p.planung.bearbeitende], ["verwaltung", "2027/28", [{ id: optA, name: "Option A", freigegeben: false, teams: 2 }], []]);
+      await schlecht(v, "planung_option_abrufen", { option_id: optA }, "nicht_gefunden");
+      await schlecht(ohne, "planung_abrufen", {}, "nicht_gefunden");
+    });
+
+    await pruefe("#757 AK 1; #755 AK 4, 6, 7: Bearbeitende bestimmen — sie sehen alle Optionen, aber keine Adressen", async () => {
+      await schlecht(pt, "planung_bearbeitende_setzen", { user_id: pb.id, bearbeitet: true }, "keine_rechte");
+      await schlecht(pv, "planung_bearbeitende_setzen", { user_id: t.id, bearbeitet: true }, "nicht_gefunden");
+      await schlecht(pv, "planung_bearbeitende_setzen", { user_id: pv.id, bearbeitet: true }, "regel");
+      await gut(pv, "planung_bearbeitende_setzen", { user_id: pb.id, bearbeitet: true });
+      assert.deepEqual((await gut(pv, "planung_abrufen")).planung.bearbeitende, [{ user_id: pb.id, name: "Bea Bearbeitung", email: pb.email }]);
+      const b = await gut(pb, "planung_abrufen");
+      assert.deepEqual([b.rolle, b.planung.optionen[0].freigegeben, "bearbeitende" in b.planung], ["bearbeitung", false, false]);
+      assert.ok(!JSON.stringify(await lies(pb, optA)).includes("@"));
+      assert.equal((await lies(pv, optA)).team("C").trainer[0].email, pt.email);
+      await schlecht(pb, "planung_option_freigeben", { option_id: optA, freigegeben: true }, "keine_rechte");
+      await schlecht(pb, "planung_uebernahme_pruefen", { option_id: optA }, "keine_rechte");
+      await schlecht(pb, "planung_loeschen", {}, "keine_rechte");
+    });
+
+    await pruefe("#756 AK 3, 5–7, 9; #755 AK 2, 3: Teams, Personen, Kader und Platzhalter bearbeiten", async () => {
+      const c1 = (await lies(pb, optA)).team("C");
+      const d1 = (await lies(pb, optA)).team("Da");
+      await gut(pb, "planung_team_aendern", { geplantes_team_id: c1.id, kategorie: "C" });
+      await schlecht(pb, "planung_team_aendern", { geplantes_team_id: d1.id, name: "c" }, "regel", /schon ein anderes Team/);
+      const neu = await gut(pb, "planung_team_anlegen", { option_id: optA, name: "Ea", kategorie: "E" });
+      await schlecht(pb, "planung_team_anlegen", { option_id: optA, team_id: c }, "regel", "Dieses Team ist schon in der Option.");
+      await schlecht(pb, "planung_team_anlegen", { option_id: optA }, "eingabe");
+      await gut(pb, "planung_team_aendern", { geplantes_team_id: neu.geplantes_team_id, position: 1 });
+      assert.equal((await lies(pb, optA)).teams[0].name, "Ea");
+
+      const setze = (aktion: string, personen: unknown[], mehr = {}) => ({ option_id: optA, aktion, personen, ...mehr });
+      const ids = (x: P[]) => x.map((p) => p.person_id).sort();
+      // Alle gemeinsam oder niemand.
+      await schlecht(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: frei }, { person_id: `s:${xaver}` }], { ziel_team_id: d1.id }), "nicht_gefunden");
+      assert.deepEqual(ids((await lies(pb, optA)).team("Da").spieler), [eli]);
+      await schlecht(pt, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: frei }], { ziel_team_id: d1.id }), "keine_rechte");
+      const z = await gut(pb, "planung_besetzung_aendern", setze("verschieben", [{ person_id: cem }, { person_id: frei }], { ziel_team_id: d1.id }));
+      assert.deepEqual([z.geaendert, z.personen.map((p: { teams: { name: string }[] }) => p.teams.map((x) => x.name))], [true, [["Da"], ["Da"]]]);
+      const dazu = await gut(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: eli }], { ziel_team_id: neu.geplantes_team_id }));
+      assert.deepEqual(dazu.personen[0].teams.map((x: { name: string }) => x.name), ["Ea", "Da"]);
+      assert.equal((await gut(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: eli }], { ziel_team_id: neu.geplantes_team_id }))).geaendert, false);
+      await schlecht(pb, "planung_besetzung_aendern", setze("herausnehmen", [{ person_id: eli }]), "regel", /mehreren geplanten Teams: Ea und Da/);
+      await gut(pb, "planung_besetzung_aendern", setze("herausnehmen", [{ person_id: eli, von_team_id: neu.geplantes_team_id }]));
+      const falsch = await gut(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: eli }], { ziel_team_id: c1.id }));
+      assert.deepEqual(falsch.jahrgang_passt_nicht, ["Eli Test (2016)"]);
+      const eliC = (await lies(pb, optA)).team("C").spieler.find((p) => p.person_id === eli)!;
+      assert.deepEqual([eliC.jahrgang_passt_nicht, eliC.auch_geplant_in, eliC.heute], [true, ["Da"], ["Da"]]);
+      await gut(pb, "planung_besetzung_aendern", setze("herausnehmen", [{ person_id: eli, von_team_id: c1.id }]));
+
+      const blau = (await gut(pb, "planung_kader_anlegen", { geplantes_team_id: c1.id, name: "Blau" })).kader_id;
+      const rot = (await gut(pb, "planung_kader_anlegen", { geplantes_team_id: c1.id, name: "Rot" })).kader_id;
+      await schlecht(pb, "planung_kader_anlegen", { geplantes_team_id: c1.id, name: "blau" }, "regel", /anderer Kader/);
+      await gut(pb, "planung_kader_umbenennen", { kader_id: rot, name: "Grün" });
+      await gut(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: ada }, { person_id: ben }], { ziel_team_id: c1.id, ziel_kader_id: blau }));
+      await gut(pb, "planung_besetzung_aendern", setze("verschieben", [{ person_id: ben }], { ziel_team_id: c1.id, ziel_kader_id: rot }));
+      let kader = (await lies(pb, optA)).team("C").kader;
+      assert.deepEqual(kader.map((k) => [k.name, k.person_ids]), [["Blau", [ada]], ["Grün", [ben]]]);
+      await gut(pb, "planung_besetzung_aendern", setze("aus_kader_nehmen", [{ person_id: ben, von_kader_id: rot }]));
+      kader = (await lies(pb, optA)).team("C").kader;
+      assert.deepEqual(kader[1].person_ids, []);
+      await schlecht(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: `t:${pt.id}` }], { ziel_team_id: c1.id, ziel_kader_id: blau }), "regel", /Trainer:in/);
+      const im = await lies(pb, optA);
+      assert.deepEqual(im.team("C").spieler.map((p) => p.name), ["Ada Test", "Ben Test", "Dea Test"], "aus dem Kader, nicht aus dem Team");
+
+      const s1 = (await gut(pb, "planung_platzhalter_anlegen", { art: "spieler", bezeichnung: "Neuer Goalie", jahrgang: 2013 })).person_id;
+      const t1 = (await gut(pb, "planung_platzhalter_anlegen", { art: "trainer", bezeichnung: "Trainer:in E" })).person_id;
+      await schlecht(pb, "planung_platzhalter_anlegen", { art: "trainer", bezeichnung: "X", jahrgang: 2000 }, "regel");
+      await gut(pb, "planung_platzhalter_aendern", { person_id: s1, jahrgang: 2014 });
+      await schlecht(pb, "planung_platzhalter_aendern", { person_id: ada, bezeichnung: "X" }, "nicht_gefunden");
+      await gut(pb, "planung_besetzung_aendern", setze("zuteilen", [{ person_id: s1 }], { ziel_team_id: c1.id }));
+      await gut(pb, "planung_hoert_auf_setzen", { person_id: dea, hoert_auf: true });
+      await schlecht(pb, "planung_hoert_auf_setzen", { person_id: t1, hoert_auf: true }, "regel");
+      const l = await lies(pb, optA);
+      assert.deepEqual(l.team("C").spieler.map((p) => [p.name, p.status]), [["Ada Test", undefined], ["Ben Test", undefined], ["Dea Test", ["hoert_auf"]], ["Neuer Goalie", ["nicht_erfasst"]]]);
+      assert.deepEqual(l.in_keinem_team.trainer.map((p) => [p.name, p.status]), [["Paula Verwaltung", undefined], ["Trainer:in E", ["vakant"]]]);
+    });
+
+    await pruefe("#756 AK 2, 4, 8; #755 AK 5: Optionen kopieren, vergleichen, gemeinsam entfernen und löschen — je mit Bestätigung", async () => {
+      await schlecht(pb, "planung_option_loeschen", { option_id: optA }, "regel", /letzte Option/);
+      const b = (await gut(pb, "planung_option_anlegen", { name: "Option B", von_option_id: optA })).option_id;
+      await schlecht(pb, "planung_option_anlegen", { name: "option b" }, "regel");
+      const eb = (await lies(pb, b)).team("Ea");
+      const cb = (await lies(pb, b)).team("C");
+      const gleich = await gut(pb, "planung_optionen_vergleichen", { option_a_id: optA, option_b_id: b });
+      assert.deepEqual([gleich.unterschiede, gleich.gleiche_teams], [[], ["Ea", "Da", "C"]]);
+      const args = { geplante_team_ids: [eb.id], kader_ids: [cb.kader[1].id] };
+      await schlecht(pt, "planung_entfernen", args, "keine_rechte");
+      const stand = await frage(pb, "planung_entfernen", args, /Ea aus Option B/, /Kader Grün in C \(Option B\)/);
+      await schlecht(pb, "planung_entfernen", { ...args, kader_ids: [cb.kader[0].id], stand }, "konflikt");
+      assert.equal((await gut(pb, "planung_entfernen", { ...args, stand })).entfernt.length, 2);
+      await gut(pb, "planung_besetzung_aendern", { option_id: b, aktion: "verschieben", personen: [{ person_id: ada }], ziel_team_id: (await lies(pb, b)).team("Da").id });
+      const u = await gut(pb, "planung_optionen_vergleichen", { option_a_id: optA, option_b_id: b });
+      assert.deepEqual(u.unterschiede.map((x: { team: string; nur_in: string | null; spieler: unknown }) => [x.team, x.nur_in, x.spieler]), [
+        ["Ea", "a", { nur_in_a: [], nur_in_b: [] }],
+        ["Da", null, { nur_in_a: [], nur_in_b: ["Ada Test (2013)"] }],
+        ["C", null, { nur_in_a: ["Ada Test (2013)"], nur_in_b: [] }],
+      ]);
+      await gut(pb, "planung_option_umbenennen", { option_id: b, name: "Variante" });
+      const s2 = await frage(pb, "planung_option_loeschen", { option_id: b }, /Variante löschen\?/);
+      await gut(pb, "planung_option_loeschen", { option_id: b, stand: s2 });
+      await schlecht(pb, "planung_option_abrufen", { option_id: b }, "nicht_gefunden");
+      const leer = (await gut(pb, "planung_option_anlegen", { name: "Leer", team_ids: [] })).option_id;
+      assert.equal((await gut(pb, "planung_heutigen_stand_holen", { option_id: leer })).teams, 2);
+      await schlecht(pb, "planung_heutigen_stand_holen", { option_id: leer }, "regel");
+      const s3 = await frage(pb, "planung_option_loeschen", { option_id: leer });
+      await gut(pb, "planung_option_loeschen", { option_id: leer, stand: s3 });
+      assert.equal((await gut(pb, "planung_saison_setzen", { saison: 2028 })).saison, "2028/29");
+      await gut(pb, "planung_saison_setzen", { saison: 2027 });
+      assert.equal(await heuteStand(), vorPlanung, "PC 1: das Bearbeiten ändert nichts an den heutigen Teams");
+    });
+
+    await pruefe("#757 AK 2, 3; #755 AK 1: freigeben nur mit Bestätigung, zurücknehmen ohne", async () => {
+      const args = { option_id: optA, freigegeben: true };
+      const stand = await frage(pv, "planung_option_freigeben", args, /Option A freigeben\?/, /alle Trainer:innen des Vereins/, /wer im Verein aufhört/);
+      assert.equal((await gut(pt, "planung_abrufen")).planung, null);
+      await gut(pv, "planung_option_freigeben", { ...args, stand });
+      const o = await gut(pt, "planung_abrufen");
+      assert.deepEqual([o.rolle, o.planung.optionen], ["ansicht", [{ id: optA, name: "Option A", teams: 3 }]]);
+      assert.ok(!JSON.stringify(await lies(pt, optA)).includes("@"));
+      await schlecht(pt, "planung_option_umbenennen", { option_id: optA, name: "X" }, "keine_rechte");
+      assert.equal((await gut(pv, "planung_option_freigeben", { option_id: optA, freigegeben: false })).geaendert, true);
+      assert.equal((await gut(pt, "planung_abrufen")).planung, null);
+    });
+
+    await pruefe("#757 AK 4–6, PC 1–3: übernehmen — Hindernis, Folgen, geänderte Lage, Wirkung", async () => {
+      const args = { option_id: optA };
+      const l = await lies(pv, optA);
+      const leer = (await gut(pv, "planung_option_anlegen", { name: "Leer", team_ids: [] })).option_id;
+      const h = await gut(pv, "planung_uebernahme_pruefen", { option_id: leer });
+      assert.deepEqual([h.stand, h.hindernisse], [null, ["Die Option hat keine geplanten Teams."]]);
+      await schlecht(pv, "planung_option_uebernehmen", args, "regel");
+      const p = await gut(pv, "planung_uebernahme_pruefen", args);
+      assert.deepEqual([p.schon_uebernommen, p.hindernisse], [false, []]);
+      type F = { team: string; neu: boolean; aenderungen: string[]; bleiben: string[]; nicht_uebernommen: string[]; ausserhalb_geaendert: string[] };
+      const folge = (x: { teams: F[] }, name: string) => x.teams.find((y) => y.team === name)!;
+      assert.equal(folge(p, "Ea").neu, true);
+      assert.deepEqual(folge(p, "C").nicht_uebernommen, ["Neuer Goalie (nicht erfasst)", "Dea Test (hört auf)"]);
+      assert.deepEqual(folge(p, "C").bleiben, ["Spieler:innen: Ada Test (2013), Ben Test (2013)", "Trainer:innen: Theo Trainer"]);
+      assert.ok(folge(p, "C").aenderungen.includes("Spieler:innen weg: Cem Test (2014), Dea Test (2014)"), JSON.stringify(folge(p, "C")));
+      assert.deepEqual(folge(p, "Da").aenderungen, ["Spieler:innen dazu: Cem Test (2014), Frei Test (2015)"]);
+      await schlecht(pt, "planung_option_uebernehmen", { ...args, stand: p.stand }, "keine_rechte");
+      // Ausserhalb der Planung geändert: nichts übernommen, neue Folgen.
+      await spieler("Gil", "Test", 2016, null, [d], pvid);
+      const vorher = await heuteStand();
+      const alt = await gut(pv, "planung_option_uebernehmen", { ...args, stand: p.stand });
+      assert.equal(alt.uebernommen, false);
+      assert.deepEqual(folge(alt.pruefung, "Da").ausserhalb_geaendert, ["Spieler:innen dazu: Gil Test (2016)"]);
+      assert.equal(await heuteStand(), vorher);
+      const u = await gut(pv, "planung_option_uebernehmen", { ...args, stand: alt.pruefung.stand });
+      assert.deepEqual([u.uebernommen, u.pruefung], [true, null]);
+      const nachher = await gut(pv, "planung_uebernahme_pruefen", args);
+      assert.deepEqual([nachher.schon_uebernommen, nachher.stand], [true, null]);
+      const da = (await gut(pv, "verein_abrufen")).verwaltungsangaben.teams.find((x: { name: string }) => x.name === "Da");
+      assert.equal(da.spieler, l.team("Da").spieler.length);
+
+      const s4 = await frage(pv, "planung_loeschen", {}, /Alle 2 Optionen \(Option A und Leer\)/);
+      await gut(pv, "planung_loeschen", { stand: s4 });
+      assert.equal((await gut(pv, "planung_abrufen")).planung, null);
+      await schlecht(pv, "planung_option_anlegen", { name: "X" }, "nicht_gefunden", /noch keine Kaderplanung/);
+    });
   } finally {
     for (const id of vereine) {
       await admin.from("teams").delete().eq("verein_id", id);
