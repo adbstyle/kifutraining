@@ -300,13 +300,17 @@ export const vereinSpielerLinkErneuern = werkzeug({
     if (!s.ok) return s;
     const t = await ladeSpielerTeamsImVerein(zugang.supabase, zugang.userId, { spielerId: e.spieler_id });
     if (!t.ok) return t;
+    const link = await holeSpielerLinkImVerein(zugang.supabase, zugang.userId, { spielerId: e.spieler_id });
+    if (!link.ok) return link;
     const { vorname } = s.wert;
     const rueckfrage = bestaetigung({
       werkzeug: "verein_spieler_link_erneuern",
       userId: zugang.userId,
       eingabe: e.spieler_id,
       folgen: [`Den privaten Link von ${mitJahrgang(s.wert)} erneuern?`, ...linkErneuernSaetze(vorname, t.wert.teams)].join(" "),
-      lage: t.wert.teams.map((x) => x.id),
+      // Der Link selbst, nur als Teil des Fingerabdrucks: Hat ihn inzwischen
+      // jemand erneuert, macht ein altes Ja den neuen nicht ungültig.
+      lage: [t.wert.teams.map((x) => x.id), link.wert.token],
       stand: e.stand,
     });
     if (rueckfrage) return rueckfrage;

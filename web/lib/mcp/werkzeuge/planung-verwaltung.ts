@@ -19,7 +19,7 @@ import {
 } from "@/lib/planung";
 import { kennung } from "@/lib/mcp/bausteine";
 import { BESTAETIGUNG_MODELL, StandEingabe, bestaetigung } from "@/lib/mcp/bestaetigung";
-import { OptionId, alsKiFehler, lesePlanung, personMitJahrgang, planungKi } from "@/lib/mcp/werkzeuge/planung";
+import { OptionId, alsKiFehler, lesePlanung, personMitJahrgang, planungKi, planungsInhalt } from "@/lib/mcp/werkzeuge/planung";
 import { NUR_VERWALTUNG, alsVerwaltung } from "@/lib/mcp/werkzeuge/verein";
 import { werkzeug, type Zugang } from "@/lib/mcp/werkzeug";
 
@@ -83,6 +83,7 @@ export const planungOptionFreigeben = werkzeug({
             `${option.name} freigeben? Danach sehen alle Trainer:innen des Vereins diese Option: die geplanten Teams mit Spieler:innen, ` +
             "Trainer:innen und Kadern, nicht erfasste Spieler:innen und gesuchte Trainer:innen darin und wer im Verein aufhört. " +
             "Die Freigabe lässt sich zurücknehmen.",
+          lage: planungsInhalt(planung, planung.details.find((d) => d.id === e.option_id)!.teams),
           stand: e.stand,
         })
       : null;

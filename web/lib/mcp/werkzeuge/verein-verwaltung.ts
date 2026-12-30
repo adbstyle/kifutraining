@@ -90,7 +90,7 @@ export const vereinTeamAufloesen = werkzeug({
     for (let versuch = 0; ; versuch++) {
       const ansicht = await ladeVereinTeamAnsicht(zugang.supabase, zugang.userId, { teamId: e.team_id });
       if (!ansicht.ok) return ansicht;
-      const { name, aufloesung: f, spielerZahl, trainer } = ansicht.wert;
+      const { name, aufloesung: f, spielerZahl, spieler, trainer } = ansicht.wert;
       const rueckfrage = bestaetigung({
         werkzeug: "verein_team_aufloesen",
         userId: zugang.userId,
@@ -111,6 +111,7 @@ export const vereinTeamAufloesen = werkzeug({
         ]
           .filter(Boolean)
           .join(" "),
+        lage: [spieler.map((s) => s.id).sort(), trainer.map((p) => p.userId).sort()],
         stand: e.stand,
       });
       if (rueckfrage) return rueckfrage;

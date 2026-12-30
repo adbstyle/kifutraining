@@ -34,6 +34,7 @@ import {
   lesePlanungZumBearbeiten,
   personMitJahrgang,
   planungKi,
+  planungsInhalt,
 } from "@/lib/mcp/werkzeuge/planung";
 import { NUR_VERWALTUNG, VereinTeamId, alsVerwaltung } from "@/lib/mcp/werkzeuge/verein";
 import { werkzeug } from "@/lib/mcp/werkzeug";
@@ -107,7 +108,7 @@ export const planungLoeschen = werkzeug({
         `Die ganze Kaderplanung ${saisonText(planung.saison)} löschen? ${planung.optionen.length === 1 ? "Die Option" : `Alle ${planung.optionen.length} Optionen`} ` +
         `(${aufzaehlung(planung.optionen.map((o) => o.name))}), nicht erfasste Spieler:innen, gesuchte Trainer:innen und die Angaben, wer aufhört, werden ` +
         "endgültig gelöscht. Die Teams des Vereins und ihre Besetzung bleiben, wie sie sind.",
-      lage: planung.optionen.map((o) => o.id),
+      lage: [planung.optionen.map((o) => o.id), planungsInhalt(planung, planung.details.flatMap((d) => d.teams))],
       stand: e.stand,
     });
     if (rueckfrage) return rueckfrage;
@@ -194,6 +195,7 @@ export const planungOptionLoeschen = werkzeug({
       folgen:
         `${name} löschen? Die Option mit ihren geplanten Teams (${teams.length}) wird endgültig gelöscht. Die anderen Optionen und die Teams des ` +
         "Vereins bleiben, wie sie sind.",
+      lage: planungsInhalt(planung, teams),
       stand: e.stand,
     });
     if (rueckfrage) return rueckfrage;
@@ -568,6 +570,7 @@ export const planungEntfernen = werkzeug({
       userId: zugang.userId,
       eingabe: [teamIds, kaderIds, personIds],
       folgen: `Aus der Kaderplanung entfernen? ${saetze.join(" ")} Das lässt sich nicht rückgängig machen.`,
+      lage: planungsInhalt(planung, alle.map((x) => x.team).filter((t) => teamIds.includes(t.id) || t.kader.some((k) => kaderIds.includes(k.id)))),
       stand: e.stand,
     });
     if (rueckfrage) return rueckfrage;

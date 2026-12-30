@@ -292,6 +292,9 @@ async function lauf() {
       assert.equal((await gut(v, "verein_spieler_link_abrufen", { spieler_id: mia })).url, a.url);
       const n = await gut(v, "verein_spieler_link_erneuern", { spieler_id: mia, stand });
       assert.notEqual(n.url, a.url);
+      // Der gebrauchte «stand» erneuert nicht nochmals: Der Link ist jetzt ein anderer.
+      const nochmals = await schlecht(v, "verein_spieler_link_erneuern", { spieler_id: mia, stand }, "konflikt");
+      assert.ok(!JSON.stringify(nochmals).includes(n.url.split("/").pop()));
       const nachher = await gut(v, "verein_spieler_link_abrufen", { spieler_id: mia });
       assert.deepEqual([nachher.url, nachher.link_stand], [n.url, "offen"]);
     });
@@ -480,9 +483,15 @@ async function lauf() {
       assert.deepEqual([gleich.unterschiede, gleich.gleiche_teams], [[], ["Ea", "Da", "C"]]);
       const args = { geplante_team_ids: [eb.id], kader_ids: [cb.kader[1].id] };
       await schlecht(pt, "planung_entfernen", args, "keine_rechte");
+      await gut(pb, "planung_besetzung_aendern", { option_id: b, aktion: "zuteilen", personen: [{ person_id: ada }], ziel_team_id: eb.id });
       const stand = await frage(pb, "planung_entfernen", args, /Ea aus Option B/, /Kader Grün in C \(Option B\)/);
       await schlecht(pb, "planung_entfernen", { ...args, kader_ids: [cb.kader[0].id], stand }, "konflikt");
-      assert.equal((await gut(pb, "planung_entfernen", { ...args, stand })).entfernt.length, 2);
+      // Ein Tausch bei gleicher Anzahl: Das alte Ja gilt nicht mehr.
+      const andere = cb.spieler.find((x: { person_id: string }) => x.person_id !== ada)!.person_id;
+      await gut(pb, "planung_besetzung_aendern", { option_id: b, aktion: "herausnehmen", personen: [{ person_id: ada, von_team_id: eb.id }] });
+      await gut(pb, "planung_besetzung_aendern", { option_id: b, aktion: "zuteilen", personen: [{ person_id: andere }], ziel_team_id: eb.id });
+      await schlecht(pb, "planung_entfernen", { ...args, stand }, "konflikt", /1 Spieler:in, 0 Trainer:innen/);
+      assert.equal((await gut(pb, "planung_entfernen", { ...args, stand: await frage(pb, "planung_entfernen", args) })).entfernt.length, 2);
       await gut(pb, "planung_besetzung_aendern", { option_id: b, aktion: "verschieben", personen: [{ person_id: ada }], ziel_team_id: (await lies(pb, b)).team("Da").id });
       const u = await gut(pb, "planung_optionen_vergleichen", { option_a_id: optA, option_b_id: b });
       assert.deepEqual(u.unterschiede.map((x: { team: string; nur_in: string | null; spieler: unknown }) => [x.team, x.nur_in, x.spieler]), [
@@ -491,7 +500,9 @@ async function lauf() {
         ["C", null, { nur_in_a: ["Ada Test (2013)"], nur_in_b: [] }],
       ]);
       await gut(pb, "planung_option_umbenennen", { option_id: b, name: "Variante" });
-      const s2 = await frage(pb, "planung_option_loeschen", { option_id: b }, /Variante löschen\?/);
+      const alt = await frage(pb, "planung_option_loeschen", { option_id: b }, /Variante löschen\?/);
+      await gut(pb, "planung_besetzung_aendern", { option_id: b, aktion: "herausnehmen", personen: [{ person_id: ada }] });
+      const s2 = standAus((await schlecht(pb, "planung_option_loeschen", { option_id: b, stand: alt }, "konflikt")).hinweis);
       await gut(pb, "planung_option_loeschen", { option_id: b, stand: s2 });
       await schlecht(pb, "planung_option_abrufen", { option_id: b }, "nicht_gefunden");
       const leer = (await gut(pb, "planung_option_anlegen", { name: "Leer", team_ids: [] })).option_id;
@@ -508,7 +519,12 @@ async function lauf() {
       const args = { option_id: optA, freigegeben: true };
       const stand = await frage(pv, "planung_option_freigeben", args, /Option A freigeben\?/, /alle Trainer:innen des Vereins/, /wer im Verein aufhört/);
       assert.equal((await gut(pt, "planung_abrufen")).planung, null);
-      await gut(pv, "planung_option_freigeben", { ...args, stand });
+      const da = (await lies(pv, optA)).team("Da");
+      const raus = { option_id: optA, personen: [{ person_id: da.spieler[0].person_id, von_team_id: da.id }] };
+      await gut(pv, "planung_besetzung_aendern", { ...raus, aktion: "herausnehmen" });
+      const neu = await schlecht(pv, "planung_option_freigeben", { ...args, stand }, "konflikt");
+      await gut(pv, "planung_option_freigeben", { ...args, stand: standAus(neu.hinweis) });
+      await gut(pv, "planung_besetzung_aendern", { option_id: optA, aktion: "zuteilen", personen: [{ person_id: da.spieler[0].person_id }], ziel_team_id: da.id });
       const o = await gut(pt, "planung_abrufen");
       assert.deepEqual([o.rolle, o.planung.optionen], ["ansicht", [{ id: optA, name: "Option A", teams: 3 }]]);
       assert.ok(!JSON.stringify(await lies(pt, optA)).includes("@"));
@@ -549,7 +565,9 @@ async function lauf() {
       assert.equal(da.spieler, l.team("Da").spieler.length);
 
       const s4 = await frage(pv, "planung_loeschen", {}, /Alle 2 Optionen \(Option A und Leer\)/);
-      await gut(pv, "planung_loeschen", { stand: s4 });
+      await gut(pv, "planung_team_anlegen", { option_id: leer, name: "Nachzügler" });
+      const s5 = standAus((await schlecht(pv, "planung_loeschen", { stand: s4 }, "konflikt")).hinweis);
+      await gut(pv, "planung_loeschen", { stand: s5 });
       assert.equal((await gut(pv, "planung_abrufen")).planung, null);
       await schlecht(pv, "planung_option_anlegen", { name: "X" }, "nicht_gefunden", /noch keine Kaderplanung/);
     });

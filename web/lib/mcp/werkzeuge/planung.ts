@@ -77,6 +77,20 @@ export function alsKiFehler(f: KernFehler): KernFehler {
 }
 export const planungKi = <T, W>(r: KernErgebnis<T>, f: (w: T) => W): KernErgebnis<W> => (r.ok ? ok(f(r.wert)) : alsKiFehler(r));
 
+/** Was eine Bestätigung zu geplanten Teams meint: ihre ganze Besetzung samt
+ *  Kadern, dazu alle Einträge und wer aufhört. Für die «lage» in `bestaetigung`:
+ *  Baut jemand die Planung inzwischen um, gilt das alte Ja nicht mehr. */
+export function planungsInhalt(planung: Planung, teams: PlanTeam[]) {
+  const sortiert = (x: string[]) => [...x].sort();
+  return [
+    teams.map((t) => [t.id, t.name, t.kategorie, sortiert(t.personen), t.kader.map((k) => [k.id, k.name, sortiert(k.personen)])]),
+    planung.personen
+      .filter((p) => p.platzhalter || p.hoertAuf)
+      .map((p) => JSON.stringify([p.k, p.name, p.jahrgang, p.hoertAuf]))
+      .sort(),
+  ];
+}
+
 export const personMitJahrgang = (p: Pick<PlanPerson, "name" | "jahrgang">) => (p.jahrgang === null ? p.name : `${p.name} (${p.jahrgang})`);
 
 // ── planung_abrufen ─────────────────────────────────────────────────────────
