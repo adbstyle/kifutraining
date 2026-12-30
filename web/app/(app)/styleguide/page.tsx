@@ -93,6 +93,7 @@ import { PersonAufnehmenDemo } from "./PersonAufnehmenDemo";
 import { MaterialDemo } from "./MaterialDemo";
 import { FelderDemo } from "./FelderDemo";
 import { MiniMonatDemo } from "./MiniMonatDemo";
+import { PlanungsbrettDemo } from "./PlanungsbrettDemo";
 import { LozengeAuswahlDemo } from "./LozengeAuswahlDemo";
 import { ListenGruppenDemo } from "./ListenGruppenDemo";
 import { VariantenWahlDemo } from "./VariantenWahlDemo";
@@ -321,6 +322,7 @@ const GLIEDERUNG = [
           { id: "benachrichtigungen", titel: "Benachrichtigungen" },
           { id: "app-ablegen", titel: "Angebot und als App ablegen" },
           { id: "mitteilungen", titel: "Mitteilungen aufs Mobile" },
+          { id: "planungsbrett", titel: "Planungsbrett" },
         ],
       },
     ],
@@ -807,9 +809,13 @@ export default async function Styleguide() {
             Karte, trägt der Link die Ebene und nicht das{" "}
             <code>&lt;div&gt;</code> darum - sonst bliebe sie beim Tabben und beim
             Drücken stumm. <strong>Drei Zustände, nicht Materials vier:</strong>{" "}
-            «gezogen» fehlt, weil das Einzige, was hier gezogen wird,
-            Diagramm-Elemente sind - und die leben im SVG, nicht im DOM
-            (siehe <Siehe id="feld-diagramm" />). <strong>Ebene in Ebene:</strong> Liegt eine bedienbare
+            «gezogen» fehlt: Diagramm-Elemente leben im SVG, nicht im DOM
+            (siehe <Siehe id="feld-diagramm" />), und in der Kaderplanung genügt
+            das Überfahren. Personen und Teamköpfe tragen dort{" "}
+            <code>state</code>, solange man sie ziehen darf, obwohl sie nicht
+            fokussierbar sind: Die Ebene zeigt der Maus, was ein Zug gleich
+            greift. Mit der Tastatur führen Kästchen und «⋯» zum selben
+            Ziel. <strong>Ebene in Ebene:</strong> Liegt eine bedienbare
             Fläche in einer anderen («Training hinzufügen» in der Terminzeile),
             ist beim Überfahren auch die äussere aufgehellt; die innere trägt
             darum 8 % statt 4 % (<code>--state-hover-innen</code>). Menü und
@@ -1710,7 +1716,9 @@ export default async function Styleguide() {
             Spieler:innen eines Teams mit Liste, Kader &amp; Schnuppern und
             Privater Link (#704): ein Eintrag «Spieler:innen» in der
             Seitenleiste, darunter die Reiter, oder das Konto mit Profil,
-            Verbindungen sowie Daten und Konto (#662). Zwischen den
+            Verbindungen sowie Daten und Konto (#662), oder die Optionen der
+            Kaderplanung (#737). Was nur für die offene Ansicht gilt, steht in
+            einer Zeile unter den Reitern; ein überlanger Name wird gekürzt. Zwischen den
             Seiten eines Bereichs (Team, Verein) wechselt dagegen die
             Seitenleiste (<Siehe id="navigation" />). Bewusst Links statt
             Schaltflächen: jede Ansicht hat ihre eigene Adresse, ist damit
@@ -4960,6 +4968,33 @@ export default async function Styleguide() {
             </li>
           </ul>
           <MitteilungenDemo />
+        </Section>
+
+        <Section id="planungsbrett">
+          <p className="type-body-medium mb-5 max-w-2xl text-on-surface-mittel">
+            Das Brett der Kaderplanung (Epic #731): geplante Teams als Karten nebeneinander, links davon, wer in keinem
+            Team ist. Neu, weil keine Liste und keine Tabelle mehrere Teams nebeneinander zum Umverteilen zeigt. Aus
+            bestehenden Teilen gebaut - Fläche <code>elev-01</code>, <code>Checkbox</code>, <code>Lozenge</code>,{" "}
+            <code>Badge</code>, <code>OverflowMenu</code>, <code>AuswahlLeiste</code>.
+          </p>
+          <ul className="type-body-medium mb-5 flex max-w-2xl list-disc flex-col gap-2 pl-5 text-on-surface-mittel">
+            <li>
+              <strong>Ziehen ist nur die Abkürzung</strong> - alles geht auch über Kästchen oder «⋯» und den Dialog
+              «Zuteilen», also mit Tastatur und Telefon. Mit dem Finger fehlen die Griffe.
+            </li>
+            <li>
+              <strong>Wo Gezogenes landen kann</strong>, zeigt eine gestrichelte Kontur in <code>primary</code>.
+            </li>
+            <li>
+              <strong>Das Brett füllt die Bildschirmhöhe</strong> und rollt in sich; die linke Spalte klebt ab{" "}
+              <code>sm</code>, damit sie beim Ziehen immer da ist.
+            </li>
+            <li>
+              <strong>Kader stehen nebeneinander</strong>, zuletzt «Ohne Kader»; ab zwei Kadern trägt das Team
+              «Pooltraining».
+            </li>
+          </ul>
+          <PlanungsbrettDemo />
         </Section>
       </VerzeichnisFlaeche>
     </Seitenrahmen>

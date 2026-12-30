@@ -64,7 +64,7 @@ export async function AppNav() {
           : null
       }
       teams={[...teams].sort((a, b) => nachTeamname(a.name, b.name))}
-      verein={verein ? { name: verein.name, istVerwaltung: verein.istVerwaltung } : null}
+      verein={verein ? { name: verein.name, istVerwaltung: verein.istVerwaltung, planung: verein.planung } : null}
       gemerkt={gemerkt ?? null}
       teamImTraining={kontext?.team?.id ?? null}
       version={APP_VERSION}

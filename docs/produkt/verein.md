@@ -99,7 +99,8 @@ an. Einen Verein gründen kann nur, wer keinem angehört."
 ## Der Bereich „Verein"
 
 Den Bereich wählt man oben in der Seitenleiste (siehe [Navigation](navigation.md#die-seitenleiste)).
-Er hat die Einträge „Teams" und „Spieler:innen" und, nur für die Verwaltung, „Verwaltung". Die
+Er hat die Einträge „Teams" und „Spieler:innen", die [Kaderplanung](kaderplanung.md) für die
+Verwaltung und alle, die davon etwas sehen dürfen, und, nur für die Verwaltung, „Verwaltung". Die
 erste Brotkrume jeder Seite eines Teams nennt den Verein und führt hierher. Wie die Seiten eines
 Teams tragen „Teams" und „Spieler:innen" seit Release 1.56.0 keine sichtbare Überschrift mehr — die
 Brotkrumen lauten etwa „FC Beispiel › Teams" —, ihre Aktionen stehen rechts in der Kopfzeile, und
@@ -119,7 +120,8 @@ Zahl seiner Spieler:innen, und jedes Team öffnet für sie eine eigene Seite, au
 (siehe unten). Ein Hinweis erinnert sie, dass sie die Inhalte eines Teams nur als Trainer:in im
 Team sieht und sich dort mit „Mich aufnehmen" selbst aufnimmt. Hat der Verein noch kein Team,
 steht „Noch keine Teams", für die Verwaltung mit der Aufforderung, das erste anzulegen. Hat der
-Verein einer älteren Fassung der Vereinbarung zur Auftragsbearbeitung zugestimmt als der geltenden,
+Verein nicht der geltenden Fassung der Vereinbarung zur Auftragsbearbeitung zugestimmt, sondern
+einer älteren oder, vor Release 1.53.0 gegründet, gar keiner,
 sieht die Verwaltung auch hier den Hinweis „Es gilt eine neue Fassung der Vereinbarung zur
 Auftragsbearbeitung. Lies die geltende Fassung." mit dem Link „Zur Verwaltung".
 
@@ -133,11 +135,11 @@ Gefahrenzone mit „Aus der Verwaltung austreten" und „Verein löschen". Wer n
 gehört und die Adresse aufruft, landet auf der Übersicht.
 
 Die Karte „Vereinbarung zur Auftragsbearbeitung" sagt, dass sie regelt, wie KiFu die Daten der
-Spieler:innen im Auftrag des Vereins bearbeitet, führt mit „Geltende Fassung lesen" zur Seite der
+Spieler:innen und der Kaderplanung im Auftrag des Vereins bearbeitet, führt mit „Geltende Fassung lesen" zur Seite der
 Vereinbarung und nennt, wann der Verein zugestimmt hat, etwa „Der Verein hat ihr am 23.11.26
 zugestimmt." Gilt inzwischen eine neue Fassung, steht darunter „Es gilt eine neue Fassung der
 Vereinbarung zur Auftragsbearbeitung. Lies die geltende Fassung." Bei einem Verein, der vor
-Release 1.53.0 gegründet wurde, ist keine Zustimmung festgehalten; dort steht nur „Für den Verein
+Release 1.53.0 gegründet wurde, ist keine Zustimmung festgehalten; dort steht derselbe Hinweis und dazu „Für den Verein
 ist in KiFu keine Zustimmung zur Vereinbarung festgehalten." Beide Hinweise informieren nur: Eine
 erneute Zustimmung verlangt die Anwendung nicht und bietet sie auch nicht an.
 
@@ -412,19 +414,20 @@ Verwaltung gibt es keine Obergrenze.
 
 Löschen kann jede Person der Verwaltung, in der Gefahrenzone unter Verein › Verwaltung. Die
 Gefahrenzone sagt vorab, dass Austreten nur die eigene Person betrifft, Löschen aber alle Teams und
-alle Spieler:innen samt Links und Abos entfernt und alle Personen zu Konten ohne Verein werden, die
+alle Spieler:innen samt Links und Abos und die Kaderplanung entfernt und alle Personen zu Konten ohne Verein werden, die
 ihre eigenen Übungen und Trainings behalten.
 
 Die Bestätigung zählt auf, was unwiderruflich verschwindet — die Teams mit Terminen und
 Team-Trainings und die Spieler:innen samt Links, Abos und Abholadressen, je mit Anzahl, bei den
-Spieler:innen auch, wie viele davon ohne Team sind; ohne beides sagt sie das —, nennt, wie viele
+Spieler:innen auch, wie viele davon ohne Team sind, und immer die Kaderplanung, falls es eine gibt —, nennt, wie viele
 Personen zu Konten ohne Verein werden, und dass sich das nicht rückgängig machen lässt. Freigegeben
 wird der Knopf erst, wenn der Vereinsname genau eingegeben ist, mit Gross- und Kleinschreibung;
 Leerzeichen am Rand zählen nicht. Hat jemand den Verein inzwischen umbenannt, löscht die Anwendung
 nichts, nennt den neuen Namen und verlangt ihn.
 
 Mit dem Verein verschwinden seine Teams samt Terminen, Terminserien, Spielen, Kadern,
-Team-Trainings und deren Bildern, alle Spieler:innen samt Meldungen und die Verwaltung. Die
+Team-Trainings und deren Bildern, alle Spieler:innen samt Meldungen, die Kaderplanung und die
+Verwaltung. Die
 privaten Links, die Kalender-Abos am Link und die Abholadressen gelten danach nicht mehr; wer sie
 öffnet, sieht dieselbe Seite wie bei jedem ungültigen Link. Die Kalender-Abos der Trainer:innen
 erlöschen mit den Teams. Bestehen bleiben die Konten aller Personen mit ihren eigenen Übungen und

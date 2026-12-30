@@ -5333,7 +5333,7 @@ pruefe("Verein gründen (#587): ein Weg — RPC nur im Verein-Kern, Einstieg lie
 pruefe("Verein löschen (#587 AK 10, 11): Sätze der Gefahrenzone und des Dialogs, Zahlen nur, wo es etwas gibt", () => {
   assert.equal(
     VEREIN_LOESCHEN_TEXT.beschreibung,
-    "Austreten betrifft nur dich; in deinen Teams bleibst du Trainer:in. Verein löschen entfernt alle Teams und alle Spieler:innen samt Links und Abos; alle Personen werden Konten ohne Verein und behalten ihre eigenen Übungen und Trainings.",
+    "Austreten betrifft nur dich; in deinen Teams bleibst du Trainer:in. Verein löschen entfernt alle Teams, alle Spieler:innen samt Links und Abos und die Kaderplanung; alle Personen werden Konten ohne Verein und behalten ihre eigenen Übungen und Trainings.",
   );
   assert.equal(VEREIN_LOESCHEN_TEXT.knopf, "Verein löschen");
   assert.equal(VEREIN_LOESCHEN_TEXT.endgueltig, "Das lässt sich nicht rückgängig machen.");
@@ -5341,22 +5341,17 @@ pruefe("Verein löschen (#587 AK 10, 11): Sätze der Gefahrenzone und des Dialog
   assert.equal(vereinGeloeschtText("FC Wyler"), "Der Verein «FC Wyler» ist gelöscht. Deine eigenen Übungen und Trainings bleiben.");
   // Das Beispiel des Boards: Teams, Spieler:innen auch ohne Team, Personen.
   assert.deepEqual(vereinLoeschenFolgen({ teams: 10, spieler: 144, ohneTeam: 2, personen: 23 }), {
-    geloescht: ["10 Teams, mit Terminen und Team-Trainings", "144 Spieler:innen, davon 2 ohne Team, samt Links, Abos und Abholadressen"],
+    geloescht: ["10 Teams, mit Terminen und Team-Trainings", "144 Spieler:innen, davon 2 ohne Team, samt Links, Abos und Abholadressen", VEREIN_LOESCHEN_TEXT.planung],
     personen: "Alle 23 Personen werden Konten ohne Verein und behalten ihre eigenen Übungen und Trainings.",
   });
   // Einzahl, ohne Spieler:innen ohne Team, ohne Spieler:innen und Teams.
   assert.deepEqual(vereinLoeschenFolgen({ teams: 1, spieler: 1, ohneTeam: 0, personen: 2 }).geloescht, [
     "1 Team, mit Terminen und Team-Trainings",
     "1 Spieler:in samt Links, Abos und Abholadressen",
+    VEREIN_LOESCHEN_TEXT.planung,
   ]);
-  assert.deepEqual(vereinLoeschenFolgen({ teams: 0, spieler: 0, ohneTeam: 0, personen: 1 }).geloescht, [], "ein leerer Verein nennt nichts Leeres");
-  // Statt der leeren Liste ein klarer Satz (Fix-Lauf #587).
-  assert.equal(VEREIN_LOESCHEN_TEXT.leer, "Der Verein hat keine Teams und keine Spieler:innen.");
-  assert.match(
-    readFileSync(join(web, "components/verein/VereinLoeschen.tsx"), "utf8"),
-    /folgen\.geloescht\.length > 0 \?[\s\S]*?: \(\s*<p>\{VEREIN_LOESCHEN_TEXT\.leer\}<\/p>/,
-    "ohne Teams und Spieler:innen der Satz statt der Liste",
-  );
+  assert.deepEqual(vereinLoeschenFolgen({ teams: 0, spieler: 0, ohneTeam: 0, personen: 1 }).geloescht, [VEREIN_LOESCHEN_TEXT.planung], "ein leerer Verein nennt nur die Kaderplanung");
+  assert.equal(VEREIN_LOESCHEN_TEXT.planung, "Die Kaderplanung mit allen Optionen, falls es eine gibt");
   assert.equal(
     vereinLoeschenFolgen({ teams: 0, spieler: 3, ohneTeam: 3, personen: 1 }).personen,
     "Dein Konto bleibt bestehen, ohne Verein; deine eigenen Übungen und Trainings bleiben.",
@@ -5404,16 +5399,13 @@ pruefe("Konto löschen (#587 AK 12, 13): drei Fälle des Dialogs im Wortlaut des
   assert.deepEqual(kontoEinzigePersonSaetze("FC Seefeld", 2, 31), {
     titel: "Konto und Verein löschen",
     lage: "Du bist die einzige Person im Verein «FC Seefeld». Mit deinem Konto wird der Verein gelöscht:",
-    geloescht: ["2 Teams, mit Terminen und Team-Trainings", "31 Spieler:innen samt Links, Abos und Abholadressen"],
+    geloescht: ["2 Teams, mit Terminen und Team-Trainings", "31 Spieler:innen samt Links, Abos und Abholadressen", VEREIN_LOESCHEN_TEXT.planung],
     endgueltig: "Das lässt sich nicht rückgängig machen.",
     feld: "Vereinsname",
     knopf: "Konto und Verein löschen",
   });
-  assert.deepEqual(kontoEinzigePersonSaetze("FC Seefeld", 0, 1).geloescht, ["1 Spieler:in samt Links, Abos und Abholadressen"]);
-  assert.deepEqual(kontoEinzigePersonSaetze("FC Seefeld", 0, 0).geloescht, []);
-  // Ohne Liste kein Doppelpunkt ins Leere.
-  assert.equal(kontoEinzigePersonSaetze("FC Seefeld", 0, 0).lage, "Du bist die einzige Person im Verein «FC Seefeld». Mit deinem Konto wird der Verein gelöscht.");
-  assert.ok(kontoEinzigePersonSaetze("FC Seefeld", 0, 1).lage.endsWith("gelöscht:"));
+  assert.deepEqual(kontoEinzigePersonSaetze("FC Seefeld", 0, 1).geloescht, ["1 Spieler:in samt Links, Abos und Abholadressen", VEREIN_LOESCHEN_TEXT.planung]);
+  assert.deepEqual(kontoEinzigePersonSaetze("FC Seefeld", 0, 0).geloescht, [VEREIN_LOESCHEN_TEXT.planung]);
   assert.equal(
     kontoEinzigePersonInzwischenText("FC Seefeld"),
     "Dein Konto ist inzwischen die einzige Person im Verein «FC Seefeld». Mit dem Konto wird der Verein gelöscht: Bestätige das mit dem Vereinsnamen. Es ist nichts gelöscht.",
@@ -7323,7 +7315,7 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.equal(VEREINBARUNG_PFAD, "/vereinbarung");
   assert.equal(VEREINBARUNG_TITEL, "Vereinbarung zur Auftragsbearbeitung");
   // Zwilling der Fassung: vereinbarung_fassung() in der Migration (check:kern-db vergleicht mit der laufenden DB).
-  const migration = readFileSync(join(web, "../supabase/migrations/20261123110000_vereinbarung_auftragsbearbeitung.sql"), "utf8");
+  const migration = readFileSync(join(web, "../supabase/migrations/20261226200000_vereinbarung_kaderplanung.sql"), "utf8");
   assert.ok(migration.includes(`as $$ select '${VEREINBARUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
   // Seite: Gerüst mit Entwurfshinweis, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
   const seite = ohneKommentare(lies("app/(start)/vereinbarung/page.tsx"));
@@ -7357,11 +7349,16 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.match(verwaltung, /vereinbarung=\{<VereinbarungKarte vereinbarung=\{vereinbarung\.wert\} \/>\}/);
   const karte = ohneKommentare(lies("components/verein/VereinbarungKarte.tsx"));
   assert.match(karte, /<ButtonLink href=\{VEREINBARUNG_PFAD\}/);
-  assert.match(karte, /lage === "neue_fassung"[\s\S]*?VEREIN_VEREINBARUNG_TEXT\.neueFassung/);
+  // Eine neue Fassung erfahren auch Vereine ohne festgehaltene Zustimmung (PO 2026-12-26).
+  assert.match(karte, /lage !== "aktuell" && \([\s\S]*?VEREIN_VEREINBARUNG_TEXT\.neueFassung/);
   assert.match(karte, /lage === "ohne"[\s\S]*?VEREIN_VEREINBARUNG_TEXT\.ohneZustimmung/);
   const uebersicht = ohneKommentare(lies("app/(app)/verein/page.tsx"));
   assert.match(uebersicht, /istVerwaltung \? ladeVereinbarung\(/, "nur die Verwaltung fragt");
   assert.match(uebersicht, /\{neueFassung && \(/);
+  assert.match(uebersicht, /zustimmung\?\.fassung \?\? null\) !== "aktuell"/, "auch ohne festgehaltene Zustimmung");
+  // Beide Texte nennen die Kaderplanung (Epic #731).
+  assert.match(ohneKommentare(lies("app/(start)/datenschutz/page.tsx")), /titel="Kaderplanung"/);
+  assert.match(seite, /in der Kaderplanung: vorgesehene Teams und Kader/);
   // Auf der Übersicht ist sie nur ein Hinweis: Lesefehler lassen ihn weg (Deploy-Fenster), werfen nicht.
   assert.ok(!/vereinbarung\.ok\) throw/.test(uebersicht), "Übersicht wirft nicht wegen der Vereinbarung");
   assert.match(uebersicht, /vereinbarung\?\.ok === true &&/);

@@ -138,13 +138,11 @@ function KontoLoeschenDialog({ info, onClose }: { info: KontoLoeschInfo; onClose
             {einzige ? (
               <>
                 <p>{einzige.lage}</p>
-                {einzige.geloescht.length > 0 && (
-                  <ul className="list-disc space-y-1 pl-5">
-                    {einzige.geloescht.map((zeile) => (
-                      <li key={zeile}>{zeile}</li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="list-disc space-y-1 pl-5">
+                  {einzige.geloescht.map((zeile) => (
+                    <li key={zeile}>{zeile}</li>
+                  ))}
+                </ul>
                 <p className="font-medium text-on-surface">{einzige.endgueltig}</p>
               </>
             ) : (

@@ -6944,7 +6944,7 @@ try {
   // Die Regeln selbst prüft supabase/tests/vereine_fundament.sql per psql;
   // hier der Weg über den Nutzer-Client (PostgREST) und die Kern-Leser.
   type Lage = {
-    verein: { id: string; name: string; ist_verwaltung: boolean; ist_teammitglied: boolean } | null;
+    verein: { id: string; name: string; ist_verwaltung: boolean; ist_teammitglied: boolean; planung: boolean } | null;
     grenzen: { uebungen: { bestand: number; max: number }; trainings: { bestand: number; max: number } } | null;
   };
   const lageVon = async (k: Konto) => {
@@ -6962,11 +6962,11 @@ try {
       "Konto ohne Verein",
     );
     assert.deepEqual(await lageVon(verwaltung), {
-      verein: { id: verein, name: "Kern-DB", ist_verwaltung: true, ist_teammitglied: false },
+      verein: { id: verein, name: "Kern-DB", ist_verwaltung: true, ist_teammitglied: false, planung: true },
       grenzen: null,
     });
     const team = await serienTeam("Kern-DB-Verein");
-    assert.deepEqual((await lageVon(a)).verein, { id: verein, name: "Kern-DB", ist_verwaltung: false, ist_teammitglied: true });
+    assert.deepEqual((await lageVon(a)).verein, { id: verein, name: "Kern-DB", ist_verwaltung: false, ist_teammitglied: true, planung: false });
 
     // AK 5, #581 AK 26: Mitglieder und Konten ohne Verein legen keine Teams an
     // — weder über die RPC (ununterscheidbar «nicht gefunden») noch direkt.

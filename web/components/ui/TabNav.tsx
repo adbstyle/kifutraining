@@ -50,7 +50,7 @@ export function TabNav({
           // Der Name und nicht das Ziel: Zwei Reiter dürfen auf dieselbe
           // Adresse zeigen (im Styleguide tun es drei), gleich heissen dürfen
           // sie in einer Leiste nie.
-          <li key={item.label}>
+          <li key={item.label} className="max-w-full">
             <Link
               href={item.href}
               scroll={scroll}
@@ -60,7 +60,8 @@ export function TabNav({
                 item.current ? "text-on-surface" : "text-on-surface-mittel",
               )}
             >
-              {item.label}
+              {/* Freie Namen (Optionen der Kaderplanung) können breiter als ein Handy sein. */}
+              <span className="truncate">{item.label}</span>
               {item.current && (
                 <span
                   aria-hidden
