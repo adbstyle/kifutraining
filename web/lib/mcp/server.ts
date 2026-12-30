@@ -90,6 +90,15 @@ import { schnuppertrainingAbrufen, schnuppertrainingFestlegen, spielerSchnuppern
 import { teamInfosAbrufen, teamInfosFestlegen } from "@/lib/mcp/werkzeuge/team-infos";
 import { vereinAbrufen, vereinSpielerSuchen } from "@/lib/mcp/werkzeuge/verein";
 import { vereinSpielerlistePruefen, vereinSpielerlisteUebernehmen, vereinSpielerZuordnen } from "@/lib/mcp/werkzeuge/verein-liste";
+import {
+  vereinSpielerAufnehmen,
+  vereinSpielerAendern,
+  vereinSpielerAusTeamNehmen,
+  vereinSpielerLoeschen,
+  vereinSpielerLinkAbrufen,
+  vereinSpielerLinkErneuern,
+  vereinSpielerLinkZugestellt,
+} from "@/lib/mcp/werkzeuge/verein-spieler";
 import { spielerTeilnahmeAbrufen, teamMeldezeitpunkteAbrufen, teamTeilnahmeAbrufen } from "@/lib/mcp/werkzeuge/teilnahme";
 
 /** Der vollständige Werkzeugsatz (Story #142; Epic #139 und #190 hängen ihre
@@ -183,6 +192,13 @@ export const WERKZEUGE = [
   vereinSpielerlistePruefen,
   vereinSpielerlisteUebernehmen,
   vereinSpielerZuordnen,
+  vereinSpielerAufnehmen,
+  vereinSpielerAendern,
+  vereinSpielerAusTeamNehmen,
+  vereinSpielerLoeschen,
+  vereinSpielerLinkAbrufen,
+  vereinSpielerLinkErneuern,
+  vereinSpielerLinkZugestellt,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {

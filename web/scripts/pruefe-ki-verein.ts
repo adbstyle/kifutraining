@@ -248,6 +248,54 @@ async function lauf() {
       await schlecht(v, "verein_spieler_zuordnen", { team_id: g, spieler_ids: [lena, xaver] }, "nicht_gefunden");
     });
 
+    // ── Story 3 (#752) ──────────────────────────────────────────────────────
+    await pruefe("#752 AK 1–4: aufnehmen und ändern — Dublette abgewiesen, Ähnliche mit Rückfrage", async () => {
+      const args = { vorname: "Lena", nachname: "Mueller", jahrgang: 2016 };
+      await schlecht(t, "verein_spieler_aufnehmen", args, "keine_rechte");
+      const doppelt = await schlecht(v, "verein_spieler_aufnehmen", { vorname: "lena", nachname: "Müller", jahrgang: 2016 }, "regel");
+      assert.notEqual(doppelt.feld, "stand");
+      assert.match(doppelt.meldung, /F1/);
+      const stand = await frage(v, "verein_spieler_aufnehmen", args, /Lena Müller \(2016\), E1, F1/, /dieselbe/);
+      const n = await gut(v, "verein_spieler_aufnehmen", { ...args, stand });
+      const direkt = await gut(v, "verein_spieler_aufnehmen", { vorname: "Zoe", nachname: "Ganzanders", jahrgang: 2013, js_nummer: "5" });
+      const g = await gut(v, "verein_spieler_aendern", { spieler_id: direkt.spieler_id, vorname: " Zoé ", js_nummer: "" });
+      assert.deepEqual(g, { spieler_id: direkt.spieler_id, vorname: "Zoé", nachname: "Ganzanders", jahrgang: 2013, js_nummer: null });
+      await schlecht(v, "verein_spieler_aendern", { spieler_id: xaver, vorname: "X" }, "nicht_gefunden");
+      await schlecht(v, "verein_spieler_aendern", { spieler_id: n.spieler_id, nachname: "Müller" }, "regel", /F1/);
+    });
+
+    await pruefe("#752 AK 5–7, PC 1–4: mehrere herausnehmen mit einer, löschen nur einzeln mit eigener Bestätigung", async () => {
+      const args = { team_id: f1, spieler_ids: [lena, noah] };
+      await schlecht(t, "verein_spieler_aus_team_nehmen", args, "keine_rechte");
+      await schlecht(v, "verein_spieler_aus_team_nehmen", { team_id: f1, spieler_ids: [mia] }, "nicht_gefunden");
+      const alt = await frage(v, "verein_spieler_aus_team_nehmen", args, /Lena Müller \(2016\) bleibt zugeordnet: E1/, /Noah Keller/, /Kader in F1 verfallen/, /bleiben im Verein/);
+      await gut(v, "verein_spieler_zuordnen", { team_id: e1, spieler_ids: [noah] });
+      const k = await schlecht(v, "verein_spieler_aus_team_nehmen", { ...args, stand: alt }, "konflikt", /Noah Keller \(2015\) bleibt zugeordnet: E1, G1/);
+      const r = await gut(v, "verein_spieler_aus_team_nehmen", { ...args, spieler_ids: [noah, lena], stand: standAus(k.hinweis) });
+      assert.equal(r.spieler.length, 2);
+      assert.equal((await gut(v, "verein_abrufen")).verwaltungsangaben.teams.find((x: { id: string }) => x.id === f1).spieler, 0);
+
+      await schlecht(t, "verein_spieler_loeschen", { spieler_id: noah }, "keine_rechte");
+      const s1 = await frage(v, "verein_spieler_loeschen", { spieler_id: noah }, /Noah Keller \(2015\)/, /E1/, /nicht rückgängig/);
+      await schlecht(v, "verein_spieler_loeschen", { spieler_id: mia, stand: s1 }, "konflikt", /Mia/);
+      assert.deepEqual((await gut(v, "verein_spieler_loeschen", { spieler_id: noah, stand: s1 })).geloescht, "Noah Keller");
+      await schlecht(v, "verein_spieler_loeschen", { spieler_id: noah }, "nicht_gefunden");
+    });
+
+    await pruefe("#752 AK 8, 9, PC 5: privater Link — abrufen, erneuern mit Bestätigung, zugestellt", async () => {
+      await schlecht(t, "verein_spieler_link_abrufen", { spieler_id: mia }, "keine_rechte");
+      const a = await gut(v, "verein_spieler_link_abrufen", { spieler_id: mia });
+      assert.match(a.url, /^http:\/\/localhost:3000\/abmelden\//);
+      const z = await gut(v, "verein_spieler_link_zugestellt", { spieler_id: mia, zugestellt: true });
+      assert.deepEqual([z.link_stand, z.geaendert], ["zugestellt", true]);
+      const stand = await frage(v, "verein_spieler_link_erneuern", { spieler_id: mia }, /Mia Weber/, /G1/);
+      assert.equal((await gut(v, "verein_spieler_link_abrufen", { spieler_id: mia })).url, a.url);
+      const n = await gut(v, "verein_spieler_link_erneuern", { spieler_id: mia, stand });
+      assert.notEqual(n.url, a.url);
+      const nachher = await gut(v, "verein_spieler_link_abrufen", { spieler_id: mia });
+      assert.deepEqual([nachher.url, nachher.link_stand], [n.url, "offen"]);
+    });
+
     void randomUUID;
   } finally {
     for (const id of vereine) {

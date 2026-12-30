@@ -1200,9 +1200,9 @@ pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug 
     "uebung_auf_entwurf_setzen", "uebung_diagramm_maengel_abrufen", "uebung_diagramm_setzen", "uebung_kopieren",
     "uebung_veroeffentlichen", "uebungen_suchen", "variante_anlegen", "variante_entfernen", "variante_umbenennen",
     "varianten_ordnen",
-    "verein_abrufen",
-   
-    "verein_spieler_suchen", "verein_spieler_zuordnen",
+    "verein_abrufen", "verein_spieler_aendern", "verein_spieler_aufnehmen", "verein_spieler_aus_team_nehmen",
+    "verein_spieler_link_abrufen", "verein_spieler_link_erneuern", "verein_spieler_link_zugestellt",
+    "verein_spieler_loeschen", "verein_spieler_suchen", "verein_spieler_zuordnen",
     "verein_spielerliste_pruefen", "verein_spielerliste_uebernehmen",
    
    
