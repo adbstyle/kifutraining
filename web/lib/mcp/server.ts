@@ -103,6 +103,11 @@ import {
   vereinTeamAnlegen,
   vereinTeamUmbenennen,
   vereinTeamAufloesen,
+  vereinUmbenennen,
+  vereinTrainerAufnehmen,
+  vereinVerwaltungAufnehmen,
+  vereinTrainerEntfernen,
+  vereinVerwaltungEntfernen,
 } from "@/lib/mcp/werkzeuge/verein-verwaltung";
 import { spielerTeilnahmeAbrufen, teamMeldezeitpunkteAbrufen, teamTeilnahmeAbrufen } from "@/lib/mcp/werkzeuge/teilnahme";
 
@@ -207,6 +212,11 @@ export const WERKZEUGE = [
   vereinTeamAnlegen,
   vereinTeamUmbenennen,
   vereinTeamAufloesen,
+  vereinUmbenennen,
+  vereinTrainerAufnehmen,
+  vereinVerwaltungAufnehmen,
+  vereinTrainerEntfernen,
+  vereinVerwaltungEntfernen,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {

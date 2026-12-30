@@ -25,7 +25,7 @@ import {
 } from "@/lib/actions/verein";
 import type { VerwaltungPerson } from "@/lib/kern/verein";
 import { VereinLoeschen } from "@/components/verein/VereinLoeschen";
-import { VEREIN_LOESCHEN_TEXT, VEREIN_MELDUNG, VEREIN_TEAMS_MAX, spielerVonText, vereinsNameProblem, zielWeg } from "@/lib/verein";
+import { AUFNAHME_TRAGWEITE, VEREIN_LOESCHEN_TEXT, VEREIN_MELDUNG, VEREIN_TEAMS_MAX, spielerVonText, vereinsNameProblem, zielWeg } from "@/lib/verein";
 
 /* Die Verwaltung des Vereins (Epic Vereine #575, Story #581 AK 3, 6, 23,
    30–34): Vereinsname, die Personen der Vereinsverwaltung mit Adresse,
@@ -249,9 +249,7 @@ export function VereinVerwaltung({
         onClose={() => setAufnahme(false)}
         titel="Person in die Verwaltung aufnehmen"
         einleitung="Die Person braucht ein Konto bei KiFu. Sie ist sofort in der Verwaltung, ohne Annahme."
-        tragweite={[
-          `Sie gehört damit zum Verein «${vereinName}» und verwaltet Teams, Spieler:innen und den Verein mit. Solange sie dabei ist, kann sie keinem anderen Verein beitreten und keinen eigenen gründen. Die Verwaltung und die Trainer:innen ihrer Teams sehen ihre E-Mail-Adresse. Prüfe, dass es das richtige Konto ist.`,
-        ]}
+        tragweite={[AUFNAHME_TRAGWEITE.verwaltung(vereinName)]}
         suche={async (email) => {
           const r = await sucheVereinPersonAktion(vereinId, email);
           if (!r.ok && r.zielWeg) router.refresh();

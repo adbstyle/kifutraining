@@ -314,6 +314,40 @@ async function lauf() {
       assert.equal((await gut(v, "verein_spieler_suchen", { suche: "Mia" })).treffer, 1);
     });
 
+    // ── Story 5 (#754) ──────────────────────────────────────────────────────
+    await pruefe("#754: Trainer:innen aufnehmen und entfernen — mit Bestätigung, auch sich selbst", async () => {
+      await schlecht(t, "verein_trainer_aufnehmen", { team_id: e1, email: ohne.email }, "keine_rechte");
+      await schlecht(v, "verein_trainer_aufnehmen", { team_id: f1, email: t.email }, "regel", "Diese Person ist bereits im Team.");
+      await schlecht(v, "verein_trainer_aufnehmen", { team_id: f1, email: fremd.email }, "regel", /gehört schon einem Verein an/);
+      const args = { team_id: e1, email: ohne.email };
+      const s1 = await frage(v, "verein_trainer_aufnehmen", args, /Otto Ohne/, /Team E1/, /gehört damit zum Verein «KI-Verein»/, /privatem Link/);
+      await schlecht(ohne, "verein_abrufen", {}, "nicht_gefunden");
+      assert.equal((await gut(v, "verein_trainer_aufnehmen", { ...args, stand: s1 })).anzeigename, "Otto Ohne");
+      assert.deepEqual((await gut(ohne, "verein_abrufen")).teams.filter((x: { mitglied: boolean }) => x.mitglied).map((x: { name: string }) => x.name), ["E1"]);
+      const s2 = await frage(v, "verein_trainer_aufnehmen", { team_id: e1 }, /Dich selbst \(Vera Verwaltung\)/);
+      await gut(v, "verein_trainer_aufnehmen", { team_id: e1, stand: s2 });
+      await schlecht(v, "verein_trainer_aufnehmen", { team_id: e1 }, "regel", /schon Trainer:in/);
+      const s3 = await frage(v, "verein_trainer_entfernen", { team_id: e1, user_id: v.id }, /Dich selbst/, /behält die Vereinsverwaltung/);
+      await gut(v, "verein_trainer_entfernen", { team_id: e1, user_id: v.id, stand: s3 });
+      const s4 = await frage(v, "verein_trainer_entfernen", { team_id: e1, user_id: ohne.id }, /Otto Ohne/, /nicht mehr an/, /keine Trainer:in mehr/);
+      await gut(v, "verein_trainer_entfernen", { team_id: e1, user_id: ohne.id, stand: s4 });
+      await schlecht(ohne, "verein_abrufen", {}, "nicht_gefunden");
+      await schlecht(v, "verein_trainer_entfernen", { team_id: e1, user_id: ohne.id }, "nicht_gefunden");
+    });
+
+    await pruefe("#754: Vereinsverwaltung aufnehmen, entfernen (nie die letzte) und Verein umbenennen", async () => {
+      await schlecht(t, "verein_verwaltung_aufnehmen", { email: t.email }, "keine_rechte");
+      await schlecht(v, "verein_verwaltung_aufnehmen", { email: v.email }, "regel", /schon zur Vereinsverwaltung/);
+      await schlecht(v, "verein_verwaltung_entfernen", { user_id: v.id }, "regel");
+      const s1 = await frage(v, "verein_verwaltung_aufnehmen", { email: t.email }, /Tim Trainer/, /verwaltet Teams, Spieler:innen und den Verein mit/);
+      await gut(v, "verein_verwaltung_aufnehmen", { email: t.email, stand: s1 });
+      const s2 = await frage(t, "verein_verwaltung_entfernen", { user_id: t.id }, /Dich selbst/, /das Team F1/);
+      await gut(t, "verein_verwaltung_entfernen", { user_id: t.id, stand: s2 });
+      assert.equal((await gut(t, "verein_abrufen")).ist_verwaltung, false);
+      await schlecht(t, "verein_umbenennen", { name: "Neu" }, "keine_rechte");
+      assert.equal((await gut(v, "verein_umbenennen", { name: "KI-Verein neu" })).name, "KI-Verein neu");
+    });
+
     void randomUUID;
   } finally {
     for (const id of vereine) {
