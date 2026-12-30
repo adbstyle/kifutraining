@@ -1199,7 +1199,14 @@ pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug 
     "training_zuordnen", "trainings_suchen", "uebung_abrufen", "uebung_aendern", "uebung_anlegen",
     "uebung_auf_entwurf_setzen", "uebung_diagramm_maengel_abrufen", "uebung_diagramm_setzen", "uebung_kopieren",
     "uebung_veroeffentlichen", "uebungen_suchen", "variante_anlegen", "variante_entfernen", "variante_umbenennen",
-    "varianten_ordnen", "verein_abrufen", "verein_spieler_suchen", "vokabular", "wer_bin_ich",
+    "varianten_ordnen",
+    "verein_abrufen",
+   
+    "verein_spieler_suchen", "verein_spieler_zuordnen",
+    "verein_spielerliste_pruefen", "verein_spielerliste_uebernehmen",
+   
+   
+    "vokabular", "wer_bin_ich",
   ]);
 });
 

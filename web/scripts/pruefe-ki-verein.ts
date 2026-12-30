@@ -182,7 +182,73 @@ async function lauf() {
       assert.equal((await gut(t, "verein_abrufen")).verwaltungsangaben, null);
     });
 
-    void [noah, mia, xaver, frage, randomUUID];
+    // ── Story 2 (#751) ──────────────────────────────────────────────────────
+    const e = (vorname: string, nachname: string, jahrgang: number | null, js_nummer?: string) => ({ vorname, nachname, jahrgang, js_nummer });
+    await pruefe("#751 AK 1–6, PC 1–4, 6: Liste prüfen, Ähnliche festlegen, übernehmen — nur mit gültigem «stand»", async () => {
+      await schlecht(t, "verein_spielerliste_pruefen", { eintraege: [e("A", "B", 2016)] }, "keine_rechte");
+      await schlecht(v, "verein_spielerliste_pruefen", { eintraege: [] }, "eingabe");
+      const eintraege = [
+        e("Lena", "Mueller", 2016, "222"), // 1 ähnlich → dieselbe
+        e("Noah", "Keller", 2015), // 2 unverändert
+        e("Mya", "Weber", 2016), // 3 ähnlich → andere
+        e("Neu", "Person", 2014, "x1"), // 4 neu, J+S unlesbar
+        e("Ohne", "Jahrgang", null), // 5 ausgelassen
+        e("Dop", "Pelt", 2014), // 6 von 7 überstimmt
+        e("Dop", "Pelt", 2014, "9"), // 7
+      ];
+      const p = await gut(v, "verein_spielerliste_pruefen", { eintraege });
+      assert.deepEqual(p.aehnlich.map((x: { eintrag: number; bestehende: { spieler_id: string }[] }) => [x.eintrag, x.bestehende.map((b) => b.spieler_id)]), [[1, [lena]], [3, [mia]]]);
+      assert.equal(p.aehnlich[0].bestehende[0].teams.length, 2);
+      assert.deepEqual(p.unveraendert.map((x: { eintrag: number; teams: { name: string }[] }) => [x.eintrag, x.teams.map((y) => y.name)]), [[2, ["F1"]]]);
+      assert.deepEqual(p.ausgelassen.map((x: { eintrag: number }) => x.eintrag), [5, 6]);
+      assert.match(p.hinweise.join(" "), /Eintrag 4 \(Neu Person\)/);
+      assert.equal(p.stand, null);
+      const wahl = { eintraege, dieselben: [{ eintrag: 1, spieler_id: lena }], andere: [3] };
+      const q = await gut(v, "verein_spielerliste_pruefen", wahl);
+      assert.deepEqual([q.aehnlich, q.bestand, q.bestand_danach, q.ueber_grenze], [[], 3, 6, 0]);
+      assert.deepEqual(q.neu.map((x: { eintrag: number }) => x.eintrag), [3, 4, 7]);
+      assert.deepEqual(q.js_aenderungen.map((x: { nachname: string; js_nummer_bisher: string; js_nummer_neu: string }) => [x.nachname, x.js_nummer_bisher, x.js_nummer_neu]), [["Müller", "111", "222"]]);
+      assert.match(q.naechster_schritt, /Zustimmung.*Namen und Jahrgang.*nur einzeln/s);
+      // Eine unpassende Festlegung gilt nicht.
+      const falsch = await gut(v, "verein_spielerliste_pruefen", { ...wahl, dieselben: [{ eintrag: 1, spieler_id: noah }] });
+      assert.deepEqual([falsch.stand, falsch.aehnlich.length], [null, 1]);
+      await schlecht(v, "verein_spielerliste_uebernehmen", wahl, "regel");
+      // Eine andere Liste mit demselben Stand: nichts übernommen.
+      const andere = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, eintraege: eintraege.slice(0, 6), stand: q.stand });
+      assert.equal(andere.uebernommen, false);
+      // Inzwischen kam jemand dazu, der das Ergebnis ändert: neues Ergebnis statt Übernahme.
+      const zwischen = await spieler("Neu", "Person", 2014, null, []);
+      const veraltet = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, stand: q.stand });
+      assert.equal(veraltet.uebernommen, false);
+      assert.deepEqual(veraltet.pruefung.unveraendert.map((x: { eintrag: number }) => x.eintrag), [2, 4]);
+      const r = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, stand: veraltet.pruefung.stand });
+      assert.deepEqual([r.uebernommen, r.neu, r.js_nummern_geaendert, r.pruefung], [true, 2, 1, null]);
+      const { data } = await admin.from("spieler").select("vorname, nachname, js_nummer").eq("verein_id", vid).order("vorname");
+      assert.deepEqual(data!.map((x) => [x.vorname, x.nachname, x.js_nummer]), [["Dop", "Pelt", "9"], ["Lena", "Müller", "222"], ["Mia", "Weber", null], ["Mya", "Weber", null], ["Neu", "Person", null], ["Noah", "Keller", null]]);
+      const nochmal = await gut(v, "verein_spielerliste_pruefen", { eintraege: eintraege.slice(1, 2) });
+      assert.equal(nochmal.stand, null, "nichts zu tun, nichts zu übernehmen");
+      await admin.from("spieler").delete().eq("id", zwischen);
+    });
+
+    await pruefe("#751 AK 7–9, PC 5, 7: zuordnen — gemeinsam, alles oder nichts, Schnuppern", async () => {
+      const morgen = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+      const g = await team("G1");
+      const tt = await admin.from("training_termine").insert({ team_id: g, datum: morgen, beginn: "18:00", ende: "19:00", erwartete_spielerzahl: 12 }).select("id");
+      if (tt.error) throw tt.error;
+      await schlecht(t, "verein_spieler_zuordnen", { team_id: f1, spieler_ids: [mia] }, "keine_rechte");
+      await schlecht(v, "verein_spieler_zuordnen", { team_id: fremdTeam, spieler_ids: [mia] }, "nicht_gefunden");
+      const nein = await schlecht(v, "verein_spieler_zuordnen", { team_id: f1, spieler_ids: [mia, lena] }, "regel", /Lena Müller/);
+      assert.match(nein.hinweis!, /niemand zugeordnet/);
+      assert.equal((await gut(v, "verein_spieler_suchen", { suche: "Mia" })).spieler[0].teams.length, 0);
+      const r = await gut(v, "verein_spieler_zuordnen", { team_id: g, spieler_ids: [mia, noah] });
+      assert.deepEqual([r.zugeordnet, r.ersetzte_zahlen], [2, 1]);
+      assert.match(r.hinweis, /erwartete Spielerzahl weggefallen/);
+      const noahTeams = (await gut(v, "verein_spieler_suchen", { suche: "Noah" })).spieler[0].teams.map((x: { name: string }) => x.name);
+      assert.deepEqual(noahTeams, ["F1", "G1"], "bisherige Teams bleiben");
+      await schlecht(v, "verein_spieler_zuordnen", { team_id: g, spieler_ids: [lena, xaver] }, "nicht_gefunden");
+    });
+
+    void randomUUID;
   } finally {
     for (const id of vereine) {
       await admin.from("teams").delete().eq("verein_id", id);

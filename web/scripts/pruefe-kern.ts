@@ -38,6 +38,7 @@ import ts from "typescript";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { erscheinungsform_juniorenSlugs, erscheinungsformSlugs, hauptteilkategorieSlugs } from "../lib/vocab";
+import { gleicheAngaben, nameAehnlich } from "../lib/spieler-aehnlich";
 import {
   ALTERSSTUFEN,
   einordnungsSlugsFuer,
@@ -2765,6 +2766,24 @@ pruefe("Spielerbestand der Verwaltung (#582): Link ohne Team, Löschen-Bestätig
     "LINK_TEXT: Schlüssel und Wortlaut eingefroren",
   );
   assert.equal(erneuertAbholen(["A"]), "Die Spieler:in oder ihre Eltern holen den neuen Link über die Abholadresse von A ab.");
+  // Ähnlich geschriebene Namen (#751 AK 4, #752 AK 4): nur bei gleichem Jahrgang.
+  const n = (vorname: string, nachname: string, jahrgang = 2016) => ({ vorname, nachname, jahrgang });
+  for (const [a, b] of [
+    [n("Lena", "Müller"), n("Lena", "Mueller")],
+    [n("Lena", "Müller"), n("Lena", "Muller")],
+    [n("Alex", "Rossi"), n("Alexander", "Rossi")],
+    [n("Anna", "Meier"), n("Anna Lena", "Meier")],
+    [n("Luca", "Meier"), n("Luka", "Meyer")],
+    [n("Rossi", "Mario"), n("Mario", "Rossi")],
+    [n("Aline", "Bernasconi"), n("Aline", "Bernasocni")],
+  ] as const) assert.ok(nameAehnlich(a, b) && nameAehnlich(b, a), `ähnlich: ${JSON.stringify([a, b])}`);
+  for (const [a, b] of [
+    [n("Lena", "Müller", 2015), n("Lena", "Müller")],
+    [n("Lena", "Müller"), n("Noah", "Müller")],
+    [n("Lena", "Müller"), n("Lena", "Weber")],
+    [n("Tim", "Keller"), n("Jan", "Keller")],
+  ] as const) assert.ok(!nameAehnlich(a, b), `nicht ähnlich: ${JSON.stringify([a, b])}`);
+  assert.ok(gleicheAngaben(n(" lena", "Müller-Frey"), n("Lena", "müller frey")) && !gleicheAngaben(n("Lena", "Müller"), n("Lena", "Mueller")));
   // Löschen: ein, mehrere, kein Team.
   assert.equal(spielerLoeschenTitel("Lina Meier"), "Lina Meier aus dem Verein löschen");
   assert.deepEqual(spielerLoeschenSaetze("Lina", ["Ca"]), {
@@ -2876,7 +2895,7 @@ pruefe("Spielerbestand der Verwaltung (#582, #585): Löschen, Import und Verein-
   const loescher: string[] = [];
   for (const datei of quelldateien(web)) {
     const rel = relative(web, datei);
-    if (datei === fileURLToPath(import.meta.url) || rel === "scripts/pruefe-kern-db.ts") continue;
+    if (datei === fileURLToPath(import.meta.url) || rel === "scripts/pruefe-kern-db.ts" || rel === "scripts/pruefe-ki-verein.ts") continue;
     if (/\.rpc\(\s*["`']verein_spieler_entfernen["`']/.test(readFileSync(datei, "utf8"))) loescher.push(rel);
     if (/from\("spieler"\)\s*\.delete\(/.test(readFileSync(datei, "utf8"))) loescher.push(rel);
   }
