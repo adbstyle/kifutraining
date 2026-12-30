@@ -46,20 +46,23 @@ type Eingabe = {
 const Person = z.object({ eintrag: z.number().int(), vorname: z.string(), nachname: z.string(), jahrgang: z.number().int() });
 const Bestehend = Person.extend({ teams: z.array(TeamKurz).describe("Ihre Teams im Verein; leer: keinem zugeordnet.") });
 
+const Aehnlich = z.array(
+  Person.extend({
+    bestehende: z.array(
+      z.object({ spieler_id: z.string(), vorname: z.string(), nachname: z.string(), jahrgang: z.number().int(), teams: z.array(TeamKurz) }),
+    ),
+  }),
+);
+
 const PruefungAusgabe = z.object({
   neu: z.array(Person.extend({ js_nummer: z.string().nullable() })).describe("Kommen ohne Team neu in den Verein."),
   js_aenderungen: z.array(Bestehend.extend({ js_nummer_bisher: z.string().nullable(), js_nummer_neu: z.string().nullable() })),
   unveraendert: z.array(Bestehend).describe("Werden schon mit diesen Angaben im Verein geführt."),
   mehrfach: z.array(Bestehend).describe("Mehrere Einträge im Verein tragen diese Angaben; KiFu ändert keinen davon."),
-  aehnlich: z
-    .array(
-      Person.extend({
-        bestehende: z.array(
-          z.object({ spieler_id: z.string(), vorname: z.string(), nachname: z.string(), jahrgang: z.number().int(), teams: z.array(TeamKurz) }),
-        ),
-      }),
-    )
-    .describe("Neue (auch in «neu»), die einer Bestehenden mit gleichem Jahrgang ähnlich geschrieben sind und noch nicht festgelegt wurden."),
+  aehnlich: Aehnlich.describe("Neue (auch in «neu»), die einer Bestehenden mit gleichem Jahrgang ähnlich geschrieben sind und noch nicht festgelegt wurden."),
+  als_andere: Aehnlich.describe(
+    "Neue, die mit «andere» als neue Spieler:innen festgelegt sind, mit allen ähnlich geschriebenen Bestehenden von jetzt. Steht dort jemand, nach dem du die Person noch nicht gefragt hast, frag erneut.",
+  ),
   ausgelassen: z.array(z.object({ eintrag: z.number().int(), name: z.string(), grund: z.string() })),
   hinweise: z.array(z.string()),
   bestand: z.number().int().describe("So viele Spieler:innen führt der Verein jetzt."),
@@ -139,17 +142,18 @@ async function pruefe(
       ausgelassen.push({ eintrag: z.zeile, name: `${z.vorname} ${z.nachname}`, grund: "Dieselbe Spieler:in steht weiter unten in der Liste noch einmal; es gilt der spätere Eintrag." });
   ausgelassen.sort((a, b) => a.eintrag - b.eintrag);
 
-  const aehnlich = vorschau.neu
-    .filter((zeile) => !andere.has(zeile))
+  const mitAehnlichen = vorschau.neu
     .map((zeile) => ({
       ...person(zeile),
       bestehende: kandidaten(nachZeile.get(zeile)!).map((s) => ({ spieler_id: s.id, vorname: s.vorname, nachname: s.nachname, jahrgang: s.jahrgang, teams: s.teams })),
     }))
     .filter((x) => x.bestehende.length > 0);
+  const aehnlich = mitAehnlichen.filter((x) => !andere.has(x.eintrag));
+  const alsAndere = mitAehnlichen.filter((x) => andere.has(x.eintrag));
 
   const zuTun = vorschau.neu.length + vorschau.js.length;
   const uebernehmbar = zuTun > 0 && vorschau.ueber === 0 && aehnlich.length === 0;
-  const stand = uebernehmbar ? standVon("verein_spielerliste", zugang.userId, zeilen, [...andere].sort((a, b) => a - b), erwartetVon(vorschau)) : null;
+  const stand = uebernehmbar ? standVon("verein_spielerliste", zugang.userId, zeilen, alsAndere.map((x) => [x.eintrag, x.bestehende.map((b) => b.spieler_id).sort()]), erwartetVon(vorschau)) : null;
   return ok({
     zeilen,
     vorschau,
@@ -159,6 +163,7 @@ async function pruefe(
       unveraendert: vorschau.gleich.map((x) => ({ ...person(x.zeile), teams: x.teams })),
       mehrfach: vorschau.mehrfach.map((x) => ({ ...person(x.zeile), teams: x.teams })),
       aehnlich,
+      als_andere: alsAndere,
       ausgelassen,
       hinweise,
       bestand: vorschau.bestand,
@@ -269,7 +274,9 @@ export const vereinSpielerZuordnen = werkzeug({
     const team = ansicht.wert.teams.find((t) => t.id === e.team_id);
     if (!team) return fehlschlag("nicht_gefunden", VEREIN_TEAM_NICHT_GEFUNDEN, { feld: "team_id" });
     const r = await ordneSpielerZu(zugang.supabase, zugang.userId, { teamId: team.id, teamName: team.name, spielerIds: e.spieler_ids, schnuppern: e.schnuppern });
-    if (!r.ok) return { ...r, hinweis: "Es ist niemand zugeordnet." };
+    // Bei einem technischen Fehler ist offen, ob die Zuordnung ankam.
+    if (!r.ok)
+      return { ...r, hinweis: r.art === "technisch" ? "Ob jemand zugeordnet ist, ist offen. Sieh mit «verein_spieler_suchen» nach, bevor du es wiederholst." : "Es ist niemand zugeordnet." };
     return ok({
       team: { id: team.id, name: team.name },
       zugeordnet: r.wert.anzahl,

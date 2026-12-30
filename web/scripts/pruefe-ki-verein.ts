@@ -216,6 +216,12 @@ async function lauf() {
       // Eine andere Liste mit demselben Stand: nichts übernommen.
       const andere = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, eintraege: eintraege.slice(0, 6), stand: q.stand });
       assert.equal(andere.uebernommen, false);
+      // Inzwischen kam eine weitere Ähnliche zu einem mit «andere» festgelegten Eintrag dazu: nichts übernommen, sie steht da.
+      const maya = await spieler("Maya", "Weber", 2016, null, []);
+      const aehnlicher = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, stand: q.stand });
+      assert.deepEqual([aehnlicher.uebernommen, aehnlicher.pruefung.neu.length], [false, 3]);
+      assert.deepEqual(aehnlicher.pruefung.als_andere.map((x: { eintrag: number; bestehende: { spieler_id: string }[] }) => [x.eintrag, x.bestehende.map((b) => b.spieler_id).sort()]), [[3, [mia, maya].sort()]]);
+      await admin.from("spieler").delete().eq("id", maya);
       // Inzwischen kam jemand dazu, der das Ergebnis ändert: neues Ergebnis statt Übernahme.
       const zwischen = await spieler("Neu", "Person", 2014, null, []);
       const veraltet = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, stand: q.stand });
