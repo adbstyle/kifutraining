@@ -1,6 +1,6 @@
 # Kaderplanung
 
-Stand: 26. Dezember 2026.
+Stand: 30. Dezember 2026.
 
 In der Kaderplanung stellt ein Verein die Teams der nächsten Saison zusammen, ohne die laufende zu
 verändern. Erst wenn die Vereinsverwaltung eine Fassung übernimmt, ändern sich die Teams des
