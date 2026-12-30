@@ -110,6 +110,11 @@ import {
   vereinVerwaltungEntfernen,
 } from "@/lib/mcp/werkzeuge/verein-verwaltung";
 import { spielerTeilnahmeAbrufen, teamMeldezeitpunkteAbrufen, teamTeilnahmeAbrufen } from "@/lib/mcp/werkzeuge/teilnahme";
+import {
+  planungAbrufen,
+  planungOptionAbrufen,
+  planungOptionenVergleichen,
+} from "@/lib/mcp/werkzeuge/planung";
 
 /** Der vollständige Werkzeugsatz (Story #142; Epic #139 und #190 hängen ihre
  *  Werkzeuge hier an). Der Werkzeugsatz IST die Grenze eines Zugangs: das
@@ -217,6 +222,9 @@ export const WERKZEUGE = [
   vereinVerwaltungAufnehmen,
   vereinTrainerEntfernen,
   vereinVerwaltungEntfernen,
+  planungAbrufen,
+  planungOptionAbrufen,
+  planungOptionenVergleichen,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {

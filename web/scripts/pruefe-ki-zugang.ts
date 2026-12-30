@@ -1183,6 +1183,9 @@ pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug 
   assert.deepEqual([...werkzeugTexte().beschreibung.keys()].sort(), [
     "abholadresse_erneuern", "diagramm_katalog_abrufen", "gruppe_anlegen", "gruppe_entfernen", "gruppe_umbenennen",
     "kader_abrufen", "kader_anlegen", "kader_entfernen", "kader_herausnehmen", "kader_umbenennen", "kader_zuteilen",
+    "planung_abrufen",
+    "planung_option_abrufen",
+    "planung_optionen_vergleichen",
     "schnuppertraining_abrufen", "schnuppertraining_festlegen", "selbstabholung_abrufen", "selbstabholung_schalten",
     "spieler_aendern", "spieler_aufnehmen", "spieler_aus_team_nehmen", "spieler_link_abrufen", "spieler_link_erneuern",
     "spieler_link_zugestellt", "spieler_schnuppern_setzen", "spieler_teilnahme_abrufen", "spielerliste_abrufen", "team_infos_abrufen", "team_infos_festlegen",
