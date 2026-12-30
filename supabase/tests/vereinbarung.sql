@@ -124,7 +124,7 @@ select pg_temp.als(pg_temp.id('fremd'));
 select pg_temp.erwarte(format('select verein_vereinbarung(%L)', :'neu_id'), 'VEREIN_NICHT_GEFUNDEN');
 select pg_temp.zurueck();
 select pg_temp.als(pg_temp.id('gruender'), jsonb_build_object('client_id', 'ki-client'));
-select pg_temp.erwarte(format('select verein_vereinbarung(%L)', :'neu_id'), 'NUR_IN_DER_ANWENDUNG');
+select pg_temp.pruefe(verein_vereinbarung(:'neu_id') is not null, 'KI-Token der Verwaltung liest die Vereinbarung');
 select pg_temp.zurueck();
 
 -- ── Kein API-Recht auf die Tabelle ──────────────────────────────────────────

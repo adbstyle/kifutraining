@@ -520,14 +520,13 @@ begin
 end $$;
 reset role;
 
--- ── Testfall 30: KI-Token löscht nicht ──────────────────────────────────────
+-- ── KI-Token (Epic #747): wirkt für die Verwaltung, nicht für ein Mitglied ──
 
 select pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
-select pg_temp.erwarte(format('select verein_spieler_entfernen(%L)', pg_temp.id('s1')), 'NUR_IN_DER_ANWENDUNG');
-select pg_temp.erwarte(format($s$select verein_spieler_anlegen(%L, 'Ki', 'Ki', 2015, null)$s$, pg_temp.id('v')), 'NUR_IN_DER_ANWENDUNG');
+select verein_spieler_entfernen((verein_spieler_anlegen(pg_temp.id('v'), 'Ki', 'Ki', 2015, null) ->> 'id')::uuid) ->> 'status' as ki_status \gset
+select pg_temp.pruefe(:'ki_status' = 'geloescht', 'KI-Token der Verwaltung erfasst und löscht');
 reset role;
-select pg_temp.pruefe(exists (select 1 from spieler where id = pg_temp.id('s1'))
-                      and not exists (select 1 from spieler where nachname = 'Ki'), 'KI-Token wirkte');
+select pg_temp.pruefe(not exists (select 1 from spieler where nachname = 'Ki'), 'gelöscht');
 
 -- ── Löschen nur über verein_spieler_entfernen (und das Vereinslöschen), link_token nur über die Link-RPCs ──
 

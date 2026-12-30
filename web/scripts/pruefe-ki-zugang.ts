@@ -1179,7 +1179,7 @@ function werkzeugTexte() {
   return { beschreibung, eingabe };
 }
 
-pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug umbenannt, entfernt oder neu (seither neu: #598 team_infos_*, #657 spieler_link_zugestellt, #700 spieler_teilnahme_abrufen, #702 team_teilnahme_abrufen, #703 team_meldezeitpunkte_abrufen)", () => {
+pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug umbenannt, entfernt oder neu (seither neu: #598 team_infos_*, #657 spieler_link_zugestellt, #700 spieler_teilnahme_abrufen, #702 team_teilnahme_abrufen, #703 team_meldezeitpunkte_abrufen, #747 verein_* und planung_*)", () => {
   assert.deepEqual([...werkzeugTexte().beschreibung.keys()].sort(), [
     "abholadresse_erneuern", "diagramm_katalog_abrufen", "gruppe_anlegen", "gruppe_entfernen", "gruppe_umbenennen",
     "kader_abrufen", "kader_anlegen", "kader_entfernen", "kader_herausnehmen", "kader_umbenennen", "kader_zuteilen",
@@ -1199,27 +1199,27 @@ pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug 
     "training_zuordnen", "trainings_suchen", "uebung_abrufen", "uebung_aendern", "uebung_anlegen",
     "uebung_auf_entwurf_setzen", "uebung_diagramm_maengel_abrufen", "uebung_diagramm_setzen", "uebung_kopieren",
     "uebung_veroeffentlichen", "uebungen_suchen", "variante_anlegen", "variante_entfernen", "variante_umbenennen",
-    "varianten_ordnen", "vokabular", "wer_bin_ich",
+    "varianten_ordnen", "verein_abrufen", "verein_spieler_suchen", "vokabular", "wer_bin_ich",
   ]);
 });
 
-pruefe("Story 13 (#589 AK 1, 10): teams_abrufen nennt den Verein und den Hinweis ohne Team; Teams verwaltet nur die Vereinsverwaltung im Bereich «Verein»", () => {
+pruefe("Story 13 (#589 AK 1, 10): teams_abrufen nennt den Verein und den Hinweis ohne Team; Teams verwaltet nur die Vereinsverwaltung (#747)", () => {
   const t = werkzeugTexte().beschreibung.get("teams_abrufen") ?? "";
   assert.match(t, /«verein»/);
   assert.match(t, /«hinweis»/);
   assert.match(t, /Teams, Spielerlisten und Kalender stehen nur Mitgliedern eines Teams offen/);
-  assert.match(t, /Teams anlegen, umbenennen und auflösen kann nur die Vereinsverwaltung, im Bereich «Verein» der Anwendung/);
+  assert.match(t, /entfernen kann nur die Vereinsverwaltung \(«verein_team_…», «verein_trainer_…»\)/);
   // Seit #581 falsch: Umbenennen und Auflösen gehen nicht im Team-Bereich.
   assert.ok(!t.includes("nur im Team-Bereich von KiFu"), t);
 });
 
 pruefe("Story 13 (#589 AK 2, 5, 8): Spieler-Werkzeuge nennen weitere Teams, Herausnehmen statt Löschen, «nicht gefunden» ausserhalb der eigenen Teams", () => {
   const { beschreibung } = werkzeugTexte();
-  const LOESCHEN = "Aus dem Verein löscht Spieler:innen nur die Vereinsverwaltung, in der Anwendung; kein Werkzeug löscht sie.";
+  const LOESCHEN = "Aus dem Verein löscht Spieler:innen nur die Vereinsverwaltung («verein_spieler_loeschen»).";
   for (const n of ["spielerliste_abrufen", "spieler_aufnehmen", "spieler_aendern", "spieler_aus_team_nehmen"])
     assert.ok(beschreibung.get(n)?.includes(LOESCHEN), n);
   assert.match(beschreibung.get("spielerliste_abrufen") ?? "", /«weitere_teams»/);
-  // Kein Werkzeug löscht Spieler:innen, und keine Beschreibung verweist auf ein Lösch-Werkzeug, das es nicht gibt.
+  // Kein Team-Werkzeug löscht Spieler:innen, und keine Beschreibung verweist auf ein Lösch-Werkzeug, das es nicht gibt.
   for (const [n, text] of beschreibung) {
     assert.ok(!/^spieler.*loeschen$/.test(n), n);
     for (const m of text.matchAll(/\b[a-z]+(?:_[a-z]+)*_loeschen\b/g)) assert.ok(beschreibung.has(m[0]), `${n} verweist auf ${m[0]}`);
@@ -1389,12 +1389,17 @@ pruefe("Story 13 (#589 PC 1, 2): ZUGANG_DARF und ZUGANG_DARF_NICHT im Wortlaut, 
   );
   assert.deepEqual(ZUGANG_DARF_NICHT, [
     "deine Favoriten",
-    "die Verwaltung deiner Teams und deines Vereins (Verein gründen, umbenennen und löschen, Teams anlegen, umbenennen und auflösen, Personen in Teams oder in die Vereinsverwaltung aufnehmen oder daraus entfernen, Spieler:innen Teams zuordnen, Spieler:innen aus dem Verein löschen und Spielerlisten importieren)",
+    "einen Verein gründen oder löschen",
     "dein Konto selbst (Anzeigename, Passwort, Löschen)",
   ]);
   const kopf = readFileSync(join(fileURLToPath(new URL("..", import.meta.url)), "lib/mcp/umfang.ts"), "utf8").split("export")[0];
   assert.ok(!kopf.includes("Frage nach erneuter Zustimmung"), "PC 2: keine erneute Zustimmung");
   assert.match(kopf, /#589 PC 2/);
+  // #750 AK 8: der volle künftige Umfang im Verein, die Daten und die Rechte, auch später erhaltene.
+  for (const [i, teil] of [[4, /E-Mail-Adressen der Mitglieder deiner Teams/], [6, /alle[nr]? Spieler:innen des Vereins/], [6, /J\+S-Nummer, privaten Link/], [7, /Spielerlisten übernehmen/], [7, /aus dem Verein löschen/], [7, /in die Vereinsverwaltung aufnehmen/], [8, /Kaderplanung/]] as const)
+    assert.match(ZUGANG_DARF[i], teil);
+  assert.match(ZUGANG_ERWEITERUNG, /nur, was du in KiFu gerade selbst darfst/);
+  assert.match(ZUGANG_ERWEITERUNG, /später weitere Rechte/);
 });
 
 pruefe("#598 AK 9: die Infos zum Team über zwei Werkzeuge, mit Gliederung, Grenze und wer sie sieht", () => {

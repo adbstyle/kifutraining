@@ -617,10 +617,9 @@ begin
   perform set_config('role', 'postgres', true);
 end $$;
 reset role;
--- Testfall 30: KI-Token löscht weder den Verein noch eine Spieler:in.
+-- Testfall 30: KI-Token löscht weder den Verein noch das Konto.
 select pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
 select pg_temp.erwarte(format('select verein_loeschen(%L, %L)', pg_temp.id('v'), 'Löschen-Verein'), 'NUR_IN_DER_ANWENDUNG');
-select pg_temp.erwarte(format('select verein_spieler_entfernen(%L)', pg_temp.id('s3')), 'NUR_IN_DER_ANWENDUNG');
 select pg_temp.erwarte('select konto_loeschen_info()', 'NUR_IN_DER_ANWENDUNG');
 select pg_temp.erwarte($$select delete_account('Löschen-Verein')$$, 'NUR_IN_DER_ANWENDUNG');
 reset role;

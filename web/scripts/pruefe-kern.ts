@@ -2596,12 +2596,13 @@ pruefe("Werkzeugsatz: eindeutige snake_case-Namen, nichts unregistriert", () => 
     "#555": ["schnuppertraining_abrufen", "schnuppertraining_festlegen", "spieler_schnuppern_setzen", "spielerliste_abrufen", "termin_spieler_abrufen"],
     "#561": ["termin_festlegen", "termin_aendern", "terminserie_festlegen", "termin_der_serie_folgen", "team_plan_abrufen", "spieler_link_abrufen"],
     "#589": ["teams_abrufen", "spielerliste_abrufen", "spieler_aus_team_nehmen", "spieler_link_abrufen", "spieler_link_erneuern"],
+    "#750": ["verein_abrufen", "verein_spieler_suchen", "team_mitglieder_abrufen"],
     "#590": ["termin_festlegen", "termin_aendern", "terminserie_festlegen", "termin_der_serie_folgen", "team_plan_abrufen", "spieler_link_abrufen", "training_abrufen", "trainings_suchen"],
   };
   for (const [story, erwartet] of Object.entries(jeStory))
     for (const n of erwartet) assert.ok(namen.includes(n), `${n} fehlt im Werkzeugsatz (${story})`);
   // Story #579: Das Herausnehmen ersetzt das Entfernen, und gelöscht wird in
-  // keinem KI-Werkzeug (Löschen aus dem Verein nur in der Anwendung).
+  // keinem Team-Werkzeug (Löschen aus dem Verein: `verein_spieler_loeschen`, #752).
   for (const alt of ["spieler_entfernen", "spieler_loeschen"]) assert.ok(!namen.includes(alt), `${alt} gibt es nicht mehr`);
   // Story #584: Das Schnuppertraining heisst ohne Übergang neu (OoS 3). Geprüft wird an den
   // registrierten Namen, nicht im Quelltext: `spieler_probe_setzen` bleibt der RPC-Name der Datenebene.
@@ -2610,7 +2611,7 @@ pruefe("Werkzeugsatz: eindeutige snake_case-Namen, nichts unregistriert", () => 
   assert.ok(!namen.some((n) => /probe/i.test(n)), "kein Werkzeugname trägt «probe» (#584 AK 3)");
 });
 
-pruefe("Alte Namen abwesend: kein spieler_entfernen, kein spieler_loeschen, kein verein_* im KI-Weg (#579, Architekturplan §5.5)", () => {
+pruefe("Alte Namen abwesend: kein spieler_entfernen, kein spieler_loeschen, kein verein_*-RPC neben dem Verein-Kern (#579, Architekturplan §5.5)", () => {
   const treffer: string[] = [];
   for (const datei of quelldateien(web))
     if (datei !== fileURLToPath(import.meta.url))
@@ -2618,7 +2619,7 @@ pruefe("Alte Namen abwesend: kein spieler_entfernen, kein spieler_loeschen, kein
         if (/\bspieler_(entfernen|loeschen)\b/.test(zeile)) treffer.push(`${relative(web, datei)}:${i + 1}`);
       });
   assert.deepEqual(treffer, [], `alte Namen stehen noch in: ${treffer.join(", ")}`);
-  // Die Vereinsverwaltung geht nie über die KI (AP §4.1): unter lib/mcp steht keine verein_*-RPC.
+  // Der KI-Weg geht über den Fachkern (#747): unter lib/mcp steht keine verein_*-RPC.
   const ki: string[] = [];
   for (const datei of quelldateien(join(web, "lib/mcp")))
     if (/\.rpc\(\s*["`']verein_/.test(readFileSync(datei, "utf8"))) ki.push(relative(web, datei));
@@ -2629,7 +2630,7 @@ pruefe("Alte Namen abwesend: Team anlegen, auflösen und umbenennen gibt es nur 
   // Treffer in supabase/migrations bleiben erlaubt (angewandte Migrationen); geprüft wird nur web/.
   // `check:kern-db` prüft den Verein-Kern selbst und ruft ihn darum auf.
   const vereinOrt = (d: string) =>
-    ["lib/kern/verein.ts", "lib/actions/verein.ts", "scripts/pruefe-kern-db.ts"].includes(d) ||
+    ["lib/kern/verein.ts", "lib/actions/verein.ts", "lib/mcp/werkzeuge/verein-verwaltung.ts", "scripts/pruefe-kern-db.ts"].includes(d) ||
     d.startsWith("app/(app)/verein/") ||
     d.startsWith("components/verein/");
   const treffer: string[] = [];
@@ -2650,17 +2651,19 @@ pruefe("Alte Namen abwesend: Team anlegen, auflösen und umbenennen gibt es nur 
   assert.deepEqual(treffer, [], `alte Namen am falschen Ort, zu räumen: ${treffer.join(", ")}`);
 });
 
-pruefe("Verein-Kern nur für die Anwendung: kein MCP-Modul importiert ihn, kein anderer Kern ruft verein_* (#581, Architekturplan §5.5)", () => {
+pruefe("Verein-Kern nur am Verein-Ort: im KI-Weg nur in den Vereins-Werkzeugen und ohne Gründen und Löschen, kein anderer Kern ruft verein_* (#581, #747)", () => {
   const treffer: string[] = [];
   for (const datei of quelldateien(join(web, "lib/mcp")))
-    if (/lib\/kern\/verein["']/.test(readFileSync(datei, "utf8"))) treffer.push(relative(web, datei));
-  // Auch die übrigen Kerne bleiben frei von verein_*-RPCs: Was die KI ruft, endet nicht beim Verein.
+    if (/lib\/kern\/verein["']/.test(readFileSync(datei, "utf8")) && !/werkzeuge\/verein[\w-]*\.ts$/.test(datei)) treffer.push(relative(web, datei));
+  for (const datei of quelldateien(join(web, "lib/mcp")))
+    if (/\b(gruendeVerein|loescheVerein|loescheKonto|ladeKontoLoeschenInfo)\b/.test(readFileSync(datei, "utf8"))) treffer.push(relative(web, datei));
+  // Die übrigen Kerne bleiben frei von verein_*-RPCs: Am Team-Ort wirkt nur die Mitgliedschaft.
   for (const datei of quelldateien(join(web, "lib/kern")))
     if (!datei.endsWith("kern/verein.ts") && /\.rpc\(\s*["`']verein_/.test(readFileSync(datei, "utf8"))) treffer.push(relative(web, datei));
   // Und wer den Verein-Kern importiert, ist eine Action, eine Seite oder ein Skript — kein Kern.
   for (const datei of quelldateien(join(web, "lib/kern")))
     if (!datei.endsWith("kern/verein.ts") && /kern\/verein["']/.test(readFileSync(datei, "utf8"))) treffer.push(relative(web, datei));
-  assert.deepEqual(treffer, [], `Verein-Kern im KI-Weg: ${treffer.join(", ")}`);
+  assert.deepEqual(treffer, [], `Verein-Kern am falschen Ort: ${treffer.join(", ")}`);
 });
 
 pruefe("Rollen nach Ort (#581, Architekturplan §4): Team-Seiten und Team-Bausteine importieren weder Verein-Actions noch Verein-Kern", () => {
@@ -2816,7 +2819,7 @@ pruefe("Link als zugestellt (#657 AK 4, PC 1–4): eine Ableitung des Stands, ü
       if (/\blink_zugestellt\b/.test(readFileSync(datei, "utf8"))) leser.push(relative(web, datei));
   assert.deepEqual(leser.sort(), ["lib/kern/spieler.ts", "lib/kern/verein.ts"], "link_zugestellt ausserhalb der Kerne");
   for (const d of ["lib/kern/spieler.ts", "lib/kern/verein.ts"]) assert.match(lies(d), /linkStandAus\(/, d);
-  // Gesetzt wird nur über die zwei RPCs, der KI-Weg nur über den Team-Ort.
+  // Gesetzt wird nur über die zwei RPCs; die Team-Werkzeuge der KI gehen über den Team-Ort.
   assert.match(lies("lib/kern/spieler.ts"), /\.rpc\("spieler_link_zugestellt_setzen"/);
   assert.match(lies("lib/kern/verein.ts"), /\.rpc\("verein_spieler_link_zugestellt_setzen"/);
   const ki = lies("lib/mcp/werkzeuge/spieler.ts");

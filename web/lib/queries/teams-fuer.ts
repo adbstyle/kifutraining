@@ -34,18 +34,18 @@ export async function getMeineTeamsFuer(supabase: SupabaseClient): Promise<TeamU
   }));
 }
 
-/** Die Mitglieder eines Teams mit Anzeigename — dieselbe RPC wie der
- *  Team-Bereich (`getTeam`), aber ohne die E-Mail-Adresse, die sie ebenfalls
- *  liefert: Diesen Weg nimmt der KI-Assistent, und der gibt keine Adressen
- *  heraus (#325 PC 9, #425 OoS 1). */
+/** Die Mitglieder eines Teams mit Anzeigename und E-Mail-Adresse — dieselbe
+ *  RPC wie der Team-Bereich (`getTeam`). Seit #750 AK 4 nennt auch der
+ *  KI-Assistent die Adressen der eigenen Teams, wie die Anwendung. */
 export async function getTeamMitgliederFuer(
   supabase: SupabaseClient,
   teamId: string,
-): Promise<{ userId: string; anzeigeName: string }[]> {
+): Promise<{ userId: string; anzeigeName: string; email: string }[]> {
   const { data, error } = await supabase.rpc("team_mitglieder", { p_team: teamId });
   if (error) throw error;
-  return ((data ?? []) as { user_id: string; anzeige_name: string }[]).map((m) => ({
+  return ((data ?? []) as { user_id: string; anzeige_name: string; email: string }[]).map((m) => ({
     userId: m.user_id,
     anzeigeName: m.anzeige_name,
+    email: m.email,
   }));
 }

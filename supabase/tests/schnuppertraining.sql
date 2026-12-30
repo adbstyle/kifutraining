@@ -348,10 +348,10 @@ begin
     perform pg_temp.erwarte(format('select verein_spieler_zuordnen(%L, array[%L]::uuid[], true)', pg_temp.id('t1'), pg_temp.id('frei2')),
                             'VEREIN_NICHT_GEFUNDEN');
   end loop;
-  -- Auch über ein KI-Token nie.
-  perform pg_temp.als(pg_temp.id('va'), '{"client_id": "ki-client"}');
+  -- Auch über ein KI-Token des Mitglieds nicht (Epic #747: dieselben Rechte).
+  perform pg_temp.als(pg_temp.id('a'), '{"client_id": "ki-client"}');
   perform pg_temp.erwarte(format('select verein_spieler_zuordnen(%L, array[%L]::uuid[], true)', pg_temp.id('t1'), pg_temp.id('frei2')),
-                          'NUR_IN_DER_ANWENDUNG');
+                          'VEREIN_NICHT_GEFUNDEN');
 end $$;
 reset role;
 -- AK 11: zuerst nicht angemeldet, Spiele gelten nicht, Zählung ab der

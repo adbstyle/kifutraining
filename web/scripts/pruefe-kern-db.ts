@@ -2163,7 +2163,7 @@ try {
     const m = wert(await teamMitglieder(a.supabase, a.id, { teamId: team })).mitglieder;
     assert.equal(m.length, 2);
     assert.equal(m.find((x) => x.id === a.id)!.ich, true);
-    assert.ok(m.every((x) => !("email" in x)), "ohne E-Mail (PC 10)");
+    assert.ok(m.every((x) => x.email.includes("@")), "mit E-Mail (#750 AK 4)");
 
     // Ohne Angabe: alle Mitglieder eingeladen, wer festlegt verantwortlich.
     const ohne = wert(await legeTerminFest(a.supabase, a.id, { benachrichtigen: false, art: "training", teamId: team, datum: tagCh(3), beginn: "18:00", ende: "19:00" }));
@@ -2566,7 +2566,7 @@ try {
     fehler(await teamPlan(a.supabase, a.id, { teamId: team, von: "2030-02-30", bis: "2030-03-01" }), "eingabe", TERMIN_TEXT.datum);
   });
 
-  await pruefe("Mitgliederliste mit E-Mail-Adresse, nur für aktuelle Mitglieder; der KI-Weg ohne (#425 AK 1, 4, PC 3, OoS 1)", async () => {
+  await pruefe("Mitgliederliste mit E-Mail-Adresse, nur für aktuelle Mitglieder; der KI-Weg ebenso (#425 AK 1, 4, PC 3; #750 AK 4)", async () => {
     const team = await serienTeam("Kern-DB-Mitglieder-Email");
     await admin.from("team_members").insert({ team_id: team, user_id: b.id });
     const adresse = async (id: string) => (await admin.auth.admin.getUserById(id)).data.user!.email!;
@@ -2589,7 +2589,7 @@ try {
     await admin.from("team_members").delete().eq("team_id", team).eq("user_id", b.id);
     assert.ok((await liste(b)).error, "PC 3: nach dem Austritt keine Adressen mehr");
     const m = wert(await teamMitglieder(a.supabase, a.id, { teamId: team })).mitglieder;
-    assert.ok(m.length === 1 && m.every((x) => !("email" in x)), "OoS 1: der KI-Assistent bekommt keine Adresse");
+    assert.ok(m.length === 1 && m[0].email.includes("@"), "#750 AK 4: der KI-Assistent nennt die Adresse");
   });
 
   // ── Kalender: Ausfall (#327) ─────────────────────────────────────────────
@@ -9441,7 +9441,7 @@ try {
   const FA_589 = "Kern-DB-589-Fa";
   const GA_589 = "Kern-DB-589-Ga";
   const OHNE_TEAM_589 =
-    "Du gehörst keinem Team an. Teams, Spielerlisten und Kalender stehen nur Mitgliedern eines Teams offen; die Vereinsfunktionen gibt es nur in der Anwendung, nicht über den KI-Assistenten.";
+    "Du gehörst keinem Team an. Teams, Spielerlisten und Kalender stehen nur Mitgliedern eines Teams offen; den Verein und seine Teams nennt «verein_abrufen», sofern du einem angehörst.";
   const lage589 = async () => {
     const m = await wegwerfKonto();
     const m2 = await wegwerfKonto();
@@ -9480,11 +9480,11 @@ try {
     // AK 10: ein Konto ohne Verein — der Hinweis, kein Verein.
     const k = await wegwerfKonto();
     assert.deepEqual(kiWert(await ki(k, "teams_abrufen", {})), { teams: [], verein: null, hinweis: OHNE_TEAM_589 });
-    // Die Verwaltung ohne Team: dazu der Verein und die Selbstaufnahme im Bereich «Verein».
+    // Die Verwaltung ohne Team: dazu der Verein und die Selbstaufnahme.
     assert.deepEqual(kiWert(await ki(verwaltung, "teams_abrufen", {})), {
       teams: [],
       verein: "Kern-DB",
-      hinweis: `${OHNE_TEAM_589} Du gehörst der Vereinsverwaltung des Vereins «Kern-DB» an: Im Bereich «Verein» der Anwendung nimmst du dich selbst in ein Team auf.`,
+      hinweis: `${OHNE_TEAM_589} Du gehörst der Vereinsverwaltung des Vereins «Kern-DB» an: Mit «verein_trainer_aufnehmen» ohne E-Mail-Adresse nimmst du dich selbst in ein Team auf.`,
     });
     // Nimmt sie sich selbst in ein Team auf, ist sie Mitglied: Liste mit Verein, kein Hinweis.
     wert(await nimmMichInsTeam(verwaltung.supabase, verwaltung.id, { teamId: fa }));
