@@ -77,3 +77,34 @@ begin
 end $$;
 revoke all on function public.verein_spieler_gemeinsam_herausnehmen(uuid, jsonb) from public, anon;
 grant execute on function public.verein_spieler_gemeinsam_herausnehmen(uuid, jsonb) to authenticated;
+
+-- Geplante Teams, geplante Kader und Platzhalter gemeinsam entfernen (Story
+-- #756 AK 8): eine Bestätigung für alle Genannten, darum alles oder nichts.
+-- Fehlt etwas davon (oder gehört es nicht zur Planung), ist nichts entfernt.
+create function public.verein_planung_entfernen(p_verein uuid, p_teams uuid[], p_kader uuid[], p_platzhalter text[])
+returns void
+language plpgsql security definer
+set search_path to 'public', 'pg_temp'
+as $$
+declare
+  v_planung uuid;
+begin
+  v_planung := planung_verein_sperren(p_verein, false);
+  if exists (select 1 from unnest(p_teams) x
+              where not exists (select 1 from planung_teams t join planung_optionen o on o.id = t.option_id
+                                 where t.id = x and o.planung_id = v_planung))
+     or exists (select 1 from unnest(p_kader) x
+                 where not exists (select 1 from planung_kader k join planung_teams t on t.id = k.planung_team_id
+                                     join planung_optionen o on o.id = t.option_id
+                                    where k.id = x and o.planung_id = v_planung))
+     or exists (select 1 from unnest(p_platzhalter) x
+                 where not exists (select 1 from planung_personen p
+                                    where p.planung_id = v_planung and p.schluessel = x and p.bezeichnung is not null)) then
+    raise exception 'PLANUNG_UEBERHOLT';
+  end if;
+  delete from planung_kader where id = any(p_kader);
+  delete from planung_teams where id = any(p_teams);
+  delete from planung_personen where planung_id = v_planung and schluessel = any(p_platzhalter) and bezeichnung is not null;
+end $$;
+revoke all on function public.verein_planung_entfernen(uuid, uuid[], uuid[], text[]) from public, anon;
+grant execute on function public.verein_planung_entfernen(uuid, uuid[], uuid[], text[]) to authenticated;

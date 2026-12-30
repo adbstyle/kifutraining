@@ -115,6 +115,24 @@ import {
   planungOptionAbrufen,
   planungOptionenVergleichen,
 } from "@/lib/mcp/werkzeuge/planung";
+import {
+  planungAnlegen,
+  planungLoeschen,
+  planungSaisonSetzen,
+  planungOptionAnlegen,
+  planungOptionUmbenennen,
+  planungOptionLoeschen,
+  planungHeutigenStandHolen,
+  planungTeamAnlegen,
+  planungTeamAendern,
+  planungKaderAnlegen,
+  planungKaderUmbenennen,
+  planungBesetzungAendern,
+  planungPlatzhalterAnlegen,
+  planungPlatzhalterAendern,
+  planungHoertAufSetzen,
+  planungEntfernen,
+} from "@/lib/mcp/werkzeuge/planung-bearbeiten";
 
 /** Der vollständige Werkzeugsatz (Story #142; Epic #139 und #190 hängen ihre
  *  Werkzeuge hier an). Der Werkzeugsatz IST die Grenze eines Zugangs: das
@@ -225,6 +243,22 @@ export const WERKZEUGE = [
   planungAbrufen,
   planungOptionAbrufen,
   planungOptionenVergleichen,
+  planungAnlegen,
+  planungLoeschen,
+  planungSaisonSetzen,
+  planungOptionAnlegen,
+  planungOptionUmbenennen,
+  planungOptionLoeschen,
+  planungHeutigenStandHolen,
+  planungTeamAnlegen,
+  planungTeamAendern,
+  planungKaderAnlegen,
+  planungKaderUmbenennen,
+  planungBesetzungAendern,
+  planungPlatzhalterAnlegen,
+  planungPlatzhalterAendern,
+  planungHoertAufSetzen,
+  planungEntfernen,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {
