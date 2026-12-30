@@ -296,6 +296,24 @@ async function lauf() {
       assert.deepEqual([nachher.url, nachher.link_stand], [n.url, "offen"]);
     });
 
+    // ── Story 4 (#753) ──────────────────────────────────────────────────────
+    await pruefe("#753: Team anlegen, umbenennen, auflösen mit Zahlen und Bestätigung", async () => {
+      await schlecht(t, "verein_team_anlegen", { name: "D9" }, "keine_rechte");
+      await schlecht(v, "verein_team_anlegen", { name: "f1" }, "regel");
+      await schlecht(v, "verein_team_anlegen", { name: "  " }, "eingabe");
+      const n = await gut(v, "verein_team_anlegen", { name: "D9" });
+      assert.deepEqual((await gut(v, "verein_abrufen")).verwaltungsangaben.teams.find((x: { id: string }) => x.id === n.team_id).trainer, []);
+      await schlecht(t, "verein_team_umbenennen", { team_id: n.team_id, name: "D7" }, "keine_rechte");
+      assert.equal((await gut(v, "verein_team_umbenennen", { team_id: n.team_id, name: "D7" })).name, "D7");
+      await schlecht(v, "verein_team_umbenennen", { team_id: fremdTeam, name: "D1" }, "nicht_gefunden");
+      await gut(v, "verein_spieler_zuordnen", { team_id: n.team_id, spieler_ids: [mia] });
+      const s1 = await frage(v, "verein_team_aufloesen", { team_id: n.team_id }, /«D7»/, /0 Trainings, 0 Termine, 0 Spiele, 0 Kader und 1 Zuordnung/, /bleiben samt privatem Link im Verein/, /nicht wiederherstellen/);
+      await gut(v, "verein_team_umbenennen", { team_id: n.team_id, name: "D8" });
+      const k = await schlecht(v, "verein_team_aufloesen", { team_id: n.team_id, stand: s1 }, "konflikt", /«D8»/);
+      assert.deepEqual(await gut(v, "verein_team_aufloesen", { team_id: n.team_id, stand: standAus(k.hinweis) }), { aufgeloest: "D8", spieler_bleiben: 1 });
+      assert.equal((await gut(v, "verein_spieler_suchen", { suche: "Mia" })).treffer, 1);
+    });
+
     void randomUUID;
   } finally {
     for (const id of vereine) {

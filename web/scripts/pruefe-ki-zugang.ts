@@ -1203,8 +1203,8 @@ pruefe("Story 13 (#589 A2): der Werkzeugsatz bleibt, wie er ist - kein Werkzeug 
     "verein_abrufen", "verein_spieler_aendern", "verein_spieler_aufnehmen", "verein_spieler_aus_team_nehmen",
     "verein_spieler_link_abrufen", "verein_spieler_link_erneuern", "verein_spieler_link_zugestellt",
     "verein_spieler_loeschen", "verein_spieler_suchen", "verein_spieler_zuordnen",
-    "verein_spielerliste_pruefen", "verein_spielerliste_uebernehmen",
-   
+    "verein_spielerliste_pruefen", "verein_spielerliste_uebernehmen", "verein_team_anlegen",
+    "verein_team_aufloesen", "verein_team_umbenennen",
    
     "vokabular", "wer_bin_ich",
   ]);

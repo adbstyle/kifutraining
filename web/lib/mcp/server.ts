@@ -99,6 +99,11 @@ import {
   vereinSpielerLinkErneuern,
   vereinSpielerLinkZugestellt,
 } from "@/lib/mcp/werkzeuge/verein-spieler";
+import {
+  vereinTeamAnlegen,
+  vereinTeamUmbenennen,
+  vereinTeamAufloesen,
+} from "@/lib/mcp/werkzeuge/verein-verwaltung";
 import { spielerTeilnahmeAbrufen, teamMeldezeitpunkteAbrufen, teamTeilnahmeAbrufen } from "@/lib/mcp/werkzeuge/teilnahme";
 
 /** Der vollständige Werkzeugsatz (Story #142; Epic #139 und #190 hängen ihre
@@ -199,6 +204,9 @@ export const WERKZEUGE = [
   vereinSpielerLinkAbrufen,
   vereinSpielerLinkErneuern,
   vereinSpielerLinkZugestellt,
+  vereinTeamAnlegen,
+  vereinTeamUmbenennen,
+  vereinTeamAufloesen,
 ] as const;
 
 export function registriereWerkzeuge(server: McpServer): void {
