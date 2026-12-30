@@ -59,8 +59,7 @@ import { KaderId, KADER_KENNUNG_FEHLER } from "@/lib/mcp/werkzeuge/kader";
  * «team_id»; bearbeitet werden sie mit denselben Werkzeugen wie persönliche.
  *
  * Eingeladene Trainer:innen und die Verantwortliche (#519) sind Mitglieder des
- * Teams; ihre Kennungen nennt «team_mitglieder_abrufen» — ohne E-Mail-Adresse,
- * nur mit Anzeigename.
+ * Teams; ihre Kennungen nennt «team_mitglieder_abrufen».
  *
  * Datum und Uhrzeit sind hier nur Zeichenketten: Das Format — und ob es den
  * Tag gibt — prüft der Kern (`terminProblem`, lib/termin.ts) und benennt es
@@ -230,12 +229,12 @@ const SERIEN_MODELL =
  *  (#589 AK 10). Nur für die KI: Die Anwendung hat eigene Leerzustände. */
 const OHNE_TEAM_HINWEIS =
   "Du gehörst keinem Team an. Teams, Spielerlisten und Kalender stehen nur Mitgliedern eines Teams offen; " +
-  "die Vereinsfunktionen gibt es nur in der Anwendung, nicht über den KI-Assistenten.";
+  "den Verein und seine Teams nennt «verein_abrufen», sofern du einem angehörst.";
 
 /** Dazu für die Vereinsverwaltung ohne Team: ihr Verein und der Weg ins Team. */
 const verwaltungOhneTeamHinweis = (verein: string) =>
-  `${OHNE_TEAM_HINWEIS} Du gehörst der Vereinsverwaltung des Vereins «${verein}» an: Im Bereich «Verein» der ` +
-  "Anwendung nimmst du dich selbst in ein Team auf.";
+  `${OHNE_TEAM_HINWEIS} Du gehörst der Vereinsverwaltung des Vereins «${verein}» an: Mit ` +
+  "«verein_trainer_aufnehmen» ohne E-Mail-Adresse nimmst du dich selbst in ein Team auf.";
 
 export const teamsAbrufen = werkzeug({
   name: "teams_abrufen",
@@ -247,9 +246,9 @@ export const teamsAbrufen = werkzeug({
     "«team_plan_abrufen», «trainings_suchen» (bestand: team) und für «team_id» in «training_anlegen» und " +
     "«training_kopieren». Gehörst du keinem Team an, ist die Liste leer, und «hinweis» sagt warum: Teams, " +
     "Spielerlisten und Kalender stehen nur Mitgliedern eines Teams offen; der Vereinsverwaltung sagt er dazu, wie " +
-    "sie sich selbst in ein Team aufnimmt. Mit Teams ist «hinweis» null. Teams anlegen, umbenennen und auflösen " +
-    "kann nur die Vereinsverwaltung, im Bereich «Verein» der Anwendung; Mitglieder aufnehmen und entfernen geht " +
-    "nur in der Anwendung. Über den KI-Client lässt sich weder ein Team noch der Verein verwalten.",
+    "sie sich selbst in ein Team aufnimmt. Mit Teams ist «hinweis» null. Alle Teams des Vereins, auch solche, denen " +
+    "du nicht angehörst, nennt «verein_abrufen»; Teams anlegen, umbenennen und auflösen, Trainer:innen aufnehmen und " +
+    "entfernen kann nur die Vereinsverwaltung («verein_team_…», «verein_trainer_…»).",
   nurLesen: true,
   eingabe: z.object({}),
   ausgabe: z.object({
@@ -1063,13 +1062,13 @@ export const teamMitgliederAbrufen = werkzeug({
   name: "team_mitglieder_abrufen",
   titel: "Mitglieder eines Teams",
   beschreibung:
-    "Nennt die Mitglieder eines deiner Teams mit Anzeigename und Kennung - ohne E-Mail-Adresse. " +
+    "Nennt die Mitglieder (Trainer:innen) eines deiner Teams mit Anzeigename, E-Mail-Adresse und Kennung, wie der Team-Bereich. " +
     "«ich» markiert dich selbst. Die Kennungen brauchst du für «eingeladene» und «verantwortlich» in " +
     `«termin_festlegen» und «terminserie_festlegen» und für «termin_trainer_aendern». ${TEAM_KENNUNG_FEHLER}`,
   nurLesen: true,
   eingabe: z.object({ team_id: TeamId }),
   ausgabe: z.object({
-    mitglieder: z.array(z.object({ id: z.string(), anzeigename: z.string(), ich: z.boolean() })),
+    mitglieder: z.array(z.object({ id: z.string(), anzeigename: z.string(), email: z.string(), ich: z.boolean() })),
   }),
   ausfuehren: async (e, zugang) => teamMitglieder(zugang.supabase, zugang.userId, { teamId: e.team_id }),
 });

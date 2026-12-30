@@ -51,17 +51,17 @@ import { jetztAmTrainingsort } from "@/lib/zeit";
  * «Spieler:innen» im Team-Bereich.
  */
 
-/** Kein KI-Werkzeug löscht eine Spieler:in (#589 AK 5). */
+/** Aus einem Team nehmen ist nicht löschen (#589 AK 5, #752 AK 5). */
 const LOESCHEN_NUR_VERWALTUNG =
-  "Aus dem Verein löscht Spieler:innen nur die Vereinsverwaltung, in der Anwendung; kein Werkzeug löscht sie.";
+  "Aus dem Verein löscht Spieler:innen nur die Vereinsverwaltung («verein_spieler_loeschen»).";
 
 /** Was jede Beschreibung eines Spieler-Werkzeugs über das Modell sagt. */
 const SPIELER_MODELL =
   "Ein Team kann eine Spielerliste führen: je Spieler:in Vorname, Nachname, Jahrgang und optional die J+S-Nummer, " +
   `höchstens ${SPIELER_MAX} je Team und ${VEREIN_SPIELER_MAX} je Verein, jedes Mitglied führt sie. Eine Spieler:in ` +
   "gehört dem Verein und kann mehreren seiner Teams zugeordnet sein; «weitere_teams» in «spielerliste_abrufen» nennt " +
-  "die Namen ihrer übrigen Teams. Einem Team zuordnen kann sie nur die Vereinsverwaltung; über den KI-Assistenten " +
-  "nimmst du sie nur aus einem deiner Teams («spieler_aus_team_nehmen»), sie bleibt dabei im Verein. " +
+  "die Namen ihrer übrigen Teams. Einem weiteren Team zuordnen kann sie nur die Vereinsverwaltung («verein_spieler_zuordnen»); " +
+  "aus einem deiner Teams nimmst du sie mit «spieler_aus_team_nehmen», sie bleibt dabei im Verein. " +
   `${LOESCHEN_NUR_VERWALTUNG} Wer eine Grenze ` +
   "erreicht, weist das Aufnehmen ab; die Meldung nennt, ob die des Teams oder die des Vereins gilt, und bestehende " +
   `Einträge bleiben unverändert. Vor- und Nachname haben je 1 bis ${NAME_MAX} Zeichen, ` +
@@ -78,9 +78,9 @@ const SPIELER_MODELL =
 export const SpielerId = kennung("Kennung einer Spieler:in («id» aus «spielerliste_abrufen»).");
 
 export const SPIELER_KENNUNG_FEHLER =
-  "Fehlerart zur Spieler-Kennung: «nicht_gefunden» - keine Spieler:in eines deiner Teams: Es gibt sie nicht, sie " +
+  "Fehlerart zur Spieler-Kennung: «nicht_gefunden» - keine Spieler:in eines deiner Teams (für den ganzen Verein gibt es «verein_spieler_…»): Es gibt sie nicht, sie " +
   "gehört nur fremden Teams oder keinem Team des Vereins an, oder sie wurde aus deinen Teams genommen oder aus dem " +
-  "Verein gelöscht; bewusst nicht unterscheidbar. Über Spieler:innen ausserhalb deiner Teams erfährst du nur, was " +
+  "Verein gelöscht; bewusst nicht unterscheidbar. Über Spieler:innen ausserhalb deiner Teams erfährst du hier nur, was " +
   "die Abweisung einer Doppelerfassung beim Aufnehmen oder Ändern nennt, und wer an begonnenen Terminen deiner " +
   "Teams mit Namen steht («nicht_mehr_im_team»).";
 
@@ -135,7 +135,7 @@ export const spielerlisteAbrufen = werkzeug({
     "dazu den Verein des Teams («verein») und je Spieler:in die Namen ihrer weiteren Teams («weitere_teams», nur " +
     "Namen) und ob Mitteilungen aufs Mobile eingeschaltet sind («mitteilungen»: nur ja oder nein nach dem letzten " +
     "bekannten Stand, keine Zusicherung, dass sie ankommen; Adressen und Geräte nennt KiFu nie). Eine leere Liste heisst: Das Team plant mit der erwarteten Spielerzahl. Die Spielerliste des ganzen " +
-    `Vereins gibt es nur in der Anwendung. ${SPIELER_MODELL} ${TEAM_KENNUNG_FEHLER}`,
+    `Vereins liefert «verein_spieler_suchen». ${SPIELER_MODELL} ${TEAM_KENNUNG_FEHLER}`,
   nurLesen: true,
   eingabe: z.object({ team_id: TeamId }),
   ausgabe: z.object({
@@ -260,13 +260,13 @@ export const spielerAusTeamNehmen = werkzeug({
   titel: "Spieler:in aus dem Team nehmen",
   beschreibung:
     "Nimmt eine Spieler:in aus einem deiner Teams. Das löscht sie nicht: Sie bleibt samt privatem Link im Verein und in " +
-    "ihren weiteren Teams; aus dem Verein löscht nur die Vereinsverwaltung, in der Anwendung, nicht über einen " +
-    "KI-Assistenten. Im Team verfallen ihre Abmeldungen, Spiel-Meldungen und Kader für noch nicht begonnene Termine; " +
+    "ihren weiteren Teams; aus dem Verein löscht nur die Vereinsverwaltung («verein_spieler_loeschen»). " +
+    "Im Team verfallen ihre Abmeldungen, Spiel-Meldungen und Kader für noch nicht begonnene Termine; " +
     "begonnene Termine behalten sie mit Namen («nicht_mehr_im_team»), und ihre Anwesenheit lässt sich dort weiter " +
     "nachtragen. Ist es ihr letztes Team, ist sie danach keinem Team mehr zugeordnet, und nur die Vereinsverwaltung " +
     "führt sie, ordnet sie einem Team zu oder löscht sie. Ohne «stand» ändert der Aufruf nichts: Er liefert als Rückfrage " +
     "(Fehlerart «regel», «feld»: «stand») dieselben Sätze wie die Bestätigung in der Anwendung, beim letzten deiner " +
-    "Teams mit ihr dazu, dass sie danach über den Assistenten nicht mehr erreichbar ist, und im «hinweis» den «stand» " +
+    "Teams mit ihr dazu, dass sie danach über die Werkzeuge deiner Teams nicht mehr erreichbar ist, und im «hinweis» den «stand» " +
     "der Teams. Frag die Person, ob das so gewollt ist, und wiederhole den Aufruf dann mit diesem «stand». Hat sich die " +
     "Lage inzwischen geändert (Fehlerart «konflikt»), wurde nichts geändert; rufe dann erneut ohne «stand» auf. Ein " +
     "Team, dem du nicht angehörst oder dem sie nicht angehört, ergibt dieselbe Auskunft wie eine unbekannte " +

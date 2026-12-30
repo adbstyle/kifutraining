@@ -4,17 +4,18 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from "reac
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink, Dialog, SecondaryLozenge, SectionMessage } from "@/components/ui";
 import { uebernimmOptionAktion } from "@/lib/actions/planung";
-import { datumKurz } from "@/lib/zeit";
 import {
   PLANUNG_PFAD,
+  aenderungsZeilen,
   eigentlicheAenderung,
   grundText,
   hindernisText,
   personText,
   schonUebernommen,
   spielerZahl,
+  uebernommenText,
   unterschiedLeer,
-  type PersonKurz,
+  verlustSaetze,
   type PlanOption,
   type Unterschied,
   type Vorschau,
@@ -58,7 +59,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
     return (
       <div className="mt-6 flex flex-col gap-4">
         <SectionMessage appearance="success">
-          {option.name} ist übernommen. Die Teams des Vereins haben jetzt die geplante Besetzung. Benachrichtigt wurde niemand.
+          {uebernommenText(option.name)}
         </SectionMessage>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/verein">Zu den Teams</ButtonLink>
@@ -70,12 +71,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
     );
 
   const gesperrt = vorschau.hindernisse.length > 0;
-  const nenne = (ps: PersonKurz[]) => ps.map(personText).join(", ");
-  const meldungen = vorschau.teams.reduce((s, t) => s + (t.meldungen ?? 0), 0);
-  const kennzeichnungen = vorschau.teams.reduce((s, t) => s + (t.kennzeichnungen ?? 0), 0);
-  const ohne = vorschau.termine_ohne ?? [];
-  const verlassen = vorschau.verlassen ?? [];
-  const entfaellt = vorschau.spielerzahl_entfaellt ?? 0;
+  const verluste = gesperrt ? [] : verlustSaetze(vorschau);
 
   function uebernimm() {
     if (fragt === null) return;
@@ -116,46 +112,22 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
         </p>
       )}
 
-      {!gesperrt && (meldungen > 0 || kennzeichnungen > 0 || ohne.length > 0 || verlassen.length > 0 || entfaellt > 0) && (
+      {verluste.length > 0 && (
         <SectionMessage appearance="warning">
           <p className="type-title-small">Das geht verloren</p>
           <ul className="mt-1 list-disc pl-5">
-            {meldungen > 0 && (
-              <li>
-                {meldungen === 1 ? "1 Meldung zu einem künftigen Termin verfällt" : `${meldungen} Meldungen zu künftigen Terminen verfallen`} (
-                {vorschau.teams.filter((t) => t.meldungen).map((t) => `${t.name}: ${t.meldungen}`).join(", ")}).
+            {verluste.map(({ satz, punkte }) => (
+              <li key={satz}>
+                {satz}
+                {punkte && (
+                  <ul className="list-disc pl-5">
+                    {punkte.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
-            )}
-            {kennzeichnungen > 0 && (
-              <li>
-                {kennzeichnungen === 1
-                  ? "1 Kennzeichnung als nicht aufgeboten an einem künftigen Spiel verfällt"
-                  : `${kennzeichnungen} Kennzeichnungen als nicht aufgeboten an künftigen Spielen verfallen`}{" "}
-                ({vorschau.teams.filter((t) => t.kennzeichnungen).map((t) => `${t.name}: ${t.kennzeichnungen}`).join(", ")}).
-              </li>
-            )}
-            {ohne.length > 0 && (
-              <li>
-                {ohne.length === 1 ? "1 Termin steht" : `${ohne.length} Termine stehen`} danach ohne verantwortliche Trainer:in da:
-                <ul className="list-disc pl-5">
-                  {ohne.map((t, i) => (
-                    <li key={i}>
-                      {t.team}, {datumKurz(t.datum)}, {t.beginn} Uhr, {t.art === "spiel" ? (t.bezeichnung ? `Spiel «${t.bezeichnung}»` : "Spiel") : "Training"}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            )}
-            {verlassen.length > 0 && (
-              <li>
-                {nenne(verlassen)} {verlassen.length === 1 ? "gehört" : "gehören"} dem Verein danach nicht mehr an.
-              </li>
-            )}
-            {entfaellt > 0 && (
-              <li>
-                Bei {entfaellt === 1 ? "1 Termin" : `${entfaellt} Terminen`} entfällt die erwartete Spielerzahl, weil das Team jetzt Spieler:innen führt.
-              </li>
-            )}
+            ))}
           </ul>
         </SectionMessage>
       )}
@@ -244,31 +216,11 @@ function TeamFolgen({ t }: { t: VorschauTeam }) {
 }
 
 function Aenderungen({ u }: { u: Unterschied }) {
-  const geloescht = (n: number) => (n > 0 ? [`${n} gelöscht`] : []);
-  const zeilen: [string, string[]][] = [
-    ["Spieler:innen dazu", u.spieler_dazu.map(personText)],
-    ["Spieler:innen weg", [...u.spieler_weg.map(personText), ...geloescht(u.spieler_geloescht)]],
-    ["Trainer:innen dazu", u.trainer_dazu.map(personText)],
-    ["Trainer:innen weg", [...u.trainer_weg.map(personText), ...geloescht(u.trainer_geloescht)]],
-    ["Kader dazu", u.kader_dazu.map((k) => (k.spieler.length > 0 ? `${k.name} (${k.spieler.map((p) => p.name).join(", ")})` : k.name))],
-    ["Kader weg", u.kader_weg],
-  ];
-  return (
-    <>
-      {zeilen.map(([titel, werte]) => werte.length > 0 && <Zeile key={titel} titel={titel}>{werte.join(", ")}</Zeile>)}
-      {u.kader_geaendert.map((k) => (
-        <Zeile key={k.name} titel={`Kader ${k.name}`}>
-          {[
-            k.vorher && `heisst neu so (bisher «${k.vorher}»)`,
-            k.dazu.length > 0 && `dazu ${k.dazu.map((p) => p.name).join(", ")}`,
-            k.weg.length > 0 && `weg ${k.weg.map((p) => p.name).join(", ")}`,
-          ]
-            .filter(Boolean)
-            .join("; ")}
-        </Zeile>
-      ))}
-    </>
-  );
+  return aenderungsZeilen(u).map(([titel, text]) => (
+    <Zeile key={titel} titel={titel}>
+      {text}
+    </Zeile>
+  ));
 }
 
 function Zeile({ titel, children }: { titel: string; children: ReactNode }) {

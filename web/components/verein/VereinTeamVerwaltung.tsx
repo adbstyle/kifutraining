@@ -36,7 +36,7 @@ import {
 import type { VereinTeamAnsicht, VereinTeamSpieler, VereinTeamTrainer } from "@/lib/kern/verein";
 import { SPIELER_MAX } from "@/lib/spieler";
 import { teamNameProblem } from "@/lib/team";
-import { vereinHerausgenommenText, zielWeg } from "@/lib/verein";
+import { AUFNAHME_TRAGWEITE, vereinHerausgenommenText, zielWeg } from "@/lib/verein";
 
 /* Ein Team aus Sicht der Vereinsverwaltung (Epic Vereine #575, Story #581
    AK 10–14, 19–22, 24, 25; Story #579 AK 11, 17): Name, Trainerteam,
@@ -347,9 +347,7 @@ export function VereinTeamVerwaltung({
         onClose={() => setAufnahme(false)}
         titel="Trainer:in aufnehmen"
         einleitung="Die Person braucht ein Konto bei KiFu. Sie ist sofort im Team, ohne Einladung."
-        tragweite={[
-          `Sie gehört damit zum Verein «${vereinName}». Solange sie dabei ist, kann sie keinem anderen Verein beitreten und keinen gründen. Die Vereinsverwaltung und das Trainerteam sehen ihre E-Mail-Adresse. Prüfe, dass es das richtige Konto ist.`,
-        ]}
+        tragweite={[AUFNAHME_TRAGWEITE.team(vereinName)]}
         suche={async (email) => {
           const r = await sucheVereinPersonAktion(vereinId, email, team.id);
           if (!r.ok && r.zielWeg) router.refresh();

@@ -299,10 +299,8 @@ begin
   reset role;
   -- KI-Zugang: auch für die Verwaltung des Vereins.
   perform pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
-  perform pg_temp.erwarte(format('select verein_spieler_importieren(%L, %L)', pg_temp.id('v'), pg_temp.datei()),
-                          'NUR_IN_DER_ANWENDUNG');
-  perform pg_temp.erwarte(format('select verein_spieler_importieren(%L, %L, %L)', pg_temp.id('v'), pg_temp.datei(),
-                                 '{"neu": [6, 7, 10, 13], "js": [{"zeile": 1, "alt": null}, {"zeile": 4, "alt": "1234567"}], "mehrfach": [5]}'), 'NUR_IN_DER_ANWENDUNG');
+  -- Seit Epic #747 darf ein KI-Token der Verwaltung prüfen wie die Anwendung.
+  perform pg_temp.pruefe(verein_spieler_importieren(pg_temp.id('v'), pg_temp.datei()) ->> 'status' = 'vorschau', 'KI-Token prüft die Liste');
   reset role;
 end $$;
 select format('select verein_spieler_importieren(%L, %L)', pg_temp.id('v'), pg_temp.datei()) as anon_aufruf \gset

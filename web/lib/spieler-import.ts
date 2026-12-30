@@ -452,13 +452,13 @@ export function importNichtsZuTunText(mehrfach: number): string {
 
 /** Die Meldung nach der Übernahme (AK 10): Zahlen, und dass die Neuen keinem
  *  Team zugeordnet sind und man das im Spielerbestand tut — dort hängt
- *  auch die Aktion «Zuordnen». */
-export function importErgebnisText(r: { neu: number; js: number }): string {
+ *  auch die Aktion «Zuordnen»; der KI-Assistent nennt in `wo` sein Werkzeug. */
+export function importErgebnisText(r: { neu: number; js: number }, wo = "im Spielerbestand"): string {
   const spieler = (n: number) => (n === 1 ? "1 Spieler:in" : `${n} Spieler:innen`);
   const teile: string[] = [];
   if (r.neu > 0) teile.push(`${spieler(r.neu)} aufgenommen`);
   if (r.js > 0) teile.push(r.neu > 0 ? `bei ${r.js} die J+S-Nummer geändert` : `Bei ${spieler(r.js)} die J+S-Nummer geändert`);
-  const zuordnen = (wen: string) => `einem Team ordnest du ${wen} im Spielerbestand zu.`;
+  const zuordnen = (wen: string) => `einem Team ordnest du ${wen} ${wo} zu.`;
   const ohneTeam =
     r.neu === 0
       ? ""

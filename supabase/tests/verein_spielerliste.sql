@@ -212,12 +212,10 @@ begin
     perform pg_temp.erwarte('select verein_spielerliste(null)', 'VEREIN_NICHT_GEFUNDEN');
     reset role;
   end loop;
-  -- KI-Zugang, mit einem und mit allen Argumenten.
+  -- KI-Zugang (Epic #747): dieselbe Sicht wie die Person in der Anwendung.
   foreach wer in array array['a', 'verw'] loop
     perform pg_temp.als(pg_temp.id(wer), '{"client_id": "ki-client"}');
-    perform pg_temp.erwarte(format('select verein_spielerliste(%L)', pg_temp.id('v')), 'NUR_IN_DER_ANWENDUNG');
-    perform pg_temp.erwarte(format('select verein_spielerliste(%L, %L, array[%L]::uuid[], true, array[2015])',
-                                   pg_temp.id('v'), 'lena', pg_temp.id('t1')), 'NUR_IN_DER_ANWENDUNG');
+    perform pg_temp.pruefe((verein_spielerliste(pg_temp.id('v')) ->> 'verwaltung')::boolean = (wer = 'verw'), 'KI-Token sieht wie die Person: ' || wer);
     reset role;
   end loop;
 end $$;

@@ -197,3 +197,9 @@ jobs:
       - name: Fachkern gegen Wegwerf-DB
         working-directory: web
         run: npm run check:kern-db
+
+      # Verein und Kaderplanung über den KI-Assistenten (Epic #747): die
+      # Werkzeuge wie vom Server registriert, je Konto mit dessen Token.
+      - name: Vereins-Werkzeuge des KI-Assistenten gegen Wegwerf-DB
+        working-directory: web
+        run: npm run check:ki-verein

@@ -142,10 +142,10 @@ select pg_temp.pruefe(spieler_link_zugestellt_setzen(pg_temp.id('ta'), pg_temp.i
                       'KI am Team-Ort');
 select pg_temp.pruefe(spieler_link_zugestellt_setzen(pg_temp.id('ta'), pg_temp.id('s'), false) ->> 'link_stand' = 'offen',
                       'KI am Team-Ort zurück');
--- Am Verein-Ort scheitert das KI-Token.
+-- Auch am Verein-Ort wirkt das KI-Token der Verwaltung (Epic #747).
 select pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
-select pg_temp.erwarte(format('select verein_spieler_link_zugestellt_setzen(%L, true)', pg_temp.id('o')),
-                       'NUR_IN_DER_ANWENDUNG');
+select pg_temp.pruefe(verein_spieler_link_zugestellt_setzen(pg_temp.id('o'), true) ->> 'link_stand' = 'zugestellt', 'KI am Verein-Ort');
+select pg_temp.pruefe(verein_spieler_link_zugestellt_setzen(pg_temp.id('o'), false) ->> 'link_stand' = 'offen', 'KI am Verein-Ort zurück');
 select pg_temp.zurueck();
 select pg_temp.pruefe(pg_temp.stand('s') = 'false/false' and pg_temp.stand('b') = 'false/false'
                       and pg_temp.stand('o') = 'false/false', 'nach den Abweisungen nichts geschrieben');

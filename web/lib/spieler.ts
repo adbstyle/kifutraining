@@ -288,7 +288,7 @@ export function herausnehmenSaetze(l: HerausnehmenLage): { absaetze: string[]; w
 export function herausnehmenFrage(l: HerausnehmenLage): string {
   const s = herausnehmenSaetze(l);
   const ki = l.letztesEigenes
-    ? `Danach ist ${l.vorname} über den Assistenten nicht mehr erreichbar: ${l.vorname} gehört dann keinem deiner Teams mehr an.`
+    ? `Danach ist ${l.vorname} über die Werkzeuge deiner Teams nicht mehr erreichbar: ${l.vorname} gehört dann keinem deiner Teams mehr an.`
     : "";
   return [herausnehmenTitel(l) + "?", ...s.absaetze, s.warnung, s.zusatz, ki].filter(Boolean).join(" ");
 }

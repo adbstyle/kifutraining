@@ -68,7 +68,7 @@ create temp table ids (name text primary key, id uuid not null default gen_rando
 insert into ids (name) values ('verw'), ('a'), ('b'), ('c'), ('v'), ('v2'),
   ('t1'), ('t2'), ('t3'), ('t4'), ('tx'),
   ('s1'), ('s2'), ('s3'), ('sb'), ('d1'), ('d2'), ('d3'), ('sp'), ('frei1'), ('frei2'), ('frei3'), ('px'),
-  ('k1'), ('tp'), ('tf'), ('spp'), ('spf'), ('t3_termin'), ('tb'), ('tv'), ('tg1'), ('tg2'), ('sg');
+  ('k1'), ('tp'), ('tf'), ('spp'), ('spf'), ('t3_termin'), ('tb'), ('tv'), ('tg1'), ('tg2'), ('sg'), ('g1'), ('g2');
 create function pg_temp.id(p text) returns uuid language sql stable as $$ select id from ids where name = p $$;
 grant select on ids to authenticated;   -- temporär; die Rolle braucht pg_temp.id
 
@@ -156,11 +156,6 @@ select pg_temp.erwarte(format('select spieler_teams(%L, %L)', pg_temp.id('t2'), 
 select pg_temp.erwarte(format('select spieler_aus_team_nehmen(%L, %L, null)', pg_temp.id('t2'), pg_temp.id('sb')),
                        'SPIELER_NICHT_GEFUNDEN');
 select pg_temp.erwarte(format('select spieler_weitere_teams(%L)', pg_temp.id('t2')), 'TEAM_NICHT_GEFUNDEN');
-reset role;
-select pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
-select pg_temp.erwarte(format('select verein_spieler_zuordnen(%L, array[%L]::uuid[])', pg_temp.id('t2'), pg_temp.id('s3')),
-                       'NUR_IN_DER_ANWENDUNG');
-select pg_temp.erwarte(format('select verein_spielerliste(%L)', pg_temp.id('v')), 'NUR_IN_DER_ANWENDUNG');
 reset role;
 select pg_temp.als(pg_temp.id('verw'));
 select pg_temp.erwarte(format('select verein_spieler_zuordnen(%L, array[%L]::uuid[])', pg_temp.id('t2'), pg_temp.id('px')),
@@ -480,5 +475,35 @@ end $$;
 reset role;
 select pg_temp.pruefe(exists (select 1 from team_spieler where team_id = pg_temp.id('tg2') and spieler_id = pg_temp.id('sg')),
                       'gleichnamige Teams: ohne Stand nichts geändert');
+
+-- ── Gemeinsam herausnehmen (Epic #747, Story #752 AK 5, PC 1) ───────────────
+-- Alles oder nichts, nur mit den Teams, die die Person bei der Bestätigung sah.
+insert into spieler (id, verein_id, vorname, nachname, jahrgang) values
+  (pg_temp.id('g1'), pg_temp.id('v'), 'Gemeinsam', 'Eins', 2016), (pg_temp.id('g2'), pg_temp.id('v'), 'Gemeinsam', 'Zwei', 2016);
+insert into team_spieler (team_id, spieler_id, verein_id) values
+  (pg_temp.id('tg1'), pg_temp.id('g1'), pg_temp.id('v')), (pg_temp.id('tg1'), pg_temp.id('g2'), pg_temp.id('v')),
+  (pg_temp.id('tg2'), pg_temp.id('g2'), pg_temp.id('v'));
+create function pg_temp.gemeinsam(p_g2 jsonb) returns jsonb language sql as $$
+  select verein_spieler_gemeinsam_herausnehmen(pg_temp.id('tg1'), jsonb_build_object(
+    pg_temp.id('g1')::text, jsonb_build_array(pg_temp.id('tg1')), pg_temp.id('g2')::text, p_g2)) $$;
+-- Ein Mitglied ohne Verwaltung nicht, auch nicht über die KI.
+select pg_temp.als(pg_temp.id('a'), '{"client_id": "ki-client"}');
+select pg_temp.erwarte($$select pg_temp.gemeinsam('[]')$$, 'VEREIN_NICHT_GEFUNDEN');
+select pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
+-- g2 ist auch in tg2: Mit dem alten Stand (nur tg1) ändert sich nichts.
+select pg_temp.pruefe(pg_temp.gemeinsam(jsonb_build_array(pg_temp.id('tg1'))) ->> 'status' = 'geaendert', 'überholter Stand');
+select pg_temp.pruefe(verein_spieler_gemeinsam_herausnehmen(pg_temp.id('tg1'), '{}') ->> 'status' = 'geaendert', 'niemand genannt');
+reset role;
+select pg_temp.pruefe((select count(*) from team_spieler where team_id = pg_temp.id('tg1')
+                        and spieler_id in (pg_temp.id('g1'), pg_temp.id('g2'))) = 2, 'überholter Stand ändert nichts');
+select pg_temp.als(pg_temp.id('verw'), '{"client_id": "ki-client"}');
+select pg_temp.gemeinsam(jsonb_build_array(pg_temp.id('tg2'), pg_temp.id('tg1'))) as gemeinsam \gset
+reset role;
+select pg_temp.pruefe(:'gemeinsam'::jsonb ->> 'status' = 'herausgenommen'
+                      and (select count(*) from jsonb_array_elements(:'gemeinsam'::jsonb -> 'spieler') e
+                            where (e ->> 'ohne_team')::boolean = ((e ->> 'id')::uuid = pg_temp.id('g1'))) = 2, 'gemeinsam: ' || :'gemeinsam');
+select pg_temp.pruefe((select count(*) from spieler where id in (pg_temp.id('g1'), pg_temp.id('g2'))) = 2
+                      and (select array_agg(team_id) from team_spieler where spieler_id in (pg_temp.id('g1'), pg_temp.id('g2')))
+                          = array[pg_temp.id('tg2')], 'bleiben im Verein und im anderen Team');
 
 rollback;

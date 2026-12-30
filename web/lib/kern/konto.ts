@@ -29,10 +29,10 @@ export async function ladeKontoGrenzen(supabase: SupabaseClient): Promise<KernEr
 /** Der Verein der handelnden Person, wie `meine_vereinslage()` ihn nennt:
  *  `null` für ein Konto ohne Verein. Eine Person gehört höchstens einem
  *  Verein an (AP §3.1), der Verein ihrer Teams ist also dieser. Lesbar auch
- *  ohne Team und mit einem KI-Token (keine `verein_*`-RPC, kein
- *  `nur_in_der_anwendung()`) — für die KI-Werkzeuge `teams_abrufen`,
- *  `spielerliste_abrufen` und die Rückfrage beim Herausnehmen (Story #589). */
-export type Vereinslage = { name: string; istVerwaltung: boolean } | null;
+ *  ohne Team und mit einem KI-Token — für die KI-Werkzeuge `teams_abrufen`,
+ *  `spielerliste_abrufen`, die Rückfrage beim Herausnehmen (Story #589) und
+ *  alle Vereins-Werkzeuge, die daraus ihren Verein nehmen (Epic #747). */
+export type Vereinslage = { id: string; name: string; istVerwaltung: boolean } | null;
 
 export async function ladeVereinslage(supabase: SupabaseClient): Promise<KernErgebnis<Vereinslage>> {
   const { data, error } = await supabase.rpc("meine_vereinslage");
@@ -40,6 +40,6 @@ export async function ladeVereinslage(supabase: SupabaseClient): Promise<KernErg
     console.error("[konto] Vereinslage lesen", error.message);
     return fehlschlag("technisch", "Der Verein liess sich gerade nicht lesen. Bitte versuche es noch einmal.", { wiederholbar: true });
   }
-  const v = (data as { verein: { name: string; ist_verwaltung: boolean } | null } | null)?.verein ?? null;
-  return ok(v ? { name: v.name, istVerwaltung: v.ist_verwaltung } : null);
+  const v = (data as { verein: { id: string; name: string; ist_verwaltung: boolean } | null } | null)?.verein ?? null;
+  return ok(v ? { id: v.id, name: v.name, istVerwaltung: v.ist_verwaltung } : null);
 }

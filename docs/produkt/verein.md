@@ -50,8 +50,9 @@ und [Trainings](trainings.md#konten-ohne-verein)) und kann einen Verein gründen
 Spielerlisten und Kalender gibt es nur in einem Verein. Wer das letzte Team verlässt und nicht
 der Verwaltung angehört, ist wieder ein Konto ohne Verein.
 
-Ein verbundener KI-Assistent handelt immer als Trainer:in der eigenen Teams, auch für eine Person
-der Verwaltung: Verwalten kann er weder Teams noch den Verein (siehe
+Ein verbundener KI-Assistent darf im Verein, was die Person selbst gerade darf: Mitglieder lesen
+Teams und Vereinsliste, die Verwaltung führt darüber auch Teams, Spieler:innen und Personen.
+Gründen und löschen lässt sich ein Verein nur in der Anwendung (siehe
 [Konto und Zugang](konto-und-zugang.md#ki-assistent-verbinden)).
 
 ## Einstieg für Konten ohne Verein
@@ -495,7 +496,9 @@ Spieler:innen mit gleichen Angaben in einer Datei werden zu einer. Die Spaltenzu
 Feld „Geburtsdatum", auch wenn die Datei den Jahrgang liefert. Bricht die Verbindung während der
 Übernahme ab und kam der Import trotzdem an, meldet ein zweiter Versuch, dass sich der Bestand
 geändert hat und nichts übernommen ist, und die neue Vorschau zeigt alle als unverändert; doppelt
-entsteht dabei niemand. Über einen KI-Assistenten gibt es keinen Import.
+entsteht dabei niemand. Ein verbundener KI-Assistent nimmt keine Datei entgegen, sondern übernimmt
+eine Liste, die er selbst aus einer Unterlage gelesen hat, und weist dabei auch auf ähnlich
+geschriebene Namen mit gleichem Jahrgang hin.
 
 Laufen zwei Vorgänge gleichzeitig — etwa das Löschen des Vereins oder das Auflösen eines Teams,
 während jemand im selben Team einen Termin ändert, ausfallen lässt oder ein Training löscht —, kann

@@ -314,6 +314,15 @@ export const PERSON_MELDUNG = {
   bereits_verwaltung: "Diese Person gehört schon zur Vereinsverwaltung.",
 } as const;
 
+/** Was die Aufnahme einer Person bedeutet, vor der Bestätigung: am Dialog der
+ *  Anwendung und in der Rückfrage des KI-Assistenten (#754 AK 3, 5). */
+export const AUFNAHME_TRAGWEITE = {
+  team: (verein: string) =>
+    `Sie gehört damit zum Verein «${verein}». Solange sie dabei ist, kann sie keinem anderen Verein beitreten und keinen gründen. Die Vereinsverwaltung und das Trainerteam sehen ihre E-Mail-Adresse. Prüfe, dass es das richtige Konto ist.`,
+  verwaltung: (verein: string) =>
+    `Sie gehört damit zum Verein «${verein}» und verwaltet Teams, Spieler:innen und den Verein mit. Solange sie dabei ist, kann sie keinem anderen Verein beitreten und keinen eigenen gründen. Die Verwaltung und die Trainer:innen ihrer Teams sehen ihre E-Mail-Adresse. Prüfe, dass es das richtige Konto ist.`,
+};
+
 // ── Spieler:innen einem Team zuordnen (Story #579) ──────────────────────────
 
 /** Eine Spieler:in, wie die Abweisung sie nennt (`verein_spieler_zuordnen`). */
@@ -404,8 +413,12 @@ export function zuordnenAbweisungText(a: ZuordnenAbweisung, team: string, gewaeh
  *  Terminen die erwartete Spielerzahl weggefallen ist. */
 export function zugeordnetText(namen: string[], team: string, ersetzt: number): string {
   const zugeordnet = `${wer(namen)} ${namen.length === 1 ? "ist" : "sind"} jetzt dem Team ${team} zugeordnet.`;
-  if (ersetzt === 0) return zugeordnet;
-  return `${zugeordnet} An ${ersetzt === 1 ? "1 anstehenden Termin" : `${ersetzt} anstehenden Terminen`} ist die erwartete Spielerzahl weggefallen: Die Spielerzahl kommt jetzt aus der Spielerliste.`;
+  return ersetzt === 0 ? zugeordnet : `${zugeordnet} ${erwarteteZahlWeggefallenText(ersetzt)}`;
+}
+
+/** Der Satz dazu, wenn das Team vorher keine Spieler:innen hatte. */
+export function erwarteteZahlWeggefallenText(ersetzt: number): string {
+  return `An ${ersetzt === 1 ? "1 anstehenden Termin" : `${ersetzt} anstehenden Terminen`} ist die erwartete Spielerzahl weggefallen: Die Spielerzahl kommt jetzt aus der Spielerliste.`;
 }
 
 /** Der Satz über der Auswahl des Teams im Dialog «Einem Team zuordnen» (Board). */
