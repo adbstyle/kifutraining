@@ -186,13 +186,14 @@ const anzahl = (zahl: number, eins: string, mehr: string) => `${zahl} ${zahl ===
  *  Satz der Gefahrenzone, die Beschriftungen und was der Dialog nennt. */
 export const VEREIN_LOESCHEN_TEXT = {
   beschreibung:
-    "Austreten betrifft nur dich; in deinen Teams bleibst du Trainer:in. Verein löschen entfernt alle Teams und alle Spieler:innen samt Links und Abos; alle Personen werden Konten ohne Verein und behalten ihre eigenen Übungen und Trainings.",
+    "Austreten betrifft nur dich; in deinen Teams bleibst du Trainer:in. Verein löschen entfernt alle Teams, alle Spieler:innen samt Links und Abos und die Kaderplanung; alle Personen werden Konten ohne Verein und behalten ihre eigenen Übungen und Trainings.",
   knopf: "Verein löschen",
   einleitung: "Mit dem Verein wird unwiderruflich gelöscht:",
   feld: "Vereinsname",
   endgueltig: "Das lässt sich nicht rückgängig machen.",
-  /** Statt der Liste, wenn der Verein weder Teams noch Spieler:innen hat. */
-  leer: "Der Verein hat keine Teams und keine Spieler:innen.",
+  /** Steht immer in der Liste: Ob der Verein eine Planung hat, wissen die
+   *  Dialoge nicht, und sie verschwindet mit ihm (#731). */
+  planung: "Die Kaderplanung mit allen Optionen, falls es eine gibt",
 } as const;
 
 export const vereinLoeschenTitel = (name: string) => `${name} löschen`;
@@ -201,8 +202,8 @@ export const vereinLoeschenTitel = (name: string) => `${name} löschen`;
  *  der Personen bleiben). */
 export const vereinGeloeschtText = (name: string) => `Der Verein «${name}» ist gelöscht. Deine eigenen Übungen und Trainings bleiben.`;
 
-/** Was mit dem Verein verschwindet, für den Dialog: die Zeilen der Liste (nur,
- *  was es gibt), dann was aus den Personen wird. `personen`: verschiedene
+/** Was mit dem Verein verschwindet, für den Dialog: Teams und Spieler:innen
+ *  nur, wo es sie gibt, immer die Kaderplanung, dann was aus den Personen wird. `personen`: verschiedene
  *  Konten in Verwaltung und Teams (`verein_ansicht`). */
 export function vereinLoeschenFolgen(f: { teams: number; spieler: number; ohneTeam: number; personen: number }): {
   geloescht: string[];
@@ -214,6 +215,7 @@ export function vereinLoeschenFolgen(f: { teams: number; spieler: number; ohneTe
     geloescht.push(
       `${anzahl(f.spieler, "Spieler:in", "Spieler:innen")}${f.ohneTeam > 0 ? `, davon ${f.ohneTeam} ohne Team,` : ""} samt Links, Abos und Abholadressen`,
     );
+  geloescht.push(VEREIN_LOESCHEN_TEXT.planung);
   return {
     geloescht,
     personen:
@@ -260,16 +262,16 @@ export function kontoLetzteVerwaltungSaetze(verein: string) {
   };
 }
 
-/** Fall «einzige Person» (AK 12): Mit dem Konto verschwindet der Verein; die
- *  Zeilen nennen nur, was es gibt. */
+/** Fall «einzige Person» (AK 12): Mit dem Konto verschwindet der Verein,
+ *  mit denselben Zeilen wie beim Löschen des Vereins. */
 export function kontoEinzigePersonSaetze(verein: string, teams: number, spieler: number) {
   const geloescht: string[] = [];
   if (teams > 0) geloescht.push(`${anzahl(teams, "Team", "Teams")}, mit Terminen und Team-Trainings`);
   if (spieler > 0) geloescht.push(`${anzahl(spieler, "Spieler:in", "Spieler:innen")} samt Links, Abos und Abholadressen`);
+  geloescht.push(VEREIN_LOESCHEN_TEXT.planung);
   return {
     titel: "Konto und Verein löschen",
-    // Ohne Liste kein Doppelpunkt ins Leere.
-    lage: `Du bist die einzige Person im Verein «${verein}». Mit deinem Konto wird der Verein gelöscht${geloescht.length > 0 ? ":" : "."}`,
+    lage: `Du bist die einzige Person im Verein «${verein}». Mit deinem Konto wird der Verein gelöscht:`,
     geloescht,
     endgueltig: VEREIN_LOESCHEN_TEXT.endgueltig,
     feld: VEREIN_LOESCHEN_TEXT.feld,
