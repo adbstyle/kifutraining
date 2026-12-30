@@ -4,7 +4,7 @@ import { fehlschlag, ok, type KernErgebnis } from "@/lib/kern/ergebnis";
 import { importiereInVerein, ladeVereinAnsicht, ladeVereinSpielerliste, ordneSpielerZu, pruefeVereinImport, type VereinSpielerMitglied } from "@/lib/kern/verein";
 import { NAME_MAX, SPIELER_MAX, bereinigeName, jahrgangAus, spielerProblem } from "@/lib/spieler";
 import { nameAehnlich } from "@/lib/spieler-aehnlich";
-import { IMPORT_TEXT, IMPORT_ZEILEN_MAX, erwartetVon, importErgebnisText, importNichtsZuTunText, jsAus, type ImportEintrag, type ImportVorschau } from "@/lib/spieler-import";
+import { IMPORT_TEXT, IMPORT_ZEILEN_MAX, erwartetVon, importErgebnisText, jsAus, type ImportEintrag, type ImportVorschau } from "@/lib/spieler-import";
 import { SCHNUPPERN_ZUORDNEN_HINWEIS, VEREIN_SPIELER_MAX, VEREIN_TEAM_NICHT_GEFUNDEN, erwarteteZahlWeggefallenText } from "@/lib/verein";
 import { StandEingabe, standVon } from "@/lib/mcp/bestaetigung";
 import { DATEN_HINWEIS, NUR_VERWALTUNG, TeamKurz, VereinSpielerId, VereinTeamId, alsVerwaltung } from "@/lib/mcp/werkzeuge/verein";
@@ -82,7 +82,7 @@ async function pruefe(
   e: Eingabe,
 ): Promise<KernErgebnis<{ pruefung: Pruefung; zeilen: ImportEintrag[]; vorschau: ImportVorschau }>> {
   if (e.eintraege.length === 0) return fehlschlag("eingabe", "Die Liste ist leer.", { feld: "eintraege" });
-  if (e.eintraege.length > IMPORT_ZEILEN_MAX) return fehlschlag("regel", IMPORT_TEXT.zuGross, { feld: "eintraege" });
+  if (e.eintraege.length > IMPORT_ZEILEN_MAX) return fehlschlag("regel", `Eine Liste darf höchstens ${IMPORT_ZEILEN_MAX} Einträge haben.`, { feld: "eintraege" });
   const liste = await ladeVereinSpielerliste(zugang.supabase, zugang.userId, { vereinId });
   if (!liste.ok) return liste;
 
@@ -104,6 +104,9 @@ async function pruefe(
     if (js.ungueltig) hinweise.push(`Eintrag ${zeile} (${name}): ${IMPORT_TEXT.js((x.js_nummer ?? "").trim())}`);
     gueltig.push({ zeile, vorname: bereinigeName(x.vorname), nachname: bereinigeName(x.nachname), jahrgang: jahrgangAus(x.jahrgang!)!, jsNummer: js.wert });
   });
+
+  const ohneEintrag = [...new Set([...dieselben.keys(), ...andere])].filter((n) => !gueltig.some((z) => z.zeile === n));
+  if (ohneEintrag.length > 0) hinweise.push(`«dieselben» und «andere» nennen Einträge, die es nicht gibt oder die ausgelassen sind: ${ohneEintrag.join(", ")}.`);
 
   // «Dieselbe»: Der Eintrag trägt fortan die Angaben der Bestehenden. Damit
   // erkennt ihn die Datenebene wieder, der Name bleibt, und nur eine
@@ -166,9 +169,9 @@ async function pruefe(
         aehnlich.length > 0
           ? "Frag die Person für jeden Eintrag in «aehnlich», ob er eine der Bestehenden meint, und prüfe die Liste danach erneut mit «dieselben» und «andere»."
           : vorschau.ueber > 0
-            ? `So lässt sich die Liste nicht übernehmen: Der Verein hätte ${vorschau.ueber} Spieler:innen zu viel. Höchstens ${VEREIN_SPIELER_MAX} sind möglich.`
+            ? `So lässt sich die Liste nicht übernehmen: Der Verein hätte ${vorschau.ueber} Spieler:in${vorschau.ueber === 1 ? "" : "nen"} zu viel. Höchstens ${VEREIN_SPIELER_MAX} sind möglich.`
             : zuTun === 0
-              ? importNichtsZuTunText(vorschau.mehrfach.length)
+              ? (vorschau.mehrfach.length + ausgelassen.length === 0 ? IMPORT_TEXT.nichtsZuTun : ["Es gibt nichts zu übernehmen.", vorschau.mehrfach.length > 0 ? IMPORT_TEXT.nichtsZuTunMehrfach : ""].filter(Boolean).join(" "))
               : VORLEGEN,
     },
   });
@@ -222,7 +225,7 @@ export const vereinSpielerlisteUebernehmen = werkzeug({
         hinweis: "Es ist nichts übernommen.",
       });
     const veraltet = (pruefung: Pruefung) =>
-      ok({ uebernommen: false, neu: 0, js_nummern_geaendert: 0, hinweis: "Das Ergebnis der Prüfung gilt nicht mehr oder die Liste ist eine andere. Es ist nichts übernommen.", pruefung });
+      ok({ uebernommen: false, neu: 0, js_nummern_geaendert: 0, hinweis: `Es ist nichts übernommen. ${pruefung.stand ? "Das Ergebnis der Prüfung gilt nicht mehr oder die Liste ist eine andere." : pruefung.naechster_schritt}`, pruefung });
     const p = await pruefe(zugang, vereinId, e);
     if (!p.ok) return p;
     if (p.wert.pruefung.stand !== e.stand.trim()) return veraltet(p.wert.pruefung);
@@ -232,7 +235,7 @@ export const vereinSpielerlisteUebernehmen = werkzeug({
       const neu = await pruefe(zugang, vereinId, e);
       return neu.ok ? veraltet(neu.wert.pruefung) : neu;
     }
-    return ok({ uebernommen: true, neu: r.wert.neu, js_nummern_geaendert: r.wert.js, hinweis: importErgebnisText(r.wert), pruefung: null });
+    return ok({ uebernommen: true, neu: r.wert.neu, js_nummern_geaendert: r.wert.js, hinweis: importErgebnisText(r.wert, "mit «verein_spieler_zuordnen»"), pruefung: null });
   },
 });
 
@@ -260,6 +263,7 @@ export const vereinSpielerZuordnen = werkzeug({
   ausfuehren: async (e, zugang) => {
     const verein = await alsVerwaltung(zugang);
     if (!verein.ok) return verein;
+    if (e.spieler_ids.length === 0) return fehlschlag("eingabe", "Nenne mindestens eine Spieler:in.", { feld: "spieler_ids" });
     const ansicht = await ladeVereinAnsicht(zugang.supabase, zugang.userId, { vereinId: verein.wert.id });
     if (!ansicht.ok) return ansicht;
     const team = ansicht.wert.teams.find((t) => t.id === e.team_id);

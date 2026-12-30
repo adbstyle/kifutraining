@@ -593,7 +593,8 @@ wer aufhört), und je nach Recht bearbeiten, Bearbeitende bestimmen, Optionen fr
 oder löschen"
 und „dein Konto selbst (Anzeigename, Passwort, Löschen)". Dazu steht dort: „Der Assistent darf immer
 nur, was du in KiFu gerade selbst darfst. Erhältst du später weitere Rechte, etwa in der
-Vereinsverwaltung, gelten sie auch für ihn." Kommt eine dieser Fähigkeiten dazu, muss man nicht
+Vereinsverwaltung, gelten sie auch für ihn. Kommen
+Fähigkeiten dazu, musst du nicht erneut zustimmen." Kommt eine dieser Fähigkeiten dazu, muss man nicht
 erneut zustimmen; auch wer seinen Zugang erlaubt hat, bevor der
 Kalender, Platz, Spielerzahl und Treffpunkt der Termine, die Spielerliste samt Abmeldungen, Links und
 Selbstabholung, die Kader, die Spiele, das Schnuppertraining (früher Probetraining), der Verein

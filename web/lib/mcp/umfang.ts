@@ -35,7 +35,7 @@ export const ZUGANG_DARF_NICHT: readonly string[] = [
 
 export const ZUGANG_ERWEITERUNG =
   "Der Assistent darf immer nur, was du in KiFu gerade selbst darfst. Erhältst du später weitere Rechte, etwa in der Vereinsverwaltung, gelten sie auch für ihn. " +
-  "Einige dieser Fähigkeiten kommen erst nach und nach dazu. Dafür musst du nicht erneut zustimmen.";
+  "Kommen Fähigkeiten dazu, musst du nicht erneut zustimmen.";
 
 /** Der Client nennt seinen Namen selbst; geprüft ist er nicht (Spike #141
  *  AK 7.2). Die Erlauben-Seite ist die einzige Schranke — darum dieser Satz. */

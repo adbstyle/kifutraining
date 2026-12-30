@@ -191,7 +191,7 @@ export const vereinTrainerAufnehmen = werkzeug({
       userId: zugang.userId,
       eingabe: [team.id, e.email?.trim().toLowerCase() ?? null],
       folgen: selbst
-        ? `Dich selbst (${anzeigeName}) in das Team ${team.name} aufnehmen? ${imTeamDarf(team.name)}`
+        ? `Die Person selbst (${anzeigeName}) in das Team ${team.name} aufnehmen? ${imTeamDarf(team.name)}`
         : `${anzeigeName} (${e.email!.trim()}) in das Team ${team.name} aufnehmen? ${imTeamDarf(team.name)} ${AUFNAHME_TRAGWEITE.team(vereinName)}`,
       stand: e.stand,
     });
@@ -276,7 +276,7 @@ export const vereinTrainerEntfernen = werkzeug({
       userId: zugang.userId,
       eingabe: [e.team_id, e.user_id],
       folgen: [
-        `${ich ? `Dich selbst (${person.anzeigeName})` : `${person.anzeigeName} (${person.email})`} aus dem Team ${team.name} entfernen?`,
+        `${ich ? `Die Person selbst (${person.anzeigeName})` : `${person.anzeigeName} (${person.email})`} aus dem Team ${team.name} entfernen?`,
         "Die Person sieht Termine, Trainings, Spiele, Kader und Spieler:innen dieses Teams danach nicht mehr, und ihr Kalender-Abo dafür erlischt.",
         bleibt(uebrige.map((t) => t.name), person.istVerwaltung, ansicht.wert.name),
         team.trainer!.length === 1 ? "Das Team hat danach keine Trainer:in mehr." : "",
@@ -313,14 +313,14 @@ export const vereinVerwaltungEntfernen = werkzeug({
     const person = verwaltung.find((p) => p.userId === e.user_id);
     if (!person) return fehlschlag("nicht_gefunden", "Diese Person gehört nicht zur Vereinsverwaltung.", { feld: "user_id" });
     if (verwaltung.length === 1) return fehlschlag("regel", VEREIN_MELDUNG.LETZTE_VERWALTUNG, { feld: "user_id" });
-    const name = person.anzeigeName ?? "Vereinsverwaltung";
+    const name = person.anzeigeName ?? person.email ?? "Person ohne Anzeigenamen";
     const eigene = teams.filter((t) => t.trainer?.some((p) => p.userId === e.user_id));
     const rueckfrage = bestaetigung({
       werkzeug: "verein_verwaltung_entfernen",
       userId: zugang.userId,
       eingabe: e.user_id,
       folgen: [
-        `${person.ich ? `Dich selbst (${name})` : `${name} (${person.email})`} aus der Vereinsverwaltung entfernen?`,
+        `${person.ich ? `Die Person selbst (${name})` : person.anzeigeName ? `${name} (${person.email})` : name} aus der Vereinsverwaltung entfernen?`,
         `Die Person verwaltet den Verein «${vereinName}» danach nicht mehr: weder Teams noch Personen, Spieler:innen ausserhalb ihrer Teams oder private Links. Ihr Recht an der Kaderplanung als Vereinsverwaltung endet.`,
         bleibt(eigene.map((t) => t.name), false, vereinName),
       ].join(" "),

@@ -167,7 +167,7 @@ export const vereinSpielerAusTeamNehmen = werkzeug({
       const gewaehlt = team.spieler.filter((s) => ids.includes(s.id));
       if (ids.length === 0) return fehlschlag("eingabe", "Nenne mindestens eine Spieler:in.", { feld: "spieler_ids" });
       if (gewaehlt.length < ids.length)
-        return fehlschlag("nicht_gefunden", `Nicht im Team ${team.name}: ${ids.filter((id) => !gewaehlt.some((s) => s.id === id)).join(", ")}.`, {
+        return fehlschlag("nicht_gefunden", `Nicht alle Genannten sind im Team ${team.name}. Spieler-ID ohne Treffer: ${ids.filter((id) => !gewaehlt.some((s) => s.id === id)).join(", ")}.`, {
           feld: "spieler_ids",
           hinweis: "Es ist niemand herausgenommen.",
         });

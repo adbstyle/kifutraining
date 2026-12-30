@@ -220,7 +220,8 @@ export const planungOptionUebernehmen = werkzeug({
       return ok({ uebernommen: true, hinweis: uebernommenText(name), pruefung: null });
     const neu = await pruefeUebernahme(zugang, e.option_id);
     if (!neu.ok) return neu;
-    return ok({ uebernommen: false, hinweis: "Die geprüften Folgen gelten nicht mehr. Es ist nichts übernommen.", pruefung: neu.wert.pruefung });
+    const { pruefung } = neu.wert;
+    return ok({ uebernommen: false, hinweis: `Es ist nichts geändert. ${pruefung.stand ? "Die geprüften Folgen gelten nicht mehr." : pruefung.naechster_schritt}`, pruefung });
   },
 });
 

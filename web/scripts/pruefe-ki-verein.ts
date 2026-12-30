@@ -324,10 +324,10 @@ async function lauf() {
       await schlecht(ohne, "verein_abrufen", {}, "nicht_gefunden");
       assert.equal((await gut(v, "verein_trainer_aufnehmen", { ...args, stand: s1 })).anzeigename, "Otto Ohne");
       assert.deepEqual((await gut(ohne, "verein_abrufen")).teams.filter((x: { mitglied: boolean }) => x.mitglied).map((x: { name: string }) => x.name), ["E1"]);
-      const s2 = await frage(v, "verein_trainer_aufnehmen", { team_id: e1 }, /Dich selbst \(Vera Verwaltung\)/);
+      const s2 = await frage(v, "verein_trainer_aufnehmen", { team_id: e1 }, /Die Person selbst \(Vera Verwaltung\)/);
       await gut(v, "verein_trainer_aufnehmen", { team_id: e1, stand: s2 });
       await schlecht(v, "verein_trainer_aufnehmen", { team_id: e1 }, "regel", /schon Trainer:in/);
-      const s3 = await frage(v, "verein_trainer_entfernen", { team_id: e1, user_id: v.id }, /Dich selbst/, /behält die Vereinsverwaltung/);
+      const s3 = await frage(v, "verein_trainer_entfernen", { team_id: e1, user_id: v.id }, /Die Person selbst/, /behält die Vereinsverwaltung/);
       await gut(v, "verein_trainer_entfernen", { team_id: e1, user_id: v.id, stand: s3 });
       const s4 = await frage(v, "verein_trainer_entfernen", { team_id: e1, user_id: ohne.id }, /Otto Ohne/, /nicht mehr an/, /keine Trainer:in mehr/);
       await gut(v, "verein_trainer_entfernen", { team_id: e1, user_id: ohne.id, stand: s4 });
@@ -341,7 +341,7 @@ async function lauf() {
       await schlecht(v, "verein_verwaltung_entfernen", { user_id: v.id }, "regel");
       const s1 = await frage(v, "verein_verwaltung_aufnehmen", { email: t.email }, /Tim Trainer/, /verwaltet Teams, Spieler:innen und den Verein mit/);
       await gut(v, "verein_verwaltung_aufnehmen", { email: t.email, stand: s1 });
-      const s2 = await frage(t, "verein_verwaltung_entfernen", { user_id: t.id }, /Dich selbst/, /das Team F1/);
+      const s2 = await frage(t, "verein_verwaltung_entfernen", { user_id: t.id }, /Die Person selbst/, /das Team F1/);
       await gut(t, "verein_verwaltung_entfernen", { user_id: t.id, stand: s2 });
       assert.equal((await gut(t, "verein_abrufen")).ist_verwaltung, false);
       await schlecht(t, "verein_umbenennen", { name: "Neu" }, "keine_rechte");
