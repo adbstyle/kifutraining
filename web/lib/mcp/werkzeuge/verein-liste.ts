@@ -78,6 +78,9 @@ const VORLEGEN =
   "Vereins sehen die Neuen mit Namen und Jahrgang, und aus dem Verein löschen lassen sie sich danach nur einzeln. " +
   "Spieler:innen, die in der Liste fehlen, bleiben im Verein.";
 
+const ANDERE_NENNEN =
+  "Nenne der Person zu jedem Eintrag in «als_andere» die Bestehenden und frag nach, falls sie zu jemandem davon noch nicht entschieden hat.";
+
 /** Die Prüfung samt dem, was die Übernahme dafür an die Datenebene schickt. */
 async function pruefe(
   zugang: Zugang,
@@ -177,7 +180,7 @@ async function pruefe(
             ? `So lässt sich die Liste nicht übernehmen: Der Verein hätte ${vorschau.ueber} Spieler:in${vorschau.ueber === 1 ? "" : "nen"} zu viel. Höchstens ${VEREIN_SPIELER_MAX} sind möglich.`
             : zuTun === 0
               ? (vorschau.mehrfach.length + ausgelassen.length === 0 ? IMPORT_TEXT.nichtsZuTun : ["Es gibt nichts zu übernehmen.", vorschau.mehrfach.length > 0 ? IMPORT_TEXT.nichtsZuTunMehrfach : ""].filter(Boolean).join(" "))
-              : VORLEGEN,
+              : `${alsAndere.length > 0 ? `${ANDERE_NENNEN} ` : ""}${VORLEGEN}`,
     },
   });
 }
@@ -230,7 +233,7 @@ export const vereinSpielerlisteUebernehmen = werkzeug({
         hinweis: "Es ist nichts übernommen.",
       });
     const veraltet = (pruefung: Pruefung) =>
-      ok({ uebernommen: false, neu: 0, js_nummern_geaendert: 0, hinweis: `Es ist nichts übernommen. ${pruefung.stand ? "Das Ergebnis der Prüfung gilt nicht mehr oder die Liste ist eine andere." : pruefung.naechster_schritt}`, pruefung });
+      ok({ uebernommen: false, neu: 0, js_nummern_geaendert: 0, hinweis: `Es ist nichts übernommen. ${pruefung.stand ? `Das Ergebnis der Prüfung gilt nicht mehr oder die Liste ist eine andere.${pruefung.als_andere.length > 0 ? ` ${ANDERE_NENNEN}` : ""}` : pruefung.naechster_schritt}`, pruefung });
     const p = await pruefe(zugang, vereinId, e);
     if (!p.ok) return p;
     if (p.wert.pruefung.stand !== e.stand.trim()) return veraltet(p.wert.pruefung);

@@ -221,6 +221,7 @@ async function lauf() {
       const aehnlicher = await gut(v, "verein_spielerliste_uebernehmen", { ...wahl, stand: q.stand });
       assert.deepEqual([aehnlicher.uebernommen, aehnlicher.pruefung.neu.length], [false, 3]);
       assert.deepEqual(aehnlicher.pruefung.als_andere.map((x: { eintrag: number; bestehende: { spieler_id: string }[] }) => [x.eintrag, x.bestehende.map((b) => b.spieler_id).sort()]), [[3, [mia, maya].sort()]]);
+      for (const text of [aehnlicher.hinweis, aehnlicher.pruefung.naechster_schritt]) assert.match(text, /«als_andere» die Bestehenden und frag nach/);
       await admin.from("spieler").delete().eq("id", maya);
       // Inzwischen kam jemand dazu, der das Ergebnis ändert: neues Ergebnis statt Übernahme.
       const zwischen = await spieler("Neu", "Person", 2014, null, []);
