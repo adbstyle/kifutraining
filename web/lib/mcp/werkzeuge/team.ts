@@ -59,8 +59,7 @@ import { KaderId, KADER_KENNUNG_FEHLER } from "@/lib/mcp/werkzeuge/kader";
  * «team_id»; bearbeitet werden sie mit denselben Werkzeugen wie persönliche.
  *
  * Eingeladene Trainer:innen und die Verantwortliche (#519) sind Mitglieder des
- * Teams; ihre Kennungen nennt «team_mitglieder_abrufen» — ohne E-Mail-Adresse,
- * nur mit Anzeigename.
+ * Teams; ihre Kennungen nennt «team_mitglieder_abrufen».
  *
  * Datum und Uhrzeit sind hier nur Zeichenketten: Das Format — und ob es den
  * Tag gibt — prüft der Kern (`terminProblem`, lib/termin.ts) und benennt es

@@ -1250,7 +1250,7 @@ pruefe("Story 13 (#589 AK 2, 5, 8): Spieler-Werkzeuge nennen weitere Teams, Hera
 pruefe("Story 13 (#589 AK 4, 6, 7): spieler_aus_team_nehmen beschreibt die Rückfrage als «regel» mit «stand», den Zusatz zum letzten eigenen Team und die Auskunft bei fremdem Team", () => {
   const t = werkzeugTexte().beschreibung.get("spieler_aus_team_nehmen") ?? "";
   assert.match(t, /Fehlerart «regel», «feld»: «stand»/);
-  assert.match(t, /über den Assistenten nicht mehr erreichbar/);
+  assert.match(t, /über die Werkzeuge deiner Teams nicht mehr erreichbar/);
   assert.match(t, /Fehlerart «konflikt»/);
   assert.match(t, /dieselbe Auskunft wie eine unbekannte Spieler:in/);
 });

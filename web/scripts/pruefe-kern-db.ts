@@ -9513,10 +9513,10 @@ try {
     const fuerM = kiFehler(await ki(m, "spieler_aus_team_nehmen", { team_id: ea, spieler_id: lena }));
     assert.deepEqual([fuerM.art, fuerM.feld, fuerM.meldung], ["regel", "stand", herausnehmenFrage(lage)]);
     assert.ok(!fuerM.meldung.includes("Assistenten"));
-    // m2 gehört nur Ea an: dazu, dass sie danach über den Assistenten nicht mehr erreichbar ist.
+    // m2 gehört nur Ea an: dazu, dass sie danach über die Werkzeuge deiner Teams nicht mehr erreichbar ist.
     const fuerM2 = kiFehler(await ki(m2, "spieler_aus_team_nehmen", { team_id: ea, spieler_id: lena }));
     assert.deepEqual([fuerM2.art, fuerM2.feld, fuerM2.meldung], ["regel", "stand", herausnehmenFrage({ ...lage, letztesEigenes: true })]);
-    assert.ok(fuerM2.meldung.includes("über den Assistenten nicht mehr erreichbar"));
+    assert.ok(fuerM2.meldung.includes("über die Werkzeuge deiner Teams nicht mehr erreichbar"));
     assert.ok(fuerM2.meldung.includes("nicht gelöscht") && fuerM2.meldung.includes("Aus dem Verein löscht nur die Vereinsverwaltung"));
     // Mias letztes Team überhaupt: ohne Team im Verein, und für m nicht mehr erreichbar.
     assert.equal(

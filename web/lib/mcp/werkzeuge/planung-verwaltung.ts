@@ -9,6 +9,7 @@ import {
   hindernisText,
   personText,
   schonUebernommen,
+  uebernommenText,
   unterschiedLeer,
   verlustSaetze,
   type PlanPerson,
@@ -60,8 +61,9 @@ export const planungOptionFreigeben = werkzeug({
   name: "planung_option_freigeben",
   titel: "Option freigeben",
   beschreibung:
-    "Gibt eine Option für alle Trainer:innen des Vereins zum Ansehen frei («freigegeben»: true, mit Bestätigung) oder nimmt die " +
-    `Freigabe zurück (ohne). KiFu benachrichtigt niemanden. ${BESTAETIGUNG_MODELL} ${NUR_VERWALTUNG}`,
+    "Gibt eine Option für alle Trainer:innen des Vereins zum Ansehen frei («freigegeben»: true) oder nimmt die Freigabe zurück " +
+    "(false). Das Zurücknehmen wirkt sofort, ohne Rückfrage. KiFu benachrichtigt niemanden. Beim Freigeben gilt: " +
+    `${BESTAETIGUNG_MODELL} ${NUR_VERWALTUNG}`,
   nurLesen: false,
   eingabe: z.object({ option_id: OptionId, freigegeben: z.boolean(), stand: StandEingabe }),
   ausgabe: z.object({ option: z.string(), freigegeben: z.boolean(), geaendert: z.boolean() }),
@@ -215,7 +217,7 @@ export const planungOptionUebernehmen = werkzeug({
     if (!u.ok) return alsKiFehler(u);
     const { name } = r.wert.planung.optionen.find((o) => o.id === e.option_id)!;
     if (u.wert.status === "uebernommen")
-      return ok({ uebernommen: true, hinweis: `${name} ist übernommen. Die Teams des Vereins haben jetzt die geplante Besetzung. Benachrichtigt wurde niemand.`, pruefung: null });
+      return ok({ uebernommen: true, hinweis: uebernommenText(name), pruefung: null });
     const neu = await pruefeUebernahme(zugang, e.option_id);
     if (!neu.ok) return neu;
     return ok({ uebernommen: false, hinweis: "Die geprüften Folgen gelten nicht mehr. Es ist nichts übernommen.", pruefung: neu.wert.pruefung });

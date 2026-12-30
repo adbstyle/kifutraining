@@ -3870,9 +3870,9 @@ pruefe("Aus dem Team nehmen (#579 AK 13–16): nicht gelöscht, bleibt im Verein
   assert.equal(HERAUSNEHMEN_TEXT.geaendert, "Inzwischen hat sich etwas geändert. Lies den Hinweis noch einmal und bestätige erneut.");
 });
 
-pruefe("Herausnehmen über den KI-Assistenten (#589 AK 4): beim letzten eigenen Team der Zusatz «über den Assistenten nicht mehr erreichbar», nie im Dialog der Anwendung", () => {
+pruefe("Herausnehmen über den KI-Assistenten (#589 AK 4): beim letzten eigenen Team der Zusatz «über die Werkzeuge deiner Teams nicht mehr erreichbar», nie im Dialog der Anwendung", () => {
   const lage = { vorname: "Noah", nachname: "Keller", team: "Da Junioren", verein: "FC Wyler", verbleibend: ["Ea Junioren"], probe: false };
-  const zusatz = "Danach ist Noah über den Assistenten nicht mehr erreichbar: Noah gehört dann keinem deiner Teams mehr an.";
+  const zusatz = "Danach ist Noah über die Werkzeuge deiner Teams nicht mehr erreichbar: Noah gehört dann keinem deiner Teams mehr an.";
   // Die Rückfrage an den Assistenten: dieselben Sätze wie die Bestätigung, beim letzten eigenen Team dazu der Zusatz.
   assert.equal(herausnehmenFrage({ ...lage, letztesEigenes: true }), `${herausnehmenFrage(lage)} ${zusatz}`);
   assert.equal(herausnehmenFrage({ ...lage, verbleibend: [], letztesEigenes: true }), `${herausnehmenFrage({ ...lage, verbleibend: [] })} ${zusatz}`);

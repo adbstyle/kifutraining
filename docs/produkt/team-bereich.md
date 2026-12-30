@@ -31,8 +31,8 @@ E-Mail-Adresse, damit erkennbar ist, wer hinter einer automatischen Kennung oder
 steckt; wer der Vereinsverwaltung angehört, trägt die Plakette „Vereinsverwaltung". Die Adresse
 sehen die aktuellen Mitglieder eines gemeinsamen Teams und die Vereinsverwaltung. Wer
 aufgenommen wird, sieht ab dann die Adressen der übrigen und sie seine, ohne dass er gefragt wird;
-wer kein Team mehr mit einer Person teilt, sieht ihre Adresse nicht mehr. Der KI-Assistent bekommt
-die Adressen nicht.
+wer kein Team mehr mit einer Person teilt, sieht ihre Adresse nicht mehr. Ein KI-Assistent
+erhält die Adressen so weit wie die Person, die ihn verbunden hat.
 
 Im Team sind alle gleichberechtigt: Jedes Mitglied darf Trainings und Termine planen, die
 Spielerliste führen und Mitglieder aufnehmen und entfernen, auch solche der Vereinsverwaltung.

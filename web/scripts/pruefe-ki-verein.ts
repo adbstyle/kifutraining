@@ -307,7 +307,7 @@ async function lauf() {
       assert.equal((await gut(v, "verein_team_umbenennen", { team_id: n.team_id, name: "D7" })).name, "D7");
       await schlecht(v, "verein_team_umbenennen", { team_id: fremdTeam, name: "D1" }, "nicht_gefunden");
       await gut(v, "verein_spieler_zuordnen", { team_id: n.team_id, spieler_ids: [mia] });
-      const s1 = await frage(v, "verein_team_aufloesen", { team_id: n.team_id }, /«D7»/, /0 Trainings, 0 Termine, 0 Spiele, 0 Kader und 1 Zuordnung/, /bleiben samt privatem Link im Verein/, /nicht wiederherstellen/);
+      const s1 = await frage(v, "verein_team_aufloesen", { team_id: n.team_id }, /«D7»/, /0 Team-Trainings, 0 Trainingstermine, 0 Spiele, 0 Kader und 1 Zuordnung/, /bleiben samt privatem Link im Verein/, /nicht wiederherstellen/);
       await gut(v, "verein_team_umbenennen", { team_id: n.team_id, name: "D8" });
       const k = await schlecht(v, "verein_team_aufloesen", { team_id: n.team_id, stand: s1 }, "konflikt", /«D8»/);
       assert.deepEqual(await gut(v, "verein_team_aufloesen", { team_id: n.team_id, stand: standAus(k.hinweis) }), { aufgeloest: "D8", spieler_bleiben: 1 });

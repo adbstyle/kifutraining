@@ -266,7 +266,7 @@ export const spielerAusTeamNehmen = werkzeug({
     "nachtragen. Ist es ihr letztes Team, ist sie danach keinem Team mehr zugeordnet, und nur die Vereinsverwaltung " +
     "führt sie, ordnet sie einem Team zu oder löscht sie. Ohne «stand» ändert der Aufruf nichts: Er liefert als Rückfrage " +
     "(Fehlerart «regel», «feld»: «stand») dieselben Sätze wie die Bestätigung in der Anwendung, beim letzten deiner " +
-    "Teams mit ihr dazu, dass sie danach über den Assistenten nicht mehr erreichbar ist, und im «hinweis» den «stand» " +
+    "Teams mit ihr dazu, dass sie danach über die Werkzeuge deiner Teams nicht mehr erreichbar ist, und im «hinweis» den «stand» " +
     "der Teams. Frag die Person, ob das so gewollt ist, und wiederhole den Aufruf dann mit diesem «stand». Hat sich die " +
     "Lage inzwischen geändert (Fehlerart «konflikt»), wurde nichts geändert; rufe dann erneut ohne «stand» auf. Ein " +
     "Team, dem du nicht angehörst oder dem sie nicht angehört, ergibt dieselbe Auskunft wie eine unbekannte " +

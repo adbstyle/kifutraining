@@ -80,7 +80,7 @@ async function pruefe(
   zugang: Zugang,
   vereinId: string,
   e: Eingabe,
-): Promise<KernErgebnis<{ pruefung: Pruefung; zeilen: ImportEintrag[]; vorschau: ImportVorschau | null }>> {
+): Promise<KernErgebnis<{ pruefung: Pruefung; zeilen: ImportEintrag[]; vorschau: ImportVorschau }>> {
   if (e.eintraege.length === 0) return fehlschlag("eingabe", "Die Liste ist leer.", { feld: "eintraege" });
   if (e.eintraege.length > IMPORT_ZEILEN_MAX) return fehlschlag("regel", IMPORT_TEXT.zuGross, { feld: "eintraege" });
   const liste = await ladeVereinSpielerliste(zugang.supabase, zugang.userId, { vereinId });
@@ -225,7 +225,7 @@ export const vereinSpielerlisteUebernehmen = werkzeug({
       ok({ uebernommen: false, neu: 0, js_nummern_geaendert: 0, hinweis: "Das Ergebnis der Prüfung gilt nicht mehr oder die Liste ist eine andere. Es ist nichts übernommen.", pruefung });
     const p = await pruefe(zugang, vereinId, e);
     if (!p.ok) return p;
-    if (!p.wert.vorschau || p.wert.pruefung.stand !== e.stand.trim()) return veraltet(p.wert.pruefung);
+    if (p.wert.pruefung.stand !== e.stand.trim()) return veraltet(p.wert.pruefung);
     const r = await importiereInVerein(zugang.supabase, zugang.userId, { vereinId, zeilen: p.wert.zeilen, erwartet: erwartetVon(p.wert.vorschau) });
     if (!r.ok) return r;
     if (r.wert.status === "veraltet") {

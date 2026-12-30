@@ -5,7 +5,7 @@
 // die Datenebene gehen, das Eingrenzen und der Vergleich zweier Optionen.
 //
 // REIN: keine Server-Importe — `check:planung` lädt diese Datei mit tsx.
-import { aufzaehlung } from "@/lib/spieler";
+import { SPIELER_MAX, aufzaehlung } from "@/lib/spieler";
 import { falteSuchtext } from "@/lib/team-spielerliste";
 import { VEREIN_TEAMS_MAX } from "@/lib/verein";
 import { datumKurz } from "@/lib/zeit";
@@ -504,6 +504,10 @@ export type Vorschau = {
 export const personText = (p: PersonKurz) => (p.jahrgang ? `${p.name} (${p.jahrgang})` : p.name);
 const zitat = (n: string) => `«${n}»`;
 
+/** Die Meldung nach dem Übernehmen, in der Anwendung und beim KI-Assistenten. */
+export const uebernommenText = (option: string) =>
+  `${option} ist übernommen. Die Teams des Vereins haben jetzt die geplante Besetzung. Benachrichtigt wurde niemand.`;
+
 /** Ein Hindernis als Satz: was im Weg steht und wo (AK 10). Zwillinge der
  *  Zahlen: `teams_vorher`, `team_spieler_vorher`, `kader_grenze`. */
 export function hindernisText(h: Hindernis): string {
@@ -517,7 +521,7 @@ export function hindernisText(h: Hindernis): string {
     case "team_name":
       return `Das geplante Team ${teams[0]} heisst gleich wie das bestehende Team ${teams[1]}, das nicht in der Option steht.`;
     case "spieler_zahl":
-      return `Das Team ${teams[0]} hätte ${h.zahl} Spieler:innen. Höchstens 100 sind möglich.`;
+      return `Das Team ${teams[0]} hätte ${h.zahl} Spieler:innen. Höchstens ${SPIELER_MAX} sind möglich.`;
     case "spieler_doppelt":
       return `Im Team ${teams[0]} stehen mehrere Einträge mit gleichem Namen und Jahrgang: ${wer}.`;
     case "kader_zahl":

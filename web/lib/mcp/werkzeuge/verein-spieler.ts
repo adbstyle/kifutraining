@@ -66,8 +66,8 @@ export const vereinSpielerAufnehmen = werkzeug({
   titel: "Spieler:in in den Verein aufnehmen",
   beschreibung:
     `Nimmt eine Spieler:in ohne Team in den Verein auf, höchstens ${VEREIN_SPIELER_MAX} je Verein. Einem Team ordnest du sie ` +
-    "danach mit «verein_spieler_zuordnen» zu, mehrere auf einmal nimmst du mit «verein_spielerliste_pruefen» auf. Führt der " +
-    "Verein schon jemanden mit diesen Angaben, weist KiFu ab und nennt die Teams. Ist jemand mit gleichem Jahrgang nur ähnlich " +
+    "danach mit «verein_spieler_zuordnen» zu, eine ganze Liste prüfst du mit «verein_spielerliste_pruefen» und übernimmst sie " +
+    "mit «verein_spielerliste_uebernehmen». Führt der Verein schon jemanden mit diesen Angaben, weist KiFu ab und nennt die Teams. Ist jemand mit gleichem Jahrgang nur ähnlich " +
     "geschrieben, kommt zuerst eine Rückfrage (Fehlerart «regel», «feld»: «stand») mit den Bestehenden: Frag die Person, ob es " +
     `dieselbe ist, und wiederhole den Aufruf mit dem «stand» nur, wenn es eine andere ist. ${NUR_VERWALTUNG} ${DATEN_HINWEIS}`,
   nurLesen: false,

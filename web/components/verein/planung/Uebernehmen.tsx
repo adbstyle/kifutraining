@@ -13,6 +13,7 @@ import {
   personText,
   schonUebernommen,
   spielerZahl,
+  uebernommenText,
   unterschiedLeer,
   verlustSaetze,
   type PlanOption,
@@ -58,7 +59,7 @@ export function Uebernehmen({ vereinId, option, vorschau }: { vereinId: string; 
     return (
       <div className="mt-6 flex flex-col gap-4">
         <SectionMessage appearance="success">
-          {option.name} ist übernommen. Die Teams des Vereins haben jetzt die geplante Besetzung. Benachrichtigt wurde niemand.
+          {uebernommenText(option.name)}
         </SectionMessage>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/verein">Zu den Teams</ButtonLink>

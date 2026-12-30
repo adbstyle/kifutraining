@@ -98,13 +98,14 @@ export const vereinTeamAufloesen = werkzeug({
         folgen: [
           `Das Team «${name}» auflösen?`,
           `Endgültig verloren gehen ${aufzaehlung([
-            zahl(f.trainings, "Training", "Trainings"),
-            zahl(f.termine, "Termin", "Termine"),
+            zahl(f.trainings, "Team-Training", "Team-Trainings"),
+            zahl(f.termine, "Trainingstermin", "Trainingstermine"),
             zahl(f.spiele, "Spiel", "Spiele"),
             zahl(f.kader, "Kader", "Kader"),
             zahl(spielerZahl, "Zuordnung einer Spieler:in", "Zuordnungen von Spieler:innen"),
           ])}, samt Meldungen und Anwesenheiten.`,
           "Die Spieler:innen bleiben samt privatem Link im Verein; wer kein anderes Team hat, ist danach ohne Team.",
+          "Persönliche Trainings der Trainer:innen bleiben erhalten, auch Kopien aus diesem Team.",
           trainer.length > 0 ? `${aufzaehlung(trainer.map((p) => p.anzeigeName))} ${trainer.length === 1 ? "verliert" : "verlieren"} den Zugriff auf das Team.` : "",
           "Ein aufgelöstes Team lässt sich nicht wiederherstellen.",
         ]

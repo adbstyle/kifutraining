@@ -15,6 +15,7 @@ import {
   platzhalterText,
   saisonAuswahl,
   saisonText,
+  spielerZahl,
   zuteilen,
   type Auswahl,
   type PlanPerson,
@@ -272,13 +273,18 @@ export const planungTeamAendern = werkzeug({
     const kategorie = e.kategorie !== undefined ? e.kategorie : t.wert.team.kategorie;
     const problem = nameUngueltig(name, PLANUNG_NAME_MAX);
     if (problem) return problem;
-    if (e.name !== undefined || e.kategorie !== undefined) {
+    const angaben = e.name !== undefined || e.kategorie !== undefined;
+    if (angaben) {
       const a = await kern.aendereGeplantesTeam(zugang.supabase, e.geplantes_team_id, { name, kategorie });
       if (!a.ok) return alsKiFehler(a);
     }
     if (e.position !== undefined) {
       const v = await kern.verschiebeGeplantesTeam(zugang.supabase, e.geplantes_team_id, e.position);
-      if (!v.ok) return alsKiFehler(v);
+      if (!v.ok) {
+        const f = alsKiFehler(v);
+        // Zwei Schritte: Der erste ist schon gespeichert.
+        return angaben ? { ...f, hinweis: "Name und Alterskategorie sind gespeichert, der neue Platz nicht. Rufe die Option neu ab." } : f;
+      }
     }
     return ok({ geplantes_team_id: e.geplantes_team_id, name: bereinigeName(name), kategorie });
   },
@@ -331,7 +337,7 @@ export const planungBesetzungAendern = werkzeug({
     "Teilt eine oder mehrere Personen in einer Option zu, alle gemeinsam oder niemanden. «aktion»: «zuteilen» stellt sie zusätzlich " +
     "ins Ziel, ihre bisherigen geplanten Teams bleiben; «verschieben» nimmt sie dafür aus dem bisherigen Team samt dessen Kadern " +
     "(innerhalb desselben Teams nur aus dem Kader, ohne «ziel_kader_id» aus allen); «herausnehmen» nimmt sie aus dem geplanten Team; " +
-    "«aus_kader_nehmen» nur aus einem Kader, im Team bleiben sie. Das Ziel ist «ziel_team_id», für Spieler:innen auf Wunsch mit " +
+    "«aus_kader_nehmen» nur aus einem Kader (je Person mit «von_kader_id»), im Team bleiben sie. Das Ziel ist «ziel_team_id», für Spieler:innen auf Wunsch mit " +
     "«ziel_kader_id». Steht eine Person in mehreren geplanten Teams, nennst du mit «von_team_id», aus welchem sie geht. " +
     NUR_BEARBEITENDE,
   nurLesen: false,
@@ -536,8 +542,9 @@ export const planungEntfernen = werkzeug({
       const x = alle.find((y) => y.team.id === id);
       if (!x) return fehlschlag("nicht_gefunden", "Nicht alle genannten geplanten Teams gibt es.", { feld: "geplante_team_ids" });
       const spieler = x.team.personen.filter((k) => nach.get(k)?.art === "spieler").length;
+      const trainer = x.team.personen.length - spieler;
       saetze.push(
-        `${x.team.name} aus ${x.option.name}: Die geplante Besetzung (${spieler} Spieler:innen, ${x.team.personen.length - spieler} Trainer:innen) und die geplanten Kader (${x.team.kader.length}) ` +
+        `${x.team.name} aus ${x.option.name}: Die geplante Besetzung (${spielerZahl(spieler)}, ${trainer} Trainer:in${trainer === 1 ? "" : "nen"}) und die geplanten Kader (${x.team.kader.length}) ` +
           `gehen in dieser Option verloren.${x.team.teamId ? " Am bestehenden Team ändert sich nichts." : ""}`,
       );
       entfernt.push(`${x.team.name} aus ${x.option.name}`);
@@ -546,7 +553,7 @@ export const planungEntfernen = werkzeug({
       const x = alle.find((y) => y.team.kader.some((k) => k.id === id));
       if (!x) return fehlschlag("nicht_gefunden", "Nicht alle genannten geplanten Kader gibt es.", { feld: "kader_ids" });
       const kader = x.team.kader.find((k) => k.id === id)!;
-      saetze.push(`Kader ${kader.name} in ${x.team.name} (${x.option.name}): Seine ${kader.personen.length} Spieler:innen bleiben im geplanten Team.`);
+      saetze.push(`Kader ${kader.name} in ${x.team.name} (${x.option.name}): ${spielerZahl(kader.personen.length)} darin ${kader.personen.length === 1 ? "bleibt" : "bleiben"} im geplanten Team.`);
       entfernt.push(`Kader ${kader.name} in ${x.team.name} (${x.option.name})`);
     }
     for (const k of personIds) {

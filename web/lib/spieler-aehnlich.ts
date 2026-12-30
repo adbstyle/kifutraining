@@ -6,6 +6,7 @@
 //
 // REIN: keine Server-Importe — `check:kern` lädt diese Datei mit tsx.
 import { bereinigeName } from "@/lib/spieler";
+import { falteSuchtext } from "@/lib/team-spielerliste";
 
 type Name = { vorname: string; nachname: string; jahrgang: number };
 
@@ -26,11 +27,7 @@ export function gleicheAngaben(a: Name, b: Name): boolean {
 
 /** Die Wörter eines Namensteils ohne Akzente; ue/oe/ae zählen wie ü/ö/ä. */
 function woerter(s: string): string[] {
-  return s
-    .toLowerCase()
-    .replace(/ß/g, "ss")
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
+  return falteSuchtext(s)
     .replace(/([aou])e/g, "$1")
     .split(/[^\p{L}]+/u)
     .filter(Boolean);
