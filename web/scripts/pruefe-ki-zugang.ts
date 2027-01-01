@@ -91,6 +91,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { KernFehler } from "../lib/kern/ergebnis";
 import { createMcpHandler } from "mcp-handler";
 import { ABO_ABGEWIESEN, KEIN_ABO, aboAbweisung } from "../lib/mcp/abo";
+import { KI_ANFRAGE_BYTES_MAX, KI_EINGABE_GRENZE, groessenAbweisung } from "../lib/mcp/grenzen";
 
 let gelaufen = 0;
 
@@ -969,6 +970,66 @@ pruefe("Ein trotzdem gesendetes Abo weist das SDK sofort ab, statt einen Stream 
 pruefe("Die Frühabweisung antwortet wie das SDK und lässt alles andere durch", () => {
   assert.deepEqual(fruehAboWert, sdkAbo);
   assert.equal(fruehAufruf, null);
+});
+
+// ── Grösse einer Anfrage (lib/mcp/grenzen.ts) ───────────────────────────────
+// Auch hier am echten Handler: `mcp-handler` kennt die Option nicht im Typ und
+// könnte sie nach einem Update still fallen lassen.
+let grenzAufrufe = 0;
+const grenzHandler = createMcpHandler(
+  (server) => {
+    server.registerTool(
+      "liste",
+      { description: "Liste", inputSchema: z.object({ werte: z.array(z.number()) }) },
+      async () => {
+        grenzAufrufe++;
+        return { content: [] };
+      },
+    );
+  },
+  { serverInfo: { name: "probe", version: "0" }, ...KEIN_ABO, ...KI_EINGABE_GRENZE },
+);
+function listenAufruf(anzahl: number): Request {
+  return new Request("http://localhost/api/mcp", {
+    method: "POST",
+    headers: { accept: "application/json, text/event-stream", "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "liste", arguments: { werte: Array(anzahl).fill(1) } },
+    }),
+  });
+}
+// `werte` selbst zählt als ein Feld mit.
+const LISTE_MAX = KI_EINGABE_GRENZE.maxToolInputElements - 1;
+await (await grenzHandler(listenAufruf(LISTE_MAX))).text();
+const aufrufeAnDerGrenze = grenzAufrufe;
+const ueberDerGrenze = await (await grenzHandler(listenAufruf(LISTE_MAX + 1))).text();
+
+// Ohne angekündigte Länge (Stream), damit der Inhalt zählt.
+function anfrageMit(bytes: number): Request {
+  return new Request("http://localhost/api/mcp", {
+    method: "POST",
+    body: new Blob([new Uint8Array(bytes)]).stream(),
+    duplex: "half",
+  } as RequestInit);
+}
+const genauGross = anfrageMit(KI_ANFRAGE_BYTES_MAX);
+const genauGrossAntwort = await groessenAbweisung(genauGross);
+const genauGrossRest = (await genauGross.arrayBuffer()).byteLength;
+const zuGrossAntwort = await groessenAbweisung(anfrageMit(KI_ANFRAGE_BYTES_MAX + 1));
+
+pruefe("Ein Werkzeugaufruf an der Grenze läuft, einer darüber nicht", () => {
+  assert.equal(aufrufeAnDerGrenze, 1);
+  assert.equal(grenzAufrufe, 1);
+  assert.match(ueberDerGrenze, /more than the maximum/);
+});
+
+pruefe("Eine zu grosse Anfrage erhält 413, eine erlaubte bleibt lesbar", () => {
+  assert.equal(genauGrossAntwort, null);
+  assert.equal(genauGrossRest, KI_ANFRAGE_BYTES_MAX);
+  assert.equal(zuGrossAntwort?.status, 413);
 });
 
 // ── Konten ohne Verein: die Grenzen im KI-Zugang (Story #588 AK 2, 3, 7, 8) ──

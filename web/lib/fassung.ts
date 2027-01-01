@@ -188,7 +188,7 @@ export const BILDKOPIE_FEHLGESCHLAGEN =
 /** Eine Bilddatei byte-identisch in den Ziel-Ordner kopieren.
  *
  *  Kein Download/Upload und keine Bildverarbeitung — die Storage-Kopie prüft
- *  Leserecht auf der Quelle (der Bucket ist öffentlich lesbar) und Schreibrecht
+ *  Leserecht auf der Quelle (Policy `exercise_images_lesen`) und Schreibrecht
  *  auf dem Ziel (eigener bzw. Team-Ordner), genau die benötigte Semantik. Der Zielname ist
  *  die ID des neuen Objekts, damit ein erneuter Versuch dieselbe Datei
  *  überschreibt statt Waisen zu hinterlassen. Ohne Quellbild ein No-op. */
