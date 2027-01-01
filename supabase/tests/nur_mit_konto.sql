@@ -5,7 +5,8 @@
 --   (PC 3), auch anonymisierte gelöschter Konten
 -- - ohne Anmeldung lassen sich die Bilder im Bucket nicht aufzählen, und die
 --   Namens- und Bedingungsfunktionen sind für anon zu (Migration
---   nur_mit_konto_nachzug)
+--   nur_mit_konto_nachzug); angemeldet nur eigene Bilder und solche an
+--   lesbaren Übungen und Fassungen (Migration bilder_lesen)
 -- - `startseite_beispiele()` liefert ohne Anmeldung genau die acht festen
 --   Manual-Übungen, in der Reihenfolge der Anzeige, und sonst nichts
 -- Läuft auch auf der leeren Wegwerf-DB der CI (vor `npm run seed`): fehlende
@@ -76,12 +77,14 @@ insert into public.trainings (id, name, owner_id, altersstufe, stufen)
 values ('69690000-0000-4000-8000-0000000000a1', 'Training A', '69690000-0000-4000-8000-000000000001', 'kinderfussball', array['F']);
 select pg_temp.zurueck();
 
-insert into public.training_exercises (training_id, name, trainingsteil, position, aufbau)
-select '69690000-0000-4000-8000-0000000000a1', 'Fassung', 'ausklang', 0, 'Aufbau';
+insert into public.training_exercises (id, training_id, name, trainingsteil, position, aufbau, bild_url, bild_quelle)
+select '69690000-0000-4000-8000-0000000000b1', '69690000-0000-4000-8000-0000000000a1', 'Fassung', 'ausklang', 0, 'Aufbau',
+  'https://x.test/storage/v1/object/public/exercise-images/user/69690000-0000-4000-8000-000000000001/69690000-0000-4000-8000-0000000000b1.webp', 'foto';
 
--- Ein Bild im Bucket der Übungen (Nachzug: anon zählt keine Objekte auf).
+-- Zwei Bilder im Bucket der Übungen, das zweite an der Fassung (Nachzug: anon zählt keine Objekte auf).
 insert into storage.objects (bucket_id, name)
-values ('exercise-images', 'user/69690000-0000-4000-8000-000000000001/nur-mit-konto.webp');
+values ('exercise-images', 'user/69690000-0000-4000-8000-000000000001/nur-mit-konto.webp'),
+       ('exercise-images', 'user/69690000-0000-4000-8000-000000000001/69690000-0000-4000-8000-0000000000b1.webp');
 
 -- ── Ohne Anmeldung: nichts ──────────────────────────────────────────────────
 select pg_temp.anonym();
@@ -115,12 +118,13 @@ select pg_temp.pruefe((select count(*) from public.training_exercises where trai
 select pg_temp.pruefe((select count(*) from public.training_varianten where training_id = '69690000-0000-4000-8000-0000000000a1') >= 1, 'Eigentümer liest die Variante');
 select pg_temp.pruefe((select count(*) from public.exercises where slug = 'nur-mit-konto-verwaist') = 1, 'Community-Übung eines gelöschten Kontos bleibt lesbar (PC 3)');
 select pg_temp.pruefe((select count(*) from public.exercises where source = 'manual') >= 7, 'Manual-Übungen mit Konto lesbar');
-select pg_temp.pruefe((select count(*) from storage.objects where bucket_id = 'exercise-images') >= 1, 'Bilder mit Konto auflistbar');
+select pg_temp.pruefe((select count(*) from storage.objects where bucket_id = 'exercise-images') >= 1, 'eigene Bilder auflistbar');
 select pg_temp.zurueck();
 
 -- B sieht den fremden Entwurf nicht, ein Community-Training dagegen schon.
 select pg_temp.als('69690000-0000-4000-8000-000000000002');
 select pg_temp.pruefe((select count(*) from public.trainings where id = '69690000-0000-4000-8000-0000000000a1') = 0, 'fremder Entwurf unsichtbar');
+select pg_temp.pruefe((select count(*) from storage.objects where name like 'user/69690000-0000-4000-8000-000000000001/%') = 0, 'fremde Bilder nicht auflistbar');
 select pg_temp.zurueck();
 
 -- Ein Community-Training (die Gates sind für diese Lese-Probe unter
@@ -132,6 +136,11 @@ set local session_replication_role = origin;
 select pg_temp.als('69690000-0000-4000-8000-000000000002');
 select pg_temp.pruefe((select count(*) from public.trainings where id = '69690000-0000-4000-8000-0000000000a1') = 1, 'Community-Training für jedes Konto lesbar');
 select pg_temp.pruefe((select count(*) from public.training_exercises where training_id = '69690000-0000-4000-8000-0000000000a1') = 1, 'seine Fassung ebenso');
+-- Nur das Bild der lesbaren Fassung; das Kopieren braucht es.
+select pg_temp.pruefe(
+  (select array_agg(name) from storage.objects where name like 'user/69690000-0000-4000-8000-000000000001/%')
+    = array['user/69690000-0000-4000-8000-000000000001/69690000-0000-4000-8000-0000000000b1.webp'],
+  'von fremden Bildern nur das der lesbaren Fassung');
 select pg_temp.zurueck();
 
 select pg_temp.anonym();

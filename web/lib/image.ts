@@ -22,6 +22,7 @@ export const COMPRESS_TARGET_MB = 1.4;
 // Harte Obergrenze für die GESPEICHERTE (komprimierte) Datei — Trust-Boundary
 // und Bucket-Schutz zugleich. Schlägt die Client-Kompression fehl oder wird sie
 // umgangen, lehnt der Server hier ab (siehe storedImageError).
+// SQL-Zwilling: Grösse und Formate am Bucket (Migration `bilder_lesen`).
 export const MAX_STORED_IMAGE_MB = 1.5;
 export const MAX_STORED_IMAGE_BYTES = MAX_STORED_IMAGE_MB * 1024 * 1024;
 
