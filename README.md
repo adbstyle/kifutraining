@@ -47,7 +47,12 @@ eines älteren Stands, der ihn noch trackt, räumt ihn beim Zurückwechseln weg.
 
 ## Web-App (`web/`)
 
+Voraussetzungen: Node 22 (`.nvmrc`) und Docker. Alle Befehle laufen in `web/`.
+Beim ersten Mal die Vorlage `.env.example` als lokale Umgebungsdatei von Next.js
+anlegen und die Werte eintragen, die `npm run db:start` ausgibt.
+
 ```bash
+npm ci                # Pakete installieren
 npm run db:start      # lokalen Supabase-Stack hochfahren (Migrationen + seed.sql)
 npm run gen:vocab     # web/lib/vocab.ts aus data/vokabular.yaml generieren
 npm run gen:types     # lib/database.types.ts aus lokaler DB generieren
@@ -84,11 +89,18 @@ Deutsch halten.
 
 ## Lizenz und Grundlagen
 
-Dieses Werk — Code, Übungstexte, Diagramme und Dokumentation — steht unter
-**[CC BY-SA 4.0](LICENSE)** (Creative Commons Namensnennung – Weitergabe unter
-gleichen Bedingungen). © 2026 adbstyle. Wer es weiterverwendet, nennt
-«adbstyle, kifutraining» als Quelle und stellt Abgeleitetes unter dieselbe
-Lizenz.
+© 2026 adbstyle. Es gelten zwei Lizenzen:
+
+| Teil | Lizenz |
+|------|--------|
+| Übungstexte und Diagramme: `data/uebungen/`, `data/diagramme/` und die daraus erzeugten `docs/uebungen/` | [CC BY-SA 4.0](data/LICENSE): «adbstyle, kifutraining» als Quelle nennen und Abgeleitetes unter dieselbe Lizenz stellen |
+| alles andere, also Code, Datenbankschema, Vokabular und Dokumentation | [AGPL-3.0](LICENSE) (`AGPL-3.0-only`): Wer KiFu verändert weitergibt oder online anbietet, stellt den geänderten Code unter dieselbe Lizenz |
+
+Vor dem 2. Januar 2027 stand das ganze Repository unter CC BY-SA 4.0. Für jene
+Stände gilt diese Lizenz weiter.
+
+Name und Logo «KiFu» sind nicht Teil der Lizenz. Mitmachen und selbst betreiben:
+siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Die Übungen und die Trainingsstruktur beruhen auf dem **Manual Kinderfussball**
 und dem **Manual Fussball Jugendliche** des Schweizerischen Fussballverbands

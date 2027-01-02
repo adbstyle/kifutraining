@@ -87,4 +87,5 @@ Die `supabase`-CLI läuft aus `web/` heraus mit `--workdir ..` — die `supabase
 | `docs/superpowers/specs/` | Architektur-/Requirements-Specs (Aufträge) |
 | `docs/produkt/` | Produktdokumentation — was die Anwendung kann (Ist-Zustand); Vereine in `docs/produkt/verein.md` |
 | `docs/feedback-triage.md` | Produktdoku verdichtet als Kontext für die Einordnung von Fehlermeldungen und Feature-Wünschen |
+| `LICENSE`, `data/LICENSE` | AGPL-3.0 für Code, CC BY-SA 4.0 für Übungstexte und Diagramme (Aufteilung im README) |
 | `docs/releases/` | Regeln und Vorlage für Release-Texte; ab 1.48.0 auch die Texte selbst (`<version>-<thema>.md`) |

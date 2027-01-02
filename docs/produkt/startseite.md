@@ -84,7 +84,7 @@ mitreden". Zuletzt die **Preise**: heute gratis mit allen Funktionen und den Gre
 und Konto ohne Verein, und der geplante Preis pro Team und Monat ab Einführung des Preismodells.
 Durchgesetzt oder abgerechnet wird nichts.
 
-Die Fusszeile nennt KiFu als Open Source unter CC BY-SA 4.0 und verlinkt „Versionen",
+Die Fusszeile nennt KiFu als Open Source (Code unter AGPL-3.0, Übungen von KiFu unter CC BY-SA 4.0) und verlinkt „Versionen",
 „Cookies", „Impressum", „Datenschutz", „Nutzungsbedingungen" und das Repository auf GitHub.
 
 ## Nach dem Löschen eines Kontos
