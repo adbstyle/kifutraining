@@ -36,7 +36,10 @@ Weg, das Passwort im laufenden Betrieb ohne diesen Mailversand zu wechseln, gibt
 
 Die Nutzungsbedingungen stehen ohne Anmeldung offen, verlinkt neben Impressum und Datenschutz. Wie
 die anderen Rechtstexte sind sie ein sichtbar markierter, rechtlich ungeprüfter Entwurf; als
-Betreiberin nennen sie die „Trägerschaft in Gründung".
+Betreiberin nennen sie die „Trägerschaft in Gründung". Sie beschreiben KiFu als Community-Projekt, laden
+zum Mitmachen und Selbstbetreiben ein und halten fest, dass man KiFu auf eigene Verantwortung nutzt: für
+die eigenen Trainings, Einträge, Zugänge, KI-Antworten, wichtige Termine und eine eigene Kopie der Daten.
+Die Haftung ist auf Absicht und grobe Fahrlässigkeit beschränkt, soweit das Gesetz es zulässt.
 
 Jedes Konto stimmt ihnen ausdrücklich zu. Beim Registrieren geschieht das mit einem Häkchen, das nie
 vorausgewählt ist. Ein Konto, das der geltenden Fassung noch nicht zugestimmt hat, kommt beim Öffnen

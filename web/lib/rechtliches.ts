@@ -19,9 +19,9 @@ export const NUTZUNG_TITEL = "Nutzungsbedingungen";
 export const NUTZUNG_ZUSTIMMEN_PFAD = "/nutzungsbedingungen/zustimmen";
 
 /** Die geltende Fassung. Zwilling: `nutzung_fassung()` (Migration
- *  nutzungsbedingungen). Eine neue Fassung ändert beide Stellen in einem Zug;
+ *  nutzung_community). Eine neue Fassung ändert beide Stellen in einem Zug;
  *  danach stimmen alle Konten erneut zu. Tippfehler sind keine neue Fassung. */
-export const NUTZUNG_FASSUNG = "2027-01-entwurf";
+export const NUTZUNG_FASSUNG = "2027-01-entwurf-2";
 
 /** Wo die Zustimmung in den Angaben des Kontos steht (`user_metadata`); ein
  *  Trigger hält dazu den Nachweis mit Zeitpunkt fest. */
@@ -74,11 +74,11 @@ export const VEREINBARUNG_PFAD = "/vereinbarung";
 export const VEREINBARUNG_TITEL = "Vereinbarung zur Auftragsbearbeitung";
 
 /** Die geltende Fassung der Vereinbarung. Zwilling: `vereinbarung_fassung()`
- *  (Migration vereinbarung_kaderplanung); `check:kern-db` vergleicht
+ *  (Migration nutzung_community); `check:kern-db` vergleicht
  *  beide. Eine neue Fassung ändert beide Stellen in einem Zug — die
  *  Verwaltung sieht dann im Bereich «Verein» den Hinweis (AK 4), auch wenn für
  *  ihren Verein keine Zustimmung festgehalten ist. */
-export const VEREINBARUNG_FASSUNG = "2026-12-entwurf";
+export const VEREINBARUNG_FASSUNG = "2027-01-entwurf";
 
 /* Die Fristen der Datenschutzerklärung (AK 3) stehen nicht hier, sondern
    kommen aus ihren Quellen: AUFBEWAHRUNG_MONATE (lib/feedback/regeln.ts) und

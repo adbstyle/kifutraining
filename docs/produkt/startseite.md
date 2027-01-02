@@ -149,7 +149,7 @@ Stand der Anwendung. Jede dieser Seiten trägt oben sichtbar den Hinweis „Entw
 geprüft." mit dem Zusatz, dass die Rechtsberatung den Text prüft, bevor er gilt, und dass Angaben
 in eckigen Klammern Platzhalter sind. Platzhalter sind farbig hinterlegt: die Trägerschaft, die
 noch gegründet wird, ihre Postadresse und offene Angaben wie der E-Mail-Dienst für die Anmeldung,
-die Testumgebung, das Vorgehen zum Ausweisen und die Schutzmassnahmen.
+das Vorgehen zum Ausweisen und die Schutzmassnahmen.
 
 ## Suchmaschinen und Link-Vorschau
 

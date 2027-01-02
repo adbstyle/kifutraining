@@ -462,7 +462,7 @@ sich das nicht. Ob die gründende Person für den Verein handeln darf, prüft ni
 wird diese Bestätigung nicht.
 
 Die Vereinbarung zur Auftragsbearbeitung ist ein Entwurf, den die Rechtsberatung noch nicht geprüft
-hat, mit Platzhaltern für Trägerschaft, Schutzmassnahmen und Testumgebung. Zugestimmt wird nur beim
+hat, mit Platzhaltern für Trägerschaft und Schutzmassnahmen. Zugestimmt wird nur beim
 Gründen: Vereine von vor Release 1.53.0 haben keine festgehaltene Zustimmung, und weder sie noch
 ein Verein nach einer neuen Fassung können über die Anwendung (erneut) zustimmen. Welche Person
 zugestimmt hat, zeigt die Anwendung nicht an, und frühere Fassungen der Vereinbarung lassen sich

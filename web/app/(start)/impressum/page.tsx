@@ -44,7 +44,12 @@ export default function ImpressumSeite() {
 
       <RechtsAbschnitt titel="Open Source">
         <p>
-          Der Quellcode von KiFu ist offen: <ExternerLink href={REPO_URL}>KiFu auf GitHub</ExternerLink>
+          KiFu ist ein Community-Projekt, und alle sind eingeladen, mitzumachen:{" "}
+          <ExternerLink href={REPO_URL}>KiFu auf GitHub</ExternerLink>
+        </p>
+        <p>
+          Der Code steht unter der AGPL-3.0, Übungstexte und Diagramme von KiFu stehen unter CC BY-SA 4.0, beides
+          ohne Gewährleistung. Wer KiFu selbst betreibt, ist dafür allein verantwortlich.
         </p>
       </RechtsAbschnitt>
 
