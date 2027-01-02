@@ -240,17 +240,26 @@ export function ausKaderNehmen(teams: PlanTeam[], auswahl: Auswahl[], rang: Map<
 }
 
 /** «Rückgängig»: Die genannten Personen stehen wieder, wo sie in `vorher`
- *  standen. Alles andere bleibt, auch was seither dazukam; weggefallene Teams
- *  und Kader lässt es aus. */
+ *  standen. Alles andere bleibt: Teams und Kader, die erst danach dazukamen,
+ *  rührt es nicht an, weggefallene lässt es aus. */
 export function zurueckstellen(teams: PlanTeam[], vorher: PlanTeam[], ks: string[], rang: Map<string, number>): PlanTeam[] {
   const b = alsBesetzung(teams);
   const v = alsBesetzung(vorher);
-  const stelle = (jetzt: Set<string>, damals: Set<string> | undefined, k: string) => (damals?.has(k) ? jetzt.add(k) : jetzt.delete(k));
-  for (const [id, t] of b)
+  for (const [id, t] of b) {
+    const damals = v.get(id);
+    if (!damals) continue;
     for (const k of ks) {
-      stelle(t.personen, v.get(id)?.personen, k);
-      t.kader.forEach((s, kader) => stelle(s, v.get(id)?.kader.get(kader), k));
+      if (!damals.personen.has(k)) {
+        ausTeam(t, k);
+        continue;
+      }
+      t.personen.add(k);
+      t.kader.forEach((s, kader) => {
+        const war = damals.kader.get(kader);
+        if (war) void (war.has(k) ? s.add(k) : s.delete(k));
+      });
     }
+  }
   return zurueck(teams, b, rang);
 }
 

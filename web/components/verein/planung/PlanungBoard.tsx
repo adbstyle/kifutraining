@@ -90,6 +90,8 @@ function HeutigerStand({ option }: { option: string }) {
 export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Planung; option: string; vereinId: string; jahr: number }) {
   const router = useRouter();
   const melde = useSnackbar();
+  // Eine eigene Stelle: Sonst ersetzte die nächste Zuteilung eine Fehlermeldung.
+  const meldeZuteilung = useSnackbar();
   const darf = planung.rolle !== "ansicht";
   const vomServer = useMemo(() => planung.details.find((d) => d.id === option)?.teams ?? [], [planung, option]);
   const [teams, setTeams] = useState(vomServer);
@@ -257,11 +259,18 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
       if (besetze(neu)) {
         const ks = [...new Set(liste.map((a) => a.k))];
         const wer = ks.length === 1 ? (personen.get(ks[0])?.name ?? personenZahl(1)) : personenZahl(ks.length);
-        melde(`${wer} ${was}.`, { label: "Rückgängig", onAction: () => besetze(zurueckstellen(jetzt.current, vorher, ks, rang)) });
+        meldeZuteilung(`${wer} ${was}.`, {
+          label: "Rückgängig",
+          onAction: () => {
+            // Inzwischen steht vielleicht ein anderes Brett da (Option gewechselt
+            // und zurück): Es holt den Stand, sobald er gespeichert ist.
+            if (besetze(zurueckstellen(jetzt.current, vorher, ks, rang)) && !offenesBrett.current) ausstehend.kette?.then(() => router.refresh());
+          },
+        });
       }
       setAuswahl(new Map());
     },
-    [besetze, melde, personen, rang],
+    [besetze, meldeZuteilung, personen, rang, router],
   );
   const fuehreZu = useCallback(
     (liste: Auswahl[], ziel: Ort, art: Zuteilart) => {
@@ -348,7 +357,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
     zeigt: (k) => trefferMenge.has(k),
     aktionen: zeilen,
     naeheres: (k, teamId, kaderId) => {
-      const kader = kaderId ? teams.find((t) => t.id === teamId)!.kader.filter((x) => x.id !== kaderId && x.personen.includes(k)) : [];
+      const kader = kaderId ? (teams.find((t) => t.id === teamId)?.kader ?? []).filter((x) => x.id !== kaderId && x.personen.includes(k)) : [];
       return [kader.length > 0 && `auch im Kader ${kader.map((x) => x.name).join(", ")}`, personen.get(k)?.email].filter(Boolean).join(" · ");
     },
     auch: (k, teamId) => {
@@ -510,7 +519,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           <TeamKarte key={t.id} team={t} platz={i} anzahl={gezeigte.length} sicht={sicht} wahl={wahlJeTeam.get(t.id) ?? ""} aktionen={teamAktionen} />
         ))}
         {darf ? (
-          <div className="w-[300px] shrink-0">
+          <div className="w-[300px] shrink-0 snap-end">
             {teams.length === 0 ? (
               <Leerzustand
                 titel="Noch kein geplantes Team"
@@ -532,7 +541,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
             )}
           </div>
         ) : (
-          teams.length === 0 && <p className="p-3 text-on-surface-mittel">Diese Option hat noch keine Teams.</p>
+          teams.length === 0 && <p className="shrink-0 snap-end p-3 text-on-surface-mittel">Diese Option hat noch keine Teams.</p>
         )}
       </div>
 

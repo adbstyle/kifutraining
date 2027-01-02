@@ -99,7 +99,7 @@ für einige Sekunden „Rückgängig" an: Die betroffenen Personen stehen dann w
 Eine Person kann in mehreren geplanten Teams sein. Bei jeder steht, in welchen weiteren geplanten
 Teams sie ist („auch in Eb") und welchen Teams ausserhalb der Option sie heute angehört („heute in
 Fa"). In welchen weiteren Kadern desselben Teams sie ist und, für die Verwaltung, ihre E-Mail-Adresse
-steht beim Überfahren und im Dialog hinter den drei Punkten; wer mehrfach am Brett steht, hebt sich beim
+steht beim Überfahren und im Dialog hinter den drei Punkten, für alle, die nur ansehen, direkt beim Namen; wer mehrfach am Brett steht, hebt sich beim
 Überfahren überall hervor. Gehört ein Jahrgang nicht zum Team, steht „Jahrgang passt nicht" dabei; verhindert wird
 nichts. Eine Trainer:in, die den Verein verlassen hat, bleibt mit dem Hinweis „nicht mehr im Verein"
 in ihren geplanten Teams.
@@ -109,7 +109,8 @@ ohne Gross- und Kleinschreibung und Akzente) und grenzt auf Spieler:innen oder T
 Jahrgänge und auf einen Status ein. Alles gilt zusammen. Status sind „Hört auf", „Vakant" (gesuchte
 Trainer:innen) und „Nicht erfasst" (nicht erfasste Spieler:innen); mehrere Status oder Jahrgänge gelten
 als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. In den Teams stehen dann nur
-Abschnitte mit Treffern, auch sonst zugeklappte sind offen, und der Kopf nennt die Zahl der Treffer. Die
+Abschnitte mit Treffern, auch sonst zugeklappte sind offen, und der Kopf nennt die Zahl der Treffer. Wer
+bearbeitet, sieht von Kadern ohne Treffer weiterhin den Titel und kann jemanden hineinziehen. Die
 Zahlen bei Kadern nennen immer alle, nicht nur die eingegrenzten.
 
 Mit „Teams" grenzt man das Brett auf eines oder mehrere geplante Teams ein, etwa nur auf die Mädchen- und

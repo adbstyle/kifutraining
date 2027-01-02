@@ -43,7 +43,8 @@ export const PersonZeile = memo(function PersonZeile({
   kader: string | null;
   /** Weitere geplante Teams, heutige nicht geplante Teams. */
   auch: string;
-  /** Kader und E-Mail: beim Überfahren und im Dialog «Zuteilen». */
+  /** Kader und E-Mail: beim Überfahren und im Dialog «Zuteilen». Wer nur
+   *  ansieht, hat keinen Dialog und liest es darum in der Zeile. */
   naeheres: string;
   passt?: boolean;
   gewaehlt: boolean;
@@ -53,11 +54,11 @@ export const PersonZeile = memo(function PersonZeile({
   const von: Ort | null = team ? { team, kader } : null;
   const auswahl: Auswahl = { k: person.k, art: person.art, von };
   const warnung = [!passt && "Jahrgang passt nicht", person.hoertAuf && "hört auf", !person.imVerein && "nicht mehr im Verein"].filter(Boolean).join(" · ");
-  const hinweis = [person.platzhalter && platzhalterText(person.art), auch].filter(Boolean).join(" · ");
+  const hinweis = [person.platzhalter && platzhalterText(person.art), !aktionen && naeheres, auch].filter(Boolean).join(" · ");
   return (
     <li
       data-person={person.k}
-      title={naeheres || undefined}
+      title={(aktionen && naeheres) || undefined}
       draggable={!!aktionen}
       onDragStart={
         aktionen

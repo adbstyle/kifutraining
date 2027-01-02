@@ -4993,7 +4993,7 @@ export default async function Styleguide() {
             <li>
               <strong>Alle Teams sind gleich breit</strong> (272 px) und gleich aufgebaut: klebender Kopf, Trainer:innen
               (zugeklappt), Kader untereinander, zuletzt «Ohne Kader». Jeder Abschnitt lässt sich zuklappen; mit Filter
-              stehen nur Abschnitte mit Treffern da.
+              stehen nur Abschnitte mit Treffern da, beim Bearbeiten dazu die Titel aller Kader.
             </li>
           </ul>
           <PlanungsbrettDemo />

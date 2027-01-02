@@ -156,7 +156,8 @@ export function Abschnitt({
         )}
       </div>
       <div id={id} hidden={!offen}>
-        {offen && sichtbar.length === 0 && (
+        {/* In einem Team genügt bei aktivem Filter der Titel. */}
+        {offen && sichtbar.length === 0 && !(team && sicht.gefiltert) && (
           <p className={cn("type-body-small px-2 pb-1 text-on-surface-mittel", sicht.aktionen && "pl-[34px]")}>{sicht.gefiltert && schluessel.length > 0 ? "Niemand passt zum Filter." : leer}</p>
         )}
         {offen && sichtbar.length > 0 && (
@@ -238,7 +239,8 @@ export const TeamKarte = memo(function TeamKarte({
         return neu;
       }),
   });
-  // Mit Filter steht nur da, was Treffer hat.
+  // Mit Filter steht nur da, was Treffer hat. Kader bleiben beim Bearbeiten mit
+  // ihrem Titel stehen: Sonst liesse sich niemand hineinziehen.
   const steht = (ks: string[]) => !sicht.gefiltert || ks.some(sicht.zeigt);
   const treffer = team.personen.filter(sicht.zeigt).length;
   const angaben = [
@@ -307,7 +309,7 @@ export const TeamKarte = memo(function TeamKarte({
         </section>
       )}
       {sicht.spieler &&
-        team.kader.filter((k) => steht(k.personen)).map((k) => (
+        team.kader.filter((k) => aktionen || steht(k.personen)).map((k) => (
           <Ablage
             key={k.id}
             role="group"
