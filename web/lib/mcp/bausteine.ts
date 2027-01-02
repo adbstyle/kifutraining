@@ -147,7 +147,7 @@ export const UebungKopf = z.object({
   anzahl_kinder: z
     .object({ min: z.number().nullable(), max: z.number().nullable() })
     .nullable(),
-  /** Kifu-Manual, Community (öffentlich) oder Entwurf (privat) — dieselbe
+  /** KiFu (Bestand), Community (öffentlich) oder Entwurf (privat) — dieselbe
    *  Lozenge wie auf der Karte. */
   herkunft: Wert,
   sichtbarkeit: Sichtbarkeit,

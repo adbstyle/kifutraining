@@ -48,6 +48,14 @@ export default function ImpressumSeite() {
         </p>
       </RechtsAbschnitt>
 
+      <RechtsAbschnitt titel="Danksagung">
+        <p>
+          Die Übungen von KiFu sind nach dem Manual Kinderfussball des Schweizerischen Fussballverbands (SFV)
+          entstanden. Es diente uns als Inspiration, danke dafür! Texte und Zeichnungen sind eigene, der SFV hat
+          sie nicht geprüft.
+        </p>
+      </RechtsAbschnitt>
+
       <RechtsAbschnitt titel="Datenschutz">
         <p>
           Welche Daten KiFu bearbeitet, wozu und wie lange, steht in der{" "}

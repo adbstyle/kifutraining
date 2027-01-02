@@ -2957,7 +2957,7 @@ try {
   // ── Übung ändern und öffentlich schalten (#144) ──────────────────────────
   const UNVERAENDERT = "Die Übung ist unverändert.";
   const FREMDE_UEBUNG =
-    "Diese Übung stammt aus dem Kifu-Manual oder gehört jemand anderem. Du kannst sie ansehen und " +
+    "Diese Übung gehört zum Bestand von KiFu oder jemand anderem. Du kannst sie ansehen und " +
     "in deinen Bestand kopieren, aber nicht ändern.";
   const NICHT_SICHTBAR = "Diese Übung gibt es nicht oder sie ist für dein Konto nicht sichtbar.";
   const UEBUNG_SPALTEN =

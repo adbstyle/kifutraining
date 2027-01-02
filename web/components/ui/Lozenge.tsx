@@ -145,7 +145,7 @@ export function SecondaryLozenge({
 }
 
 /* Herkunft einer Übung (Manual-Bestand, eigene öffentliche, eigener Entwurf)
-   — eine Quelle für Karte, Detailansicht und Übungsauswahl. Kifu-Manual und
+   — eine Quelle für Karte, Detailansicht und Übungsauswahl. «KiFu» und
    Entwurf sind neutral: Sie sagen, woher etwas stammt oder in welchem
    Zwischenstand es liegt. Community ist `information`: Es gilt nach aussen.
    Der Entwurf trägt zusätzlich den Stift, damit er sich vom Manual-Bestand

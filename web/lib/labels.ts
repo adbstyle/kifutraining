@@ -123,7 +123,7 @@ export function zaehle(n: number, einzahl: string, mehrzahl: string): string {
  *  damit der Assistent nicht «Community» sagt, wo die Karte etwas anderes
  *  zeigt. */
 export const HERKUNFT_LABEL = {
-  manual: "Kifu-Manual",
+  manual: "KiFu",
   oeffentlich: "Community",
   entwurf: "Entwurf",
 } as const;

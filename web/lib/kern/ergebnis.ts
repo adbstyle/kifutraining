@@ -191,11 +191,11 @@ export const NICHT_GEFUNDEN = {
 export const FREMDES_TRAINING =
   "Dieses Training gehört jemand anderem. Du kannst es ansehen und übernehmen, aber nicht ändern.";
 
-/** Eine sichtbare, aber nicht bearbeitbare Übung — aus dem Kifu-Manual, die
+/** Eine sichtbare, aber nicht bearbeitbare Übung — aus dem Bestand von KiFu, die
  *  öffentliche eines anderen Kontos oder eine verwaiste (#144 AK 4). Nur der
  *  KI-Weg meldet das eigens, wie beim Training. */
 export const FREMDE_UEBUNG =
-  "Diese Übung stammt aus dem Kifu-Manual oder gehört jemand anderem. Du kannst sie ansehen und " +
+  "Diese Übung gehört zum Bestand von KiFu oder jemand anderem. Du kannst sie ansehen und " +
   "in deinen Bestand kopieren, aber nicht ändern.";
 
 /** Zwei Aufrufe haben gleichzeitig dieselbe Position vergeben (Unique-Index
