@@ -28,7 +28,6 @@ import {
   UEBUNGEN_RUND,
   NUR_MIT_KONTO_TEXT,
   REPO_URL,
-  SFV_HINWEIS,
 } from "@/lib/startseite";
 import { VEREIN_SPIELER_MAX, VEREIN_TEAMS_MAX } from "@/lib/verein";
 import { loginAdresse } from "@/lib/weiterleitung";
@@ -41,15 +40,14 @@ import { loginAdresse } from "@/lib/weiterleitung";
 
    Die Texte stehen wörtlich wie im Entwurf (PO-Entscheid); der Name ist
    «KiFu». Zahlen mit einer Quelle im Code (Manual-Übungen, Preis, Grenzen)
-   kommen aus dieser Quelle. Der SFV steht nur im SFV_HINWEIS (Epic #668
-   EK 12), darum fehlt er in den Sätzen des Entwurfs, die ihn nennen. Namen
+   kommen aus dieser Quelle. Der SFV steht nicht auf der Startseite, sondern
+   in der Danksagung im Impressum (PO 2027-01-02). Namen
    in den Bildern sind erfunden (AK 14; «FC Seewil» statt «FC Seefeld»).
 
    Bewusst anders als der Entwurf (dem PO gemeldet):
    - «Spieler:innen und Eltern» statt «Die Eltern» im Titel von «Team und
      Kalender» (#659: nie nur für Eltern).
-   - Unter den Beispielen die Zahl der Manual-Übungen und der SFV-Hinweis
-     (AK 4, 5); unter «Aus der Schweiz» der Verweis auf die Ausnahmen zum
+   - Unter den Beispielen die Zahl der Übungen von KiFu (AK 4); unter «Aus der Schweiz» der Verweis auf die Ausnahmen zum
      Datenort in der Datenschutzerklärung (AK 9).
    - «Material · bald» ist kein Link: Es gibt noch kein Ziel.
    - Form aus dem Kit: Radien (`rounded-dialog`, Knöpfe `rounded-flaeche`)
@@ -365,7 +363,7 @@ export function Startseite({
           )}
           {/* Kein Weg in den Katalog (PO): Ohne Konto gibt es ihn nicht, angemeldet führt «Zur App» hinein. */}
           <p className="type-body-medium text-on-surface-mittel">
-            Rund {UEBUNGEN_RUND} Übungen, und es werden laufend mehr: {MANUAL_UEBUNGEN_ANZAHL} Übungen aus dem Manual Kinderfussball, die übrigen hat die Community beigesteuert. {SFV_HINWEIS}
+            Rund {UEBUNGEN_RUND} Übungen, und es werden laufend mehr: {MANUAL_UEBUNGEN_ANZAHL} Übungen von KiFu, die übrigen hat die Community beigesteuert.
           </p>
         </div>
       </section>

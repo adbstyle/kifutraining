@@ -16,9 +16,9 @@ beiden Altersstufen zugleich.
 
 ## Zwei Herkünfte
 
-Der Bestand speist sich aus zwei Quellen. Die eine sind fünfundsiebzig kuratierte Übungen nach
-dem offiziellen SFV-Manual Kinderfussball: Aufbau, Regeln und Ablauf stammen aus dem Manual,
-der Text ist in eigener Formulierung geschrieben. Sie tragen die Plakette „Kifu-Manual" und
+Der Bestand speist sich aus zwei Quellen. Die eine sind fünfundsiebzig kuratierte Übungen von
+KiFu. Sie sind nach dem Manual Kinderfussball des SFV entstanden, Texte und Zeichnungen sind
+eigene; das sagt die Danksagung im Impressum. Die Übungen selbst tragen die Plakette „KiFu" und
 sind über die Oberfläche für niemanden veränderbar — auch nicht für den Betreiber. Aktualisiert
 werden sie ausschliesslich, indem der Bestand als Ganzes neu geladen wird. Für den
 Juniorenfussball gibt es keinen solchen kuratierten Bestand.
@@ -266,7 +266,7 @@ Wortteile genügen. Sobald etwas im Suchfeld steht, tritt an die Stelle der Lupe
 Suche mit einem Klick leert und den Cursor darin stehen lässt; die übrigen Filter bleiben dabei
 gesetzt. Der Katalog zeigt beide Altersstufen nebeneinander — er ist der eine Ort, an dem der ganze
 sichtbare Bestand zusammensteht. Jede Übung steht dort als Kachel: Bild oder Diagramm, darunter
-der Name und die Eckdaten, und auf dem Bild die Herkunft — Kifu-Manual, Community oder der eigene
+der Name und die Eckdaten, und auf dem Bild die Herkunft — KiFu, Community oder der eigene
 Entwurf. Die Eckdaten sagen, ohne dass man die Übung öffnet, ob sie zu Mannschaft und Platz
 passt: die Alterskategorien als Buchstaben, immer aufsteigend von G bis A, die Einordnung, das
 Feld und die Anzahl Spieler:innen, etwa «F E · Fussball spielen lernen · Kleinfeld · 6–8 Sp.».
@@ -405,7 +405,7 @@ Einordnung jeder Wert unter seiner Bezeichnung statt daneben, damit die schmale 
 bleibt. Was die Übung nicht führt, erscheint auch nicht; fehlen Bild und Diagramm, steht dort eine
 leere Feld-Skizze. Eine Dauer trägt das Blatt nie, weil eine Übung in der Bibliothek keine hat.
 
-Im Fuss steht, woher die Übung stammt: nach dem Manual Kinderfussball des SFV oder aus der
+Im Fuss steht, woher die Übung stammt: aus dem Bestand von KiFu oder aus der
 Community der Trainerinnen und Trainer. Ein Trainername steht nie dabei. Beim eigenen Entwurf,
 der noch nicht in der Community steht, vermerkt das Blatt zusätzlich, dass es einer ist. Darin
 unterscheidet sich das Übungsblatt bewusst vom Trainings-Druck, der keine Herkunft ausweist:
@@ -479,7 +479,7 @@ Abgleich mit dem Original und kein Zurücksetzen auf dessen Stand. Mehrere Übun
 Vorgang zu kopieren ist ebenfalls nicht vorgesehen; kopiert wird eine nach der anderen. Eine
 Kopie wechselt auch nicht von selbst die Altersstufe — wer sie in der anderen braucht, wandelt
 sie anschliessend um. Innerhalb eines Trainings ist ausserdem nicht erkennbar, ob eine Übung
-ursprünglich aus dem Manual stammt; die Plakette trägt nur der unveränderte Bestand. Die Angabe
+ursprünglich aus dem Bestand von KiFu stammt; die Plakette trägt nur der unveränderte Bestand. Die Angabe
 zur Anzahl Spieler:innen ist Selbstauskunft und wird nicht gegen das Diagramm geprüft.
 
 Welcher Bewegungspfeil oben liegt, folgt allein der Reihenfolge, in der sie gezeichnet wurden;

@@ -2758,7 +2758,7 @@ export default async function Styleguide() {
           <p className="type-body-medium mb-5 max-w-2xl text-on-surface-mittel">
             Die Darstellung (<code>appearance</code>) trägt Atlassians Namen und
             Bedeutung: <code>neutral</code> sagt, woher etwas stammt oder in
-            welchem Zwischenstand es liegt (Kifu-Manual, Entwurf, Altersstufe,
+            welchem Zwischenstand es liegt (KiFu, Entwurf, Altersstufe,
             ausgefallen), <code>information</code>, was nach aussen gilt
             (Community), <code>discovery</code> etwas Zusätzliches
             (mehrere Varianten, «Neu» an der Version), <code>warning</code> eine Lücke, die jemand

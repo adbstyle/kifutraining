@@ -134,15 +134,6 @@ export default async function ExerciseDetailPage({
           )
         }
       />
-      {/* Quellen-/Urheberangabe (Manual), nur am Bildschirm. Sie steht unter
-          der Einordnung, bei der Herkunft — schmal damit am Ende der Seite,
-          nicht zwischen Inhalt und Einordnung. */}
-      {ex.source === "manual" && (
-        <p className="type-body-small mt-5 px-1 text-on-surface-mittel print:hidden">
-          Übung nach dem Manual Kinderfussball des Schweizerischen Fussballverbands (SFV) -
-          Aufbau und Regeln aus dem Manual, Text in eigener Formulierung.
-        </p>
-      )}
     </>
   );
 
@@ -241,8 +232,7 @@ export default async function ExerciseDetailPage({
       {/* Herkunft auf dem Ausdruck (Story #114 AK 7). Die Lozenge in der
           Einordnung genügt dem Papier nicht: Beim eigenen Entwurf nennt sie
           nur den Zustand, nicht die Herkunft. Darum im
-          Druck ein eigener Satz für alle drei Fälle — und der Manual-Fuss
-          darunter entfällt dort, sonst stünde dieselbe Aussage zweimal.
+          Druck ein eigener Satz für alle drei Fälle.
 
           Bewusste Abweichung vom Trainings-Druck, der keine Herkunft trägt: ein
           Blatt aus der Bibliothek weist seine Quelle aus (PO 2026-08-28), für
@@ -250,16 +240,13 @@ export default async function ExerciseDetailPage({
       <footer className="mt-10 hidden border-t border-linie pt-4 print:block">
         {ex.source === "manual" ? (
           <p className="type-body-small text-on-surface-mittel">
-            Übung nach dem{" "}
-            <strong className="text-on-surface">Manual Kinderfussball</strong>{" "}
-            des Schweizerischen Fussballverbands (SFV) - Aufbau und Regeln aus dem
-            Manual, Text in eigener Formulierung.
+            Übung aus dem Bestand von <strong className="text-on-surface">KiFu</strong>.
           </p>
         ) : (
           <p className="type-body-small text-on-surface-mittel">
             Übung aus der{" "}
             <strong className="text-on-surface">Community</strong> der
-            Trainerinnen und Trainer, nicht aus dem kuratierten Manual-Bestand.
+            Trainerinnen und Trainer, nicht aus dem Bestand von KiFu.
             {ex.visibility === "private" &&
               " Noch nicht in der Community - ein Entwurf."}
           </p>

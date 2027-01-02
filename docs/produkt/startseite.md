@@ -73,8 +73,8 @@ Bild der nächsten Termine.
 
 Der Abschnitt **Training und Übungen** zeigt acht fest ausgewählte Übungen aus dem Manual als
 Karten mit Feld-Diagramm, nach Teil des Trainings geordnet. Die Karten führen nirgends hin. Darunter
-steht, wie viele Übungen es rund gibt und wie viele davon aus dem Manual Kinderfussball stammen,
-und der Hinweis, dass es eigene Fassungen nach dem Manual des SFV sind, nicht vom SFV geprüft.
+steht, wie viele Übungen es rund gibt und wie viele davon von KiFu selbst stammen. Das Manual
+Kinderfussball des SFV, nach dem sie entstanden sind, nennt die Danksagung im Impressum.
 Lassen sich die Beispiele nicht lesen, fehlen die Karten und der Abschnitt bleibt.
 
 Der dunkle Abschnitt **Grundlegend anders** nennt faire Preise ohne Gewinn, Open Source,

@@ -64,11 +64,6 @@ export const STARTSEITE_BEISPIELE = [
   "penalty-koenig-in",
 ] as const;
 
-/** Der SFV erscheint auf der Startseite nur mit diesem Hinweis (AK 5,
- *  Epic #668 EK 12) — die Seite nennt ihn nirgends sonst. */
-export const SFV_HINWEIS =
-  "Eigene Fassungen nach dem Manual Kinderfussball des SFV, nicht vom SFV geprüft.";
-
 /** Der geplante Preis (AK 7): heute gratis, nach Einführung des Preismodells
  *  pro Team und Monat; ein Konto ohne Verein bleibt gratis. Durchgesetzt wird
  *  nichts (Epic #668 OoS 2). */

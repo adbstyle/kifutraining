@@ -529,7 +529,6 @@ import {
   UEBUNGEN_RUND,
   NUR_MIT_KONTO_TEXT,
   REPO_URL,
-  SFV_HINWEIS,
   STARTSEITE_BEISPIELE,
   katalogWeiterleitung,
   nurMitKontoZiel,
@@ -783,7 +782,7 @@ pruefe("Standard-Texte des Kerns sind eingefroren", () => {
   assert.equal(NICHT_GEFUNDEN.uebung, "Diese Übung gibt es nicht oder sie ist für dein Konto nicht sichtbar.");
   assert.equal(
     FREMDE_UEBUNG,
-    "Diese Übung stammt aus dem Kifu-Manual oder gehört jemand anderem. Du kannst sie ansehen und " +
+    "Diese Übung gehört zum Bestand von KiFu oder jemand anderem. Du kannst sie ansehen und " +
       "in deinen Bestand kopieren, aber nicht ändern.",
   );
   assert.ok(MELDUNG_WIEDERHOLEN.includes("noch einmal zu versuchen"), "Wiederholen muss genannt sein (#192 NFR 5)");
@@ -6995,7 +6994,7 @@ pruefe("Startseite (#670): eigene Gruppe ohne Seitenleiste, immer hell, feste An
   // AK 4: feste Zahl der Manual-Übungen (OoS 1: von Hand nachgeführt, hier am Bestand gehalten) und feste Beispiele mit Diagramm.
   const yaml = readdirSync(join(web, "..", "data/uebungen")).filter((f) => f.endsWith(".yaml"));
   assert.equal(MANUAL_UEBUNGEN_ANZAHL, yaml.length, "Zahl der Manual-Übungen = data/uebungen/*.yaml");
-  assert.match(seite, /\{MANUAL_UEBUNGEN_ANZAHL\} Übungen aus dem Manual Kinderfussball/);
+  assert.match(seite, /\{MANUAL_UEBUNGEN_ANZAHL\} Übungen von KiFu, die übrigen hat die Community beigesteuert\./);
   // Die Gesamtzahl ist fester Text (PO 2026-11-23) und liegt über der des Manuals.
   assert.ok(UEBUNGEN_RUND > MANUAL_UEBUNGEN_ANZAHL, "rund mehr Übungen als im Manual");
   assert.match(seite, /Rund \{UEBUNGEN_RUND\} Übungen/);
@@ -7011,10 +7010,9 @@ pruefe("Startseite (#670): eigene Gruppe ohne Seitenleiste, immer hell, feste An
   assert.equal((seite.match(/<ExerciseCard\b/g) ?? []).length, 1, "jede Karte der Startseite ohne Link");
   const karte = ohneKommentare(lies("components/ui/ExerciseCard.tsx"));
   assert.match(karte, /\{ohneLink \? \(\s*<div className="rounded-flaeche">\{inhalt\}<\/div>\s*\) : \(\s*<Link href=\{`\/uebung\/\$\{ex\.slug\}`\}/);
-  // AK 5: Der SFV erscheint nur mit dem Hinweis — nirgends sonst auf der Seite.
-  assert.match(SFV_HINWEIS, /eigene Fassungen nach dem Manual Kinderfussball des SFV, nicht vom SFV geprüft/i);
-  assert.ok(!/\bSFV\b/.test(seite + layout), "der SFV steht nur in SFV_HINWEIS");
-  assert.match(seite, /\{SFV_HINWEIS\}/);
+  // Der SFV steht nicht auf der Startseite, sondern in der Danksagung im Impressum (PO 2027-01-02).
+  assert.ok(!/\bSFV\b/.test(seite + layout), "kein SFV auf der Startseite");
+  assert.match(lies("app/(start)/impressum/page.tsx"), /titel="Danksagung"[\s\S]*Manual Kinderfussball/);
   // AK 6: Kinder- und Juniorenfussball.
   assert.match(seite, /im Schweizer Kinder- und Juniorenfussball\./);
   // AK 7, 8: heute gratis, geplanter Preis, Grenzen (Konto ohne Verein, Verein, Team) aus der einen Quelle.
@@ -7045,7 +7043,7 @@ pruefe("Startseite (#670): eigene Gruppe ohne Seitenleiste, immer hell, feste An
     assert.ok(!seite.includes(name) && !bilder.includes(name), `«${name}» nur über BEISPIEL_NAMEN`);
   // Die Bilder sind Bilder: beschrieben, ihr Inhalt stumm, nichts darin antippbar.
   assert.ok(!/<(a|button|Link|ButtonLink|input)\b/.test(bilder), "nichts Antippbares in den Bildern");
-  assert.ok(!/\bSFV\b/.test(bilder), "der SFV steht nur in SFV_HINWEIS");
+  assert.ok(!/\bSFV\b/.test(bilder), "kein SFV in den Bildern");
   // AK 11: Von den Anmeldeseiten und «Nicht gefunden» ohne Anmeldung zur Startseite.
   const auth = ohneKommentare(lies("app/(auth)/layout.tsx"));
   assert.match(auth, /<Link\s+href="\/"[\s\S]*?Zur Startseite\s*<\/Link>/);
