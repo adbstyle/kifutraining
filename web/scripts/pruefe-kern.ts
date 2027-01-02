@@ -5294,7 +5294,8 @@ pruefe("Verein gründen (#587 AK 1–5): Sätze des Dialogs und des Einstiegs, M
     feld: "Name des Vereins",
     info: "Höchstens 60 Zeichen. Den Namen kannst du später ändern.",
     haken1: "Ich bin berechtigt, für diesen Verein zu handeln.",
-    haken2: "Ich stimme für den Verein der Vereinbarung zur Auftragsbearbeitung zu.",
+    haken2: "Ich stimme für den Verein den Nutzungsbedingungen und der Vereinbarung zur Auftragsbearbeitung zu.",
+    lesenNutzung: "Nutzungsbedingungen lesen",
     lesen: "Vereinbarung lesen",
     erste: "Du wirst die erste Person der Vereinsverwaltung. Solange du dabei bist, kannst du keinem anderen Verein angehören.",
     knopf: "Verein gründen",
@@ -7358,7 +7359,7 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.match(ohneKommentare(lies("app/(start)/datenschutz/page.tsx")), /<TextLink href=\{VEREINBARUNG_PFAD\}>\{VEREINBARUNG_TITEL\}<\/TextLink>/);
   // AK 1, 2: Der Dialog verlinkt die Vereinbarung (neuer Tab, der Dialog bleibt) und schickt die geltende Fassung.
   const dialog = ohneKommentare(lies("components/verein/VereinGruenden.tsx"));
-  assert.match(dialog, /href=\{VEREINBARUNG_PFAD\}\s+target="_blank"/);
+  assert.match(dialog, /\{ href: NUTZUNG_PFAD, text: VEREIN_GRUENDEN_TEXT\.lesenNutzung \}[\s\S]*?\{ href: VEREINBARUNG_PFAD, text: VEREIN_GRUENDEN_TEXT\.lesen \}[\s\S]*?target="_blank"/);
   assert.match(dialog, /gruendeVereinAktion\(name, true, VEREINBARUNG_FASSUNG\)/);
   assert.match(lies("lib/kern/verein.ts"), /p_fassung: \(typeof e\.fassung === "string" \? e\.fassung : null\)/);
   // AK 3, 4: Lage der Verwaltung.
