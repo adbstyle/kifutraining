@@ -85,7 +85,7 @@ und Konto ohne Verein, und der geplante Preis pro Team und Monat ab Einführung 
 Durchgesetzt oder abgerechnet wird nichts.
 
 Die Fusszeile nennt KiFu als Open Source unter CC BY-SA 4.0 und verlinkt „Versionen",
-„Cookies", „Impressum", „Datenschutz" und das Repository auf GitHub.
+„Cookies", „Impressum", „Datenschutz", „Nutzungsbedingungen" und das Repository auf GitHub.
 
 ## Nach dem Löschen eines Kontos
 
@@ -144,8 +144,8 @@ erscheint derselbe Hinweis, und die Karte sagt dazu, dass die Zustimmung fehlt. 
 
 ## Entwurf
 
-Impressum, Datenschutzerklärung und Vereinbarung sind Entwürfe aus dem heutigen Stand der
-Anwendung. Jede der drei Seiten trägt oben sichtbar den Hinweis „Entwurf – rechtlich noch nicht
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung sind Entwürfe aus dem heutigen
+Stand der Anwendung. Jede dieser Seiten trägt oben sichtbar den Hinweis „Entwurf – rechtlich noch nicht
 geprüft." mit dem Zusatz, dass die Rechtsberatung den Text prüft, bevor er gilt, und dass Angaben
 in eckigen Klammern Platzhalter sind. Platzhalter sind farbig hinterlegt: die Trägerschaft, die
 noch gegründet wird, ihre Postadresse und offene Angaben wie der E-Mail-Dienst für die Anmeldung,
@@ -153,13 +153,13 @@ die Testumgebung, das Vorgehen zum Ausweisen und die Schutzmassnahmen.
 
 ## Suchmaschinen und Link-Vorschau
 
-Auf Produktion dürfen Suchmaschinen nur die Startseite, „Versionen", das Impressum und die
+Auf Produktion dürfen Suchmaschinen nur die Startseite, „Versionen", das Impressum, die Nutzungsbedingungen und die
 Datenschutzerklärung lesen; alles andere ist für sie gesperrt, auch die Vereinbarung, Übungen,
-Trainings und private Links. Eine Sitemap nennt genau diese vier Seiten. Die Startseite tritt im
+Trainings und private Links. Eine Sitemap nennt genau diese fünf Seiten. Die Startseite tritt im
 Suchergebnis als Werkzeug für Vereinsverwaltung, Team und Abmeldungen, Trainingsplanung und
 KI-Assistent im Kinder- und Juniorenfussball auf. Die Startseite unter ihrer eigenen Adresse für
 Angemeldete verweist auf „/" als massgebliche Adresse und soll selbst nicht im Index stehen; auch
-Impressum, Datenschutzerklärung und Vereinbarung nennen ihre massgebliche Adresse. Auf Staging und
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung nennen ihre massgebliche Adresse. Auf Staging und
 in Vorschau-Umgebungen ist für Suchmaschinen alles gesperrt.
 
 Teilt man irgendeinen Link von KiFu in einem Chat oder sozialen Netzwerk, zeigt die Vorschau
@@ -169,7 +169,7 @@ jede Adresse abrufen.
 
 ## Bekannte Grenzen
 
-Impressum, Datenschutzerklärung und Vereinbarung sind ungeprüfte Entwürfe mit Platzhaltern;
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung sind ungeprüfte Entwürfe mit Platzhaltern;
 die Trägerschaft und ihre Postadresse fehlen. Besucher:innen ohne Konto haben ausser dieser E-Mail-Adresse und GitHub
 keinen Kontaktweg.
 Vereine, die vor dieser Version gegründet wurden, haben der Vereinbarung nicht zugestimmt und

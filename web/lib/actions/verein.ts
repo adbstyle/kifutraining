@@ -201,8 +201,13 @@ export async function loescheVereinAktion(
   revalidiereVerein();
   revalidiereMitgliedschaften();
   await raeumeVerwaisteBilder(eigeneBildPfade(r.wert.bilder));
-  redirect(`/teams?verein_weg=${encodeURIComponent(r.wert.name)}`);
+  redirect(`${nachDerVerwaltung(a)}?verein_weg=${encodeURIComponent(r.wert.name)}`);
 }
+
+/** Wohin es nach dem Löschen des Vereins oder dem Austritt geht. Die Verwaltung
+ *  ist auch ohne Zustimmung zu den Nutzungsbedingungen offen (`brauchtZustimmung`),
+ *  «Teams» nicht: Wer nicht zugestimmt hat, geht dorthin, wo sich das Konto löschen lässt. */
+const nachDerVerwaltung = (a: { zugestimmt: boolean }) => (a.zugestimmt ? "/teams" : "/konto/daten");
 
 /** Nachsehen, wer hinter der Adresse steckt — mit `teamId` für ein Team, ohne
  *  für die Verwaltung. */
@@ -280,7 +285,7 @@ export async function entferneAusVerwaltungAktion(vereinId: string, userId: stri
   if (!r.ok) return { ok: false, error: r.meldung, feld: r.feld };
   revalidiereVerein();
   revalidiereMitgliedschaften();
-  if (userId === a.userId) redirect("/teams");
+  if (userId === a.userId) redirect(nachDerVerwaltung(a));
   return { ok: true };
 }
 
