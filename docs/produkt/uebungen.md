@@ -1,6 +1,6 @@
 # Übungen
 
-Stand 2026-12-23 (Release 1.57.0). Der Übungsbestand ist die Grundlage, aus der Trainings entstehen.
+Stand 2027-01-02 (Release 1.60.0). Der Übungsbestand ist die Grundlage, aus der Trainings entstehen.
 
 ## Zwei Altersstufen
 

@@ -1,6 +1,6 @@
 # Verein
 
-Stand 2026-12-30 (Release 1.59.0). Wie ein Verein in der Anwendung entsteht, wer ihn führt und was er mit seinen
+Stand 2027-01-02 (Release 1.60.0). Wie ein Verein in der Anwendung entsteht, wer ihn führt und was er mit seinen
 Teams, Trainer:innen und Spieler:innen tun kann. Was ein Team im Alltag plant, steht im
 [Team-Bereich](team-bereich.md).
 

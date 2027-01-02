@@ -1,6 +1,6 @@
 # Navigation
 
-Stand 2026-11-28 (Release 1.56.0). Wie man sich in der Anwendung bewegt und wie sie sich bedienen lässt.
+Stand 2027-01-02 (Release 1.60.0). Wie man sich in der Anwendung bewegt und wie sie sich bedienen lässt.
 
 ## Die Startadresse
 
