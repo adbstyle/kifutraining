@@ -59,8 +59,9 @@ const ANZEIGEDAUER_MS = 6000;
 
 type Aktion = { label: string; onAction: () => void };
 type Eintrag = { id: number; text: string; aktion?: Aktion; pfad: string; quelle: string };
-type Melde = (text: string, aktion?: Aktion) => void;
-type Einreihen = (text: string, aktion: Aktion | undefined, quelle: string) => void;
+/** `null` zieht die eigene Meldung zurück, etwa wenn der Vorgang doch scheitert. */
+type Melde = (text: string | null, aktion?: Aktion) => void;
+type Einreihen = (text: string | null, aktion: Aktion | undefined, quelle: string) => void;
 
 const SnackbarKontext = createContext<Einreihen | null>(null);
 
@@ -99,6 +100,10 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
   }, [reihe.length]);
 
   const einreihen = useCallback<Einreihen>((text, aktion, quelle) => {
+    if (text === null) {
+      setReihe((r) => (r.some((e) => e.quelle === quelle) ? r.filter((e) => e.quelle !== quelle) : r));
+      return;
+    }
     const neu = { id: naechsteId.current++, text, aktion, pfad: pfadJetzt.current, quelle };
     setReihe((r) => {
       if (r.some((e) => e.quelle !== quelle && e.text === text)) return r;

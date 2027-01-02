@@ -144,7 +144,11 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
       clearTimeout(uhr.current);
       kette.current = kette.current.then(async () => {
         const r = await sicher(aktion);
-        if (!r.ok) melde(r.error);
+        if (!r.ok) {
+          // «… verschoben» stimmt nicht mehr und stünde vor dem Fehler.
+          meldeZuteilung(null);
+          melde(r.error);
+        }
         if (istOhneAntwort(r)) await sobaldErreichbar();
         laufend.current -= 1;
         clearTimeout(uhr.current);
@@ -153,7 +157,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
       });
       ausstehend.kette = kette.current;
     },
-    [melde, router],
+    [melde, meldeZuteilung, router],
   );
 
   /** Meldet, ob sich etwas geändert hat. */
