@@ -138,6 +138,10 @@ export default function DatenschutzSeite() {
         </p>
         <ul>
           <li>
+            <strong>E-Mails zur Anmeldung:</strong> Sie verschickt Resend. Der Dienst speichert deine E-Mail-Adresse
+            und den Inhalt dieser E-Mails in den USA.
+          </li>
+          <li>
             <strong>Fragen und Feedback:</strong> Das Gespräch führt ein KI-Modell von Anthropic in den USA.
           </li>
           <li>
@@ -154,8 +158,6 @@ export default function DatenschutzSeite() {
           </li>
         </ul>
         <p>
-          E-Mails zur Anmeldung verschickt Resend. Der Dienst speichert deine E-Mail-Adresse und den Inhalt
-          dieser E-Mails in den USA.
           Tests laufen in einer getrennten Testumgebung mit erfundenen Daten.
         </p>
       </RechtsAbschnitt>

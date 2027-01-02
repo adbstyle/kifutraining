@@ -7303,7 +7303,7 @@ pruefe("Impressum und Datenschutz (#672): Seiten ohne Entwurfshinweis, erreichba
   assert.match(datenschutz, /\{AUFBEWAHRUNG_MONATE\} Monaten/);
   assert.match(datenschutz, /KiFu bearbeitet\s+diese Daten in seinem Auftrag/);
   assert.match(datenschutz, /titel="Wo die Daten liegen"/);
-  for (const w of ["Fragen und Feedback:", "Mitteilungen aufs Mobile:", "KI-Assistenten, die du selbst verbindest:", "Kalender, die du selbst abonnierst:"])
+  for (const w of ["E-Mails zur Anmeldung:", "Fragen und Feedback:", "Mitteilungen aufs Mobile:", "KI-Assistenten, die du selbst verbindest:", "Kalender, die du selbst abonnierst:"])
     assert.ok(datenschutz.includes(w), `Ausnahme «${w}»`);
   assert.match(datenschutz, /Dafür brauchst du kein Konto: Schreib an <KontaktAdresse \/>/);
   assert.match(datenschutz, /leiten wir sie an den Verein weiter/);
