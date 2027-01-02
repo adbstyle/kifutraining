@@ -1,6 +1,6 @@
 # Konto und Zugang
 
-Stand 2026-12-30 (Release 1.59.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
+Stand 2027-01-02 (Release 1.60.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
 
 ## Registrieren und Anmelden
 

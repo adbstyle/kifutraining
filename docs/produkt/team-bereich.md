@@ -1,6 +1,6 @@
 # Team-Bereich
 
-Stand 2026-12-30 (Release 1.59.0). Was Trainerteams heute mit der Anwendung tun können.
+Stand 2027-01-02 (Release 1.60.0). Was Trainerteams heute mit der Anwendung tun können.
 
 ## Teams
 

@@ -1,6 +1,6 @@
 # Startseite und Rechtliches
 
-Stand 2026-11-23 (Release 1.53.0). Was man von KiFu ohne Konto sieht: die öffentliche
+Stand 2027-01-02 (Release 1.60.0). Was man von KiFu ohne Konto sieht: die öffentliche
 Startseite, Impressum, Datenschutzerklärung und Vereinbarung zur Auftragsbearbeitung, und wie
 KiFu in Suchmaschinen und beim Teilen eines Links erscheint.
 
