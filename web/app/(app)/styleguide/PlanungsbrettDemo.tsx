@@ -28,7 +28,8 @@ const SICHT: Sicht = {
   trainer: true,
   zeigt: () => true,
   aktionen: { waehle: nichts, waehleAlle: nichts, oeffne: nichts, ziehe: nichts, losgelassen: nichts },
-  auch: (k, _t, kd) => (k === "s:1" ? `auch im Kader ${kd === "rot" ? "Blau" : "Rot"}` : k === "t:1" ? "auch in Ea" : ""),
+  auch: (k) => (k === "t:1" ? "auch in Ea" : ""),
+  naeheres: (k, _t, kd) => (k === "s:1" ? `auch im Kader ${kd === "rot" ? "Blau" : "Rot"}` : ""),
 };
 const AKTIONEN = {
   bearbeite: nichts, entferne: nichts, verschiebe: nichts, neuerKader: nichts, benenneKader: nichts, entferneKader: nichts,

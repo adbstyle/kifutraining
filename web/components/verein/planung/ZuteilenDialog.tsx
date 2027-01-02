@@ -12,6 +12,7 @@ const trenner = "|";
 export function ZuteilenDialog({
   auswahl,
   person,
+  hinweise,
   teams,
   onClose,
   onZuteilen,
@@ -24,6 +25,8 @@ export function ZuteilenDialog({
   auswahl: Auswahl[];
   /** Gesetzt, wenn es um genau eine Person geht. */
   person: PlanPerson | null;
+  /** Was die Zeile am Brett nur beim Überfahren zeigt: weitere Kader, E-Mail. */
+  hinweise?: string;
   teams: PlanTeam[];
   onClose: () => void;
   onZuteilen: (ziel: Ort, art: Zuteilart) => void;
@@ -62,6 +65,7 @@ export function ZuteilenDialog({
       }
     >
       <div className="flex flex-col gap-4">
+        {hinweise && <p className="break-words text-on-surface-mittel">{hinweise}</p>}
         {teams.length === 0 ? (
           <p>Nimm zuerst ein Team in die Option auf.</p>
         ) : (

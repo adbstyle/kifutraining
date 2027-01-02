@@ -1,6 +1,6 @@
 # Kaderplanung
 
-Stand: 30. Dezember 2026.
+Stand: 2. Januar 2027.
 
 In der Kaderplanung stellt ein Verein die Teams der nächsten Saison zusammen, ohne die laufende zu
 verändern. Erst wenn die Vereinsverwaltung eine Fassung übernimmt, ändern sich die Teams des
@@ -49,7 +49,7 @@ Bestätigung und lässt die Teams des Vereins, wie sie sind.
 seine heutigen Spieler:innen, Trainer:innen und Kader mit und kommt je Option höchstens einmal vor.
 Jedes geplante Team hat einen Namen, der in der Option nur einmal vorkommt, eine Alterskategorie
 — im Kinderfussball G, F, E, FF-7, FF-9 oder FF-11, im Juniorenfussball D bis A, im
-Juniorinnenfussball FF-14, FF-17 oder FF-21 — oder ausdrücklich keine, etwa bei einem Team der Aktiven. Die Plaketten „bestehendes Team" und „neues Team" unterscheiden die beiden. Löst die
+Juniorinnenfussball FF-14, FF-17 oder FF-21 — oder ausdrücklich keine, etwa bei einem Team der Aktiven. Bei einem neuen steht „neues Team" im Kopf. Löst die
 Verwaltung ein Team ausserhalb der Planung auf, bleibt es darin als neues Team.
 
 Die Alterskategorie eines heutigen Teams erkennt KiFu am Namen („Ea", „D-9", „FF-14b"), sonst an den
@@ -74,7 +74,13 @@ Grundlage sind die regulären Jahrgänge der Ausführungsbestimmungen Kinder- un
 2026/27; für jede weitere Saison rechnet KiFu ein Jahr dazu. D fasst D-7 und D-9 zusammen. Was der
 SFV „zusätzlich" zulässt, gilt nicht als passend, bleibt aber wie jede Zuteilung möglich.
 
-Die Teams stehen von links nach rechts nebeneinander. Die Reihenfolge ändert man durch Ziehen am
+Die Teams stehen von links nach rechts nebeneinander, alle gleich breit und gleich aufgebaut: oben der
+Kopf mit Name, Anzahl Spieler:innen und Jahrgängen, der beim Rollen stehen bleibt, dann die
+Trainer:innen, dann die Spieler:innen. Die Trainer:innen sind zugeklappt, ihre Anzahl steht dabei; alles andere ist offen. Jeder
+Abschnitt lässt sich auf- und zuklappen, und zugeteilt werden kann auch in einen zugeklappten Kader. Was
+auf- und zugeklappt ist, gilt nur für einen selbst und nur, bis man die Option wechselt oder die Seite neu
+lädt. Am Telefon füllt ein Team den Bildschirm; die Knöpfe mit den Teamnamen über dem Brett springen
+dorthin. Die Reihenfolge ändert man durch Ziehen am
 Kopf des Teams oder im Menü mit „Nach links" und „Nach rechts"; dort liegen auch „Bearbeiten",
 „Kader anlegen" und „Aus der Option entfernen".
 
@@ -83,14 +89,18 @@ Kopf des Teams oder im Menü mit „Nach links" und „Nach rechts"; dort liegen
 Links steht immer in voller Höhe die Spalte „In keinem geplanten Team" mit den Spieler:innen und
 Trainer:innen, die in der Option noch keinen Platz haben. Zugeteilt wird durch Ziehen; daneben wählt
 man, ob Ziehen „Verschieben" oder „Zusätzlich zuteilen" bedeutet. Wer mehrere Personen ankreuzt,
-zieht oder verteilt sie gemeinsam. „Alle auswählen" über jeder Liste ab zwei Personen kreuzt alle an,
-die sie gerade zeigt, bei aktivem Filter also nur die Treffer. Ohne Ziehen, etwa mit der Tastatur oder am Telefon, geht dasselbe
+zieht oder verteilt sie gemeinsam. Das Kästchen vor dem Titel eines Abschnitts kreuzt alle an,
+die er gerade zeigt, bei aktivem Filter also nur die Treffer. Kästchen und die drei Punkte einer Person
+erscheinen mit der Maus beim Überfahren, am Telefon stehen sie immer da. Ohne Ziehen, etwa mit der Tastatur oder am Telefon, geht dasselbe
 über die drei Punkte einer Person oder über „Zuteilen" in der Leiste, die bei einer Auswahl unten
-erscheint. Zurück in die linke Spalte gezogen oder mit „Herausnehmen" verlässt eine Person das Team.
+erscheint. Zurück in die linke Spalte gezogen oder mit „Herausnehmen" verlässt eine Person das Team. Nach jeder Zuteilung bietet eine Meldung am unteren Rand
+für einige Sekunden „Rückgängig" an: Die betroffenen Personen stehen dann wieder, wo sie waren.
 
 Eine Person kann in mehreren geplanten Teams sein. Bei jeder steht, in welchen weiteren geplanten
 Teams sie ist („auch in Eb") und welchen Teams ausserhalb der Option sie heute angehört („heute in
-Fa"). Gehört ein Jahrgang nicht zum Team, steht „Jahrgang passt nicht" dabei; verhindert wird
+Fa"). In welchen weiteren Kadern desselben Teams sie ist und, für die Verwaltung, ihre E-Mail-Adresse
+steht beim Überfahren und im Dialog hinter den drei Punkten; wer mehrfach am Brett steht, hebt sich beim
+Überfahren überall hervor. Gehört ein Jahrgang nicht zum Team, steht „Jahrgang passt nicht" dabei; verhindert wird
 nichts. Eine Trainer:in, die den Verein verlassen hat, bleibt mit dem Hinweis „nicht mehr im Verein"
 in ihren geplanten Teams.
 
@@ -98,8 +108,9 @@ in ihren geplanten Teams.
 ohne Gross- und Kleinschreibung und Akzente) und grenzt auf Spieler:innen oder Trainer:innen, auf
 Jahrgänge und auf einen Status ein. Alles gilt zusammen. Status sind „Hört auf", „Vakant" (gesuchte
 Trainer:innen) und „Nicht erfasst" (nicht erfasste Spieler:innen); mehrere Status oder Jahrgänge gelten
-als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. Die Zahlen bei Teams und
-Kadern nennen immer alle, nicht nur die eingegrenzten.
+als „oder". Ein Jahrgang blendet Trainer:innen aus, weil sie keinen haben. In den Teams stehen dann nur
+Abschnitte mit Treffern, auch sonst zugeklappte sind offen, und der Kopf nennt die Zahl der Treffer. Die
+Zahlen bei Kadern nennen immer alle, nicht nur die eingegrenzten.
 
 Mit „Teams" grenzt man das Brett auf eines oder mehrere geplante Teams ein, etwa nur auf die Mädchen- und
 Frauenteams. Die linke Spalte zeigt weiterhin alle, die in keinem geplanten Team der Option sind. Wer nur
@@ -111,16 +122,16 @@ wechselt oder die Seite neu lädt. Vergleichen und Übernehmen betreffen immer a
 
 ## Kader
 
-Jedes geplante Team kann bis zu 20 Kader haben. Sie stehen im Team nebeneinander, zuletzt die
-Spieler:innen ohne Kader. Eine Spieler:in kann in keinem, einem oder mehreren Kadern sein;
-Trainer:innen gehören zum Team, nicht zu einem Kader. Ein Team mit mindestens zwei Kadern trägt die
-Plakette „Pooltraining".
+Jedes geplante Team kann bis zu 20 Kader haben. Sie stehen im Team untereinander, zuletzt, falls
+es welche gibt, die Spieler:innen ohne Kader. Eine Spieler:in kann in keinem, einem oder mehreren Kadern sein;
+Trainer:innen gehören zum Team, nicht zu einem Kader. Bei einem Team mit mindestens zwei Kadern steht
+„Pooltraining" im Kopf.
 
 ## Neuzugänge, gesuchte Trainer:innen, Aufhörende
 
 „Nicht erfasste Spieler:in" und „Gesuchte Trainer:in" nehmen jemanden mit einer freien Bezeichnung in
 die Planung auf, bei Spieler:innen auf Wunsch mit Jahrgang. Sie lassen sich zuteilen wie alle anderen,
-tragen die Plakette „nicht erfasst" oder „vakant" und zählen mit. Hinter den drei Punkten ändert man
+tragen den Hinweis „nicht erfasst" oder „vakant" und zählen mit. Hinter den drei Punkten ändert man
 ihre Angaben oder entfernt sie aus der ganzen Planung.
 
 Bei jeder erfassten Person lässt sich „Hört auf" einschalten. Sie bleibt dann, wo sie zugeteilt ist,

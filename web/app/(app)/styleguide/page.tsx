@@ -4971,12 +4971,17 @@ export default async function Styleguide() {
             Das Brett der Kaderplanung (Epic #731): geplante Teams als Karten nebeneinander, links davon, wer in keinem
             Team ist. Neu, weil keine Liste und keine Tabelle mehrere Teams nebeneinander zum Umverteilen zeigt. Aus
             bestehenden Teilen gebaut - Fläche <code>elev-01</code>, <code>Checkbox</code>, <code>Lozenge</code>,{" "}
-            <code>Badge</code>, <code>OverflowMenu</code>, <code>AuswahlLeiste</code>.
+            <code>OverflowMenu</code>, <code>AuswahlLeiste</code>, am Telefon <code>AssistChip</code>.
           </p>
           <ul className="type-body-medium mb-5 flex max-w-2xl list-disc flex-col gap-2 pl-5 text-on-surface-mittel">
             <li>
               <strong>Ziehen ist nur die Abkürzung</strong> - alles geht auch über Kästchen oder «⋯» und den Dialog
-              «Zuteilen», also mit Tastatur und Telefon. Mit dem Finger fehlen die Griffe.
+              «Zuteilen», also mit Tastatur und Telefon.
+            </li>
+            <li>
+              <strong>Ruhe vor Vollständigkeit</strong> - eine Person ist eine Zeile mit Name und Jahrgang; Warnungen
+              und weitere Teams stehen als Text darunter, nicht als Plaketten. Kästchen, «⋯» und das Menü eines Kaders
+              erscheinen beim Überfahren und mit dem Tastaturfokus, mit dem Finger stehen sie immer da.
             </li>
             <li>
               <strong>Wo Gezogenes landen kann</strong>, zeigt eine gestrichelte Kontur in <code>primary</code>.
@@ -4986,8 +4991,9 @@ export default async function Styleguide() {
               <code>sm</code>, damit sie beim Ziehen immer da ist.
             </li>
             <li>
-              <strong>Kader stehen nebeneinander</strong>, zuletzt «Ohne Kader»; ab zwei Kadern trägt das Team
-              «Pooltraining».
+              <strong>Alle Teams sind gleich breit</strong> (272 px) und gleich aufgebaut: klebender Kopf, Trainer:innen
+              (zugeklappt), Kader untereinander, zuletzt «Ohne Kader». Jeder Abschnitt lässt sich zuklappen; mit Filter
+              stehen nur Abschnitte mit Treffern da.
             </li>
           </ul>
           <PlanungsbrettDemo />
