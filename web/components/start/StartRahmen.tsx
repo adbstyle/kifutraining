@@ -64,7 +64,7 @@ export function StartRahmen({
       {eigenesMain ? <div className="flex-1">{children}</div> : <main className="flex-1">{children}</main>}
       <footer className="border-t border-linie">
         <div className="type-body-small mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-4 px-4 py-6 text-on-surface-mittel sm:px-6">
-          <p>KiFu · Open Source unter CC BY-SA 4.0</p>
+          <p>KiFu · Open Source: Code unter AGPL-3.0, Übungen von KiFu unter CC BY-SA 4.0</p>
           <nav aria-label="Weiteres" className="flex flex-wrap gap-x-6 gap-y-2">
             <FussLink href="/versionen">Versionen</FussLink>
             <FussLink href="/cookies">Cookies</FussLink>
