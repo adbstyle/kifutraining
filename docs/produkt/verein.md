@@ -71,9 +71,9 @@ mit, und die Grenzen für eigene Übungen und Trainings fallen weg.
 
 Gründen kann nur ein Konto ohne Verein. Der Dialog „Verein gründen" verlangt den „Name des
 Vereins" — höchstens 60 Zeichen, später änderbar — und zwei Häkchen: „Ich bin berechtigt,
-für diesen Verein zu handeln." und „Ich stimme für den Verein der Vereinbarung zur
-Auftragsbearbeitung zu." Unter dem zweiten führt „Vereinbarung lesen" in einem neuen Tab zur Seite
-„Vereinbarung zur Auftragsbearbeitung"; der Dialog bleibt dabei offen. Erst mit beiden Häkchen ist
+für diesen Verein zu handeln." und „Ich stimme für den Verein den Nutzungsbedingungen und der
+Vereinbarung zur Auftragsbearbeitung zu." Unter dem zweiten öffnen „Nutzungsbedingungen lesen" und
+„Vereinbarung lesen" die beiden Texte in einem neuen Tab; festgehalten wird für den Verein die Fassung der Vereinbarung. Der Dialog bleibt dabei offen. Erst mit beiden Häkchen ist
 der Knopf frei. Darunter steht, dass man die erste Person der Vereinsverwaltung wird und solange
 keinem anderen Verein angehören kann. Ein leerer Name oder einer über 60 Zeichen wird am Feld
 abgewiesen.
@@ -462,7 +462,7 @@ sich das nicht. Ob die gründende Person für den Verein handeln darf, prüft ni
 wird diese Bestätigung nicht.
 
 Die Vereinbarung zur Auftragsbearbeitung ist ein Entwurf, den die Rechtsberatung noch nicht geprüft
-hat, mit Platzhaltern für Trägerschaft, Schutzmassnahmen und Testumgebung. Zugestimmt wird nur beim
+hat, mit Platzhaltern für Trägerschaft und Schutzmassnahmen. Zugestimmt wird nur beim
 Gründen: Vereine von vor Release 1.53.0 haben keine festgehaltene Zustimmung, und weder sie noch
 ein Verein nach einer neuen Fassung können über die Anwendung (erneut) zustimmen. Welche Person
 zugestimmt hat, zeigt die Anwendung nicht an, und frühere Fassungen der Vereinbarung lassen sich

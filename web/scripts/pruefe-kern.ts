@@ -5294,7 +5294,8 @@ pruefe("Verein gründen (#587 AK 1–5): Sätze des Dialogs und des Einstiegs, M
     feld: "Name des Vereins",
     info: "Höchstens 60 Zeichen. Den Namen kannst du später ändern.",
     haken1: "Ich bin berechtigt, für diesen Verein zu handeln.",
-    haken2: "Ich stimme für den Verein der Vereinbarung zur Auftragsbearbeitung zu.",
+    haken2: "Ich stimme für den Verein den Nutzungsbedingungen und der Vereinbarung zur Auftragsbearbeitung zu.",
+    lesenNutzung: "Nutzungsbedingungen lesen",
     lesen: "Vereinbarung lesen",
     erste: "Du wirst die erste Person der Vereinsverwaltung. Solange du dabei bist, kannst du keinem anderen Verein angehören.",
     knopf: "Verein gründen",
@@ -7324,12 +7325,12 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
 
 pruefe("Nutzungsbedingungen (ENTWURF): öffentlich lesbar, Fassung mit SQL-Zwilling, ohne Zustimmung nur Konto und Rechtsseiten", () => {
   const lies = (d: string) => readFileSync(join(web, d), "utf8");
-  const migration = lies("../supabase/migrations/20270102120000_nutzungsbedingungen.sql");
+  const migration = lies("../supabase/migrations/20270102150000_nutzung_community.sql");
   assert.ok(migration.includes(`as $$ select '${NUTZUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
   assert.match(lies("app/(start)/nutzungsbedingungen/page.tsx"), /fassung=\{NUTZUNG_FASSUNG\}/);
   assert.ok((FREIGEGEBEN as readonly string[]).includes(NUTZUNG_PFAD) && (SITEMAP_PFADE as readonly string[]).includes(NUTZUNG_PFAD));
   assert.ok(hatNutzungZugestimmt({ user_metadata: { nutzung_fassung: NUTZUNG_FASSUNG } }));
-  for (const user_metadata of [undefined, {}, { nutzung_fassung: "2020-01-alt" }]) assert.ok(!hatNutzungZugestimmt({ user_metadata }));
+  for (const user_metadata of [undefined, {}, { nutzung_fassung: "2027-01-entwurf" }]) assert.ok(!hatNutzungZugestimmt({ user_metadata }));
   for (const p of ["/uebungen", "/uebung/x/edit", "/trainings", "/training/neu", "/team/1", "/teams", "/verein", "/verein/planung", "/neu", "/oauth/consent"])
     assert.ok(brauchtZustimmung(p), `${p} erst nach der Zustimmung`);
   for (const p of ["/", "/konto", "/konto/daten", "/cookies", "/versionen", "/datenschutz", NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, "/passwort-neu", "/abholen/x", "/verein/verwaltung"])
@@ -7345,7 +7346,7 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.equal(VEREINBARUNG_PFAD, "/vereinbarung");
   assert.equal(VEREINBARUNG_TITEL, "Vereinbarung zur Auftragsbearbeitung");
   // Zwilling der Fassung: vereinbarung_fassung() in der Migration (check:kern-db vergleicht mit der laufenden DB).
-  const migration = readFileSync(join(web, "../supabase/migrations/20261226200000_vereinbarung_kaderplanung.sql"), "utf8");
+  const migration = readFileSync(join(web, "../supabase/migrations/20270102150000_nutzung_community.sql"), "utf8");
   assert.ok(migration.includes(`as $$ select '${VEREINBARUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
   // Seite: Gerüst mit Entwurfshinweis, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
   const seite = ohneKommentare(lies("app/(start)/vereinbarung/page.tsx"));
@@ -7358,7 +7359,7 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.match(ohneKommentare(lies("app/(start)/datenschutz/page.tsx")), /<TextLink href=\{VEREINBARUNG_PFAD\}>\{VEREINBARUNG_TITEL\}<\/TextLink>/);
   // AK 1, 2: Der Dialog verlinkt die Vereinbarung (neuer Tab, der Dialog bleibt) und schickt die geltende Fassung.
   const dialog = ohneKommentare(lies("components/verein/VereinGruenden.tsx"));
-  assert.match(dialog, /href=\{VEREINBARUNG_PFAD\}\s+target="_blank"/);
+  assert.match(dialog, /\{ href: NUTZUNG_PFAD, text: VEREIN_GRUENDEN_TEXT\.lesenNutzung \}[\s\S]*?\{ href: VEREINBARUNG_PFAD, text: VEREIN_GRUENDEN_TEXT\.lesen \}[\s\S]*?target="_blank"/);
   assert.match(dialog, /gruendeVereinAktion\(name, true, VEREINBARUNG_FASSUNG\)/);
   assert.match(lies("lib/kern/verein.ts"), /p_fassung: \(typeof e\.fassung === "string" \? e\.fassung : null\)/);
   // AK 3, 4: Lage der Verwaltung.

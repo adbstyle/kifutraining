@@ -26,6 +26,10 @@ export default function DatenschutzSeite() {
           <TextLink href={IMPRESSUM_PFAD}>Impressum</TextLink>). Fragen zum Datenschutz: <KontaktAdresse />
         </p>
         <p>
+          Diese Erklärung gilt für ki-fu.ch. Betreibt jemand anderes eine eigene Kopie von KiFu, ist diese Person
+          oder Organisation für die Daten dort verantwortlich.
+        </p>
+        <p>
           Für die Daten der Spieler:innen und für seine Kaderplanung ist der Verein verantwortlich, der sie in KiFu
           führt. KiFu bearbeitet diese Daten in seinem Auftrag: nur, damit der Verein und seine Teams KiFu nutzen können, und nie für
           eigene Zwecke. Das regelt die <TextLink href={VEREINBARUNG_PFAD}>{VEREINBARUNG_TITEL}</TextLink>, die

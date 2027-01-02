@@ -69,7 +69,7 @@ select id, name || '@vereinbarung.test', now() from ids where name in ('gruender
 insert into vereine (id, name) values (pg_temp.id('alt'), 'Alter Verein');
 insert into verein_verwaltung (verein_id, user_id) values (pg_temp.id('alt'), pg_temp.id('alt_verw'));
 
-select pg_temp.pruefe(vereinbarung_fassung() = '2026-12-entwurf', 'Zwilling VEREINBARUNG_FASSUNG (web/lib/rechtliches.ts)');
+select pg_temp.pruefe(vereinbarung_fassung() = '2027-01-entwurf', 'Zwilling VEREINBARUNG_FASSUNG (web/lib/rechtliches.ts)');
 
 -- ── Gründen (AK 2, PC 1) ────────────────────────────────────────────────────
 
@@ -77,7 +77,7 @@ select pg_temp.als(pg_temp.id('gruender'));
 select pg_temp.erwarte($$select verein_gruenden('FC Zustimmung', true, null)$$, 'ZUSTIMMUNG_FEHLT');
 select pg_temp.erwarte($$select verein_gruenden('FC Zustimmung', true, '2020-01-alt')$$, 'VEREINBARUNG_VERALTET');
 select pg_temp.erwarte($$select verein_gruenden('FC Zustimmung', true, '')$$, 'VEREINBARUNG_VERALTET');
-select pg_temp.erwarte($$select verein_gruenden('FC Zustimmung', false, '2026-12-entwurf')$$, 'BESTAETIGUNG_FEHLT');
+select pg_temp.erwarte($$select verein_gruenden('FC Zustimmung', false, '2027-01-entwurf')$$, 'BESTAETIGUNG_FEHLT');
 select pg_temp.zurueck();
 select pg_temp.pruefe(person_verein(pg_temp.id('gruender')) is null, 'ohne Zustimmung entsteht kein Verein');
 select pg_temp.pruefe(not exists (select 1 from verein_zustimmungen where user_id = pg_temp.id('gruender')), 'und keine Zustimmung');
@@ -86,10 +86,10 @@ select pg_temp.pruefe(not exists (select 1 from verein_zustimmungen where user_i
 select pg_temp.pruefe(to_regprocedure('verein_gruenden(text,boolean)') is null, 'alte Signatur entfernt');
 
 select pg_temp.als(pg_temp.id('gruender'));
-select (verein_gruenden('FC Zustimmung', true, '2026-12-entwurf') ->> 'id') as neu_id \gset
+select (verein_gruenden('FC Zustimmung', true, '2027-01-entwurf') ->> 'id') as neu_id \gset
 select pg_temp.zurueck();
 select pg_temp.pruefe(
-  (select count(*) = 1 and bool_and(user_id = pg_temp.id('gruender') and fassung = '2026-12-entwurf'
+  (select count(*) = 1 and bool_and(user_id = pg_temp.id('gruender') and fassung = '2027-01-entwurf'
                                     and zugestimmt_am = now())
      from verein_zustimmungen where verein_id = :'neu_id'::uuid),
   'Gründen hält Person, Fassung und Zeitpunkt fest');
@@ -102,8 +102,8 @@ insert into team_members (team_id, user_id) values (pg_temp.id('alt_team'), pg_t
 
 select pg_temp.als(pg_temp.id('gruender'));
 select pg_temp.pruefe(
-  (select v ->> 'geltend' = '2026-12-entwurf'
-      and v -> 'zustimmung' ->> 'fassung' = '2026-12-entwurf'
+  (select v ->> 'geltend' = '2027-01-entwurf'
+      and v -> 'zustimmung' ->> 'fassung' = '2027-01-entwurf'
       and (v -> 'zustimmung' ->> 'am') is not null
       and (select array_agg(k order by k) from jsonb_object_keys(v -> 'zustimmung') k) = array['am', 'fassung']
      from verein_vereinbarung(:'neu_id'::uuid) v),
@@ -112,7 +112,7 @@ select pg_temp.zurueck();
 
 select pg_temp.als(pg_temp.id('alt_verw'));
 select pg_temp.pruefe(
-  (select v ->> 'geltend' = '2026-12-entwurf' and v -> 'zustimmung' = 'null'::jsonb from verein_vereinbarung(pg_temp.id('alt')) v),
+  (select v ->> 'geltend' = '2027-01-entwurf' and v -> 'zustimmung' = 'null'::jsonb from verein_vereinbarung(pg_temp.id('alt')) v),
   'Verein ohne Zustimmung: zustimmung null');
 select pg_temp.erwarte(format('select verein_vereinbarung(%L)', :'neu_id'), 'VEREIN_NICHT_GEFUNDEN');
 select pg_temp.zurueck();
@@ -145,7 +145,7 @@ insert into verein_verwaltung (verein_id, user_id) values (:'neu_id'::uuid, pg_t
 delete from verein_verwaltung where verein_id = :'neu_id'::uuid and user_id = pg_temp.id('gruender');
 delete from auth.users where id = pg_temp.id('gruender');
 select pg_temp.pruefe(
-  (select count(*) = 1 and bool_and(user_id is null and fassung = '2026-12-entwurf')
+  (select count(*) = 1 and bool_and(user_id is null and fassung = '2027-01-entwurf')
      from verein_zustimmungen where verein_id = :'neu_id'::uuid),
   'Konto gelöscht: Fassung und Zeitpunkt bleiben, ohne Person');
 

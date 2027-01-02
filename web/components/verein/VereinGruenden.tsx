@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { Button, Checkbox, Dialog, SectionMessage, TextField } from "@/components/ui";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import { gruendeVereinAktion } from "@/lib/actions/verein";
-import { VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD } from "@/lib/rechtliches";
+import { NUTZUNG_PFAD, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD } from "@/lib/rechtliches";
 import { VEREIN_GRUENDEN_TEXT, vereinsNameProblem, zielWeg } from "@/lib/verein";
 
 /* «Verein gründen» auf dem Einstieg für Konten ohne Verein (Epic Vereine #575,
    Story #587 AK 1–4): ein Knopf mit Dialog. Der Dialog verlangt den Namen und
    zwei Bestätigungen — die Person darf für den Verein handeln, und sie stimmt
-   für den Verein der Vereinbarung zur Auftragsbearbeitung zu (#675 AK 1, 2;
+   für den Verein den Nutzungsbedingungen und der Vereinbarung zur Auftragsbearbeitung zu (#675 AK 1, 2;
    der Link öffnet sie in einem neuen Tab, der Dialog bleibt) —, bevor der
    Knopf frei wird. Die Datenebene prüft beides beim Ausführen selbst und hält
    die Zustimmung mit der Fassung fest (PC 1).
@@ -113,15 +113,23 @@ export function VereinGruenden() {
             <Checkbox
               label={VEREIN_GRUENDEN_TEXT.haken2}
               hinweis={
-                <a
-                  href={VEREINBARUNG_PFAD}
-                  target="_blank"
-                  rel="noopener"
-                  className="focus-ring rounded-klein text-primary underline decoration-1 underline-offset-[3px] hover:decoration-2"
-                >
-                  {VEREIN_GRUENDEN_TEXT.lesen}
-                  <span className="sr-only"> (öffnet in einem neuen Tab)</span>
-                </a>
+                <span className="flex flex-wrap gap-x-4 gap-y-1">
+                  {[
+                    { href: NUTZUNG_PFAD, text: VEREIN_GRUENDEN_TEXT.lesenNutzung },
+                    { href: VEREINBARUNG_PFAD, text: VEREIN_GRUENDEN_TEXT.lesen },
+                  ].map(({ href, text }) => (
+                    <a
+                      key={href}
+                      href={href}
+                      target="_blank"
+                      rel="noopener"
+                      className="focus-ring rounded-klein text-primary underline decoration-1 underline-offset-[3px] hover:decoration-2"
+                    >
+                      {text}
+                      <span className="sr-only"> (öffnet in einem neuen Tab)</span>
+                    </a>
+                  ))}
+                </span>
               }
               checked={zugestimmt}
               onChange={(e) => setZugestimmt(e.target.checked)}

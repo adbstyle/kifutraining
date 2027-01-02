@@ -22,16 +22,16 @@ create temp table ids (name text primary key, id uuid not null default gen_rando
 insert into ids (name) values ('neu'), ('alt'), ('bestand');
 grant select on ids to authenticated;
 
-select pg_temp.pruefe(nutzung_fassung() = '2027-01-entwurf', 'Zwilling NUTZUNG_FASSUNG (web/lib/rechtliches.ts)');
+select pg_temp.pruefe(nutzung_fassung() = '2027-01-entwurf-2', 'Zwilling NUTZUNG_FASSUNG (web/lib/rechtliches.ts)');
 
 insert into auth.users (id, email, raw_user_meta_data)
 select id, 'nutzung-' || name || '@test.local',
        case name when 'neu' then jsonb_build_object('nutzung_fassung', nutzung_fassung())
-                 when 'alt' then '{"nutzung_fassung":"2020-01-alt"}'::jsonb end
+                 when 'alt' then '{"nutzung_fassung":"2027-01-entwurf"}'::jsonb end
   from ids;
 select pg_temp.pruefe(
   (select array_agg(i.name) from nutzung_zustimmungen n join ids i on i.id = n.user_id) = array['neu'],
-  'nur die geltende Fassung zählt');
+  'nur die geltende Fassung zählt, nicht die vorherige');
 
 update auth.users set raw_user_meta_data = coalesce(raw_user_meta_data, '{}') || jsonb_build_object('nutzung_fassung', nutzung_fassung())
  where id = (select id from ids where name = 'bestand');

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { KontaktAdresse, Platzhalter, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
 import { BENACHRICHTIGUNG_TAGE } from "@/lib/benachrichtigung";
-import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, TRAEGERSCHAFT, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
+import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, NUTZUNG_PFAD, NUTZUNG_TITEL, TRAEGERSCHAFT, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
 
 /* Vereinbarung zur Auftragsbearbeitung (#675 AK 1, 3). ENTWURF wie Impressum
    und Datenschutz (Entscheid 5): aus dem Ist-Zustand (docs/produkt/,
@@ -130,9 +130,8 @@ export default function VereinbarungSeite() {
           </li>
         </ul>
         <p>
-          Für Tests übernimmt der Betrieb eine Kopie der Daten in eine getrennte Testumgebung{" "}
-          <Platzhalter>[Ort und Umfang ergänzen]</Platzhalter>. Kommt ein Dienst dazu, steht er in einer neuen
-          Fassung dieser Vereinbarung.
+          Kommt ein Dienst dazu, steht er in einer neuen Fassung dieser Vereinbarung. Tests laufen in einer
+          getrennten Testumgebung mit erfundenen Daten.
         </p>
       </RechtsAbschnitt>
 
@@ -143,6 +142,14 @@ export default function VereinbarungSeite() {
           eine Option übernommen ist. Löscht sie den Verein, löscht KiFu alle seine Teams und Spieler:innen samt Links
           und Abos, die Kaderplanung und den Nachweis dieser Zustimmung. Benachrichtigungen am privaten Link bewahrt KiFu{" "}
           {BENACHRICHTIGUNG_TAGE} Tage auf.
+        </p>
+      </RechtsAbschnitt>
+
+      <RechtsAbschnitt titel="Haftung">
+        <p>
+          Die Haftung richtet sich nach Ziffer 4 der{" "}
+          <TextLink href={NUTZUNG_PFAD}>{NUTZUNG_TITEL}</TextLink>. Jede Seite steht für die Pflichten ein, die sie
+          nach dem Datenschutzgesetz selbst treffen.
         </p>
       </RechtsAbschnitt>
 
