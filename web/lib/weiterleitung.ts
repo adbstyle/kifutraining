@@ -44,10 +44,13 @@ export function istNurMitKonto(pfad: string): boolean {
 /** Was ein Konto erst nach der Zustimmung zu den Nutzungsbedingungen öffnet:
  *  alles, womit man arbeitet, und das Verbinden eines KI-Assistenten. Frei
  *  bleiben das Konto (dort lässt es sich löschen), die Rechtsseiten, «Cookies»
- *  und «Versionen»; private Links und Kalender-Abos hängen an keinem Konto. */
+ *  und «Versionen»; private Links und Kalender-Abos hängen an keinem Konto.
+ *  Frei ist auch die Verwaltung des Vereins: Die letzte Verwaltung muss sie
+ *  zuerst weitergeben oder den Verein löschen, bevor sie ihr Konto löscht. */
 const NUR_MIT_ZUSTIMMUNG_PRAEFIXE = [...NUR_MIT_KONTO_PRAEFIXE, "/neu", "/team", "/teams", "/verein", "/oauth/consent"];
 
 export function brauchtZustimmung(pfad: string): boolean {
+  if (pfad === "/verein/verwaltung") return false;
   return NUR_MIT_ZUSTIMMUNG_PRAEFIXE.some((p) => pfad === p || pfad.startsWith(p + "/"));
 }
 

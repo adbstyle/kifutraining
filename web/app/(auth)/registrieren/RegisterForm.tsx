@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { MailCheck, UserPlus } from "lucide-react";
 import { TextField, PasswordField, Button } from "@/components/ui";
 import { NutzungHaken } from "@/components/konto/NutzungHaken";
 import { register, type AuthState } from "@/lib/actions/auth";
+import { NUTZUNG_TEXT } from "@/lib/rechtliches";
 
 const initial: AuthState = { status: "idle" };
 
@@ -21,6 +22,10 @@ function SubmitButton() {
 
 export function RegisterForm() {
   const [state, formAction] = useActionState(register, initial);
+  // React leert das Formular nach jeder Aktion, auch die Passwörter. Der Haken
+  // bleibt darum im Zustand, und fehlt er, wird gar nicht erst abgeschickt.
+  const [haken, setHaken] = useState(false);
+  const [hakenFehlt, setHakenFehlt] = useState(false);
 
   if (state.status === "confirm") {
     return (
@@ -38,7 +43,15 @@ export function RegisterForm() {
 
   const isError = state.status === "error" && state.feld !== "nutzung";
   return (
-    <form noValidate action={formAction} className="flex flex-col gap-5">
+    <form
+      noValidate
+      action={formAction}
+      onSubmit={(e) => {
+        setHakenFehlt(!haken);
+        if (!haken) e.preventDefault();
+      }}
+      className="flex flex-col gap-5"
+    >
       <TextField
         label="E-Mail-Adresse"
         name="email"
@@ -65,7 +78,14 @@ export function RegisterForm() {
         minLength={8}
         error={isError}
       />
-      <NutzungHaken fehler={state.feld === "nutzung" ? state.message : undefined} />
+      <NutzungHaken
+        gesetzt={haken}
+        onGesetzt={(v) => {
+          setHaken(v);
+          if (v) setHakenFehlt(false);
+        }}
+        fehler={hakenFehlt ? NUTZUNG_TEXT.fehlt : state.feld === "nutzung" ? state.message : undefined}
+      />
       <SubmitButton />
     </form>
   );

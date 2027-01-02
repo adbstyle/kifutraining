@@ -53,3 +53,12 @@ revoke all on function nutzung_zustimmung_festhalten() from public, anon, authen
 create trigger nutzung_zustimmung_festhalten
   after insert or update of raw_user_meta_data on auth.users
   for each row execute function nutzung_zustimmung_festhalten();
+
+-- Wer schon zugestimmt hat, bevor der Trigger bzw. `nutzung_fassung()` hier
+-- stand: Der Web-Build läuft parallel zur Migration und kann schneller sein,
+-- und die Anwendung fragt nach der Zustimmung nicht noch einmal. JEDE spätere
+-- Fassung trägt darum am Ende ihrer Migration ebenso nach.
+insert into nutzung_zustimmungen (user_id, fassung)
+select id, nutzung_fassung() from auth.users
+ where raw_user_meta_data ->> 'nutzung_fassung' = nutzung_fassung()
+on conflict do nothing;

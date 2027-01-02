@@ -7329,9 +7329,9 @@ pruefe("Nutzungsbedingungen (ENTWURF): öffentlich lesbar, Fassung mit SQL-Zwill
   assert.ok((FREIGEGEBEN as readonly string[]).includes(NUTZUNG_PFAD) && (SITEMAP_PFADE as readonly string[]).includes(NUTZUNG_PFAD));
   assert.ok(hatNutzungZugestimmt({ user_metadata: { nutzung_fassung: NUTZUNG_FASSUNG } }));
   for (const user_metadata of [undefined, {}, { nutzung_fassung: "2020-01-alt" }]) assert.ok(!hatNutzungZugestimmt({ user_metadata }));
-  for (const p of ["/uebungen", "/uebung/x/edit", "/trainings", "/training/neu", "/team/1", "/teams", "/verein", "/neu", "/oauth/consent"])
+  for (const p of ["/uebungen", "/uebung/x/edit", "/trainings", "/training/neu", "/team/1", "/teams", "/verein", "/verein/planung", "/neu", "/oauth/consent"])
     assert.ok(brauchtZustimmung(p), `${p} erst nach der Zustimmung`);
-  for (const p of ["/", "/konto", "/konto/daten", "/cookies", "/versionen", "/datenschutz", NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, "/passwort-neu", "/abholen/x"])
+  for (const p of ["/", "/konto", "/konto/daten", "/cookies", "/versionen", "/datenschutz", NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, "/passwort-neu", "/abholen/x", "/verein/verwaltung"])
     assert.ok(!brauchtZustimmung(p), `${p} bleibt frei`);
   assert.equal(zustimmungAdresse("/team/1", "?termin=2"), "/nutzungsbedingungen/zustimmen?redirect=%2Fteam%2F1%3Ftermin%3D2");
   // Der KI-Zugang prüft vor jedem Werkzeug.

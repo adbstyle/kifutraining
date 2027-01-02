@@ -5,14 +5,18 @@ import { NUTZUNG_FASSUNG, NUTZUNG_PFAD, NUTZUNG_TEXT } from "@/lib/rechtliches";
 
 /* Die ausdrückliche Zustimmung zu den Nutzungsbedingungen, beim Registrieren
    und auf der Seite zum Zustimmen gleich. Nie vorausgewählt; der Wert ist die
-   Fassung, die auf dieser Seite gilt. */
-export function NutzungHaken({ fehler }: { fehler?: string }) {
+   Fassung, die auf dieser Seite gilt. `gesetzt` und `onGesetzt` gibt an, wer
+   den Haken über eine Abweisung hinweg behalten muss: als Vorgabe, denn React
+   setzt das Formular nach jeder Aktion darauf zurück. */
+export function NutzungHaken({ fehler, gesetzt, onGesetzt }: { fehler?: string; gesetzt?: boolean; onGesetzt?: (v: boolean) => void }) {
   return (
     <div>
       <Checkbox
         name="nutzung"
         value={NUTZUNG_FASSUNG}
         required
+        defaultChecked={gesetzt}
+        onChange={onGesetzt && ((e) => onGesetzt(e.target.checked))}
         aria-invalid={!!fehler}
         aria-describedby={fehler ? "nutzung-fehler" : undefined}
         label={NUTZUNG_TEXT.haken}
