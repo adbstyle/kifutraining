@@ -9,6 +9,9 @@
 -- bleiben. Vereinbarung: Festgehaltene Zustimmungen bleiben, die Verwaltung
 -- sieht den Hinweis auf die neue Fassung. Zwischen Migration und neuem Bundle
 -- meldet «Verein gründen» kurz VEREINBARUNG_VERALTET.
+--
+-- Beide Fassungen wechseln immer zusammen: Ein Verein stimmt beim Gründen
+-- beiden Texten zu, festgehalten wird nur die Fassung der Vereinbarung.
 
 set lock_timeout = '5s';
 

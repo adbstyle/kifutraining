@@ -20,7 +20,9 @@ export const NUTZUNG_ZUSTIMMEN_PFAD = "/nutzungsbedingungen/zustimmen";
 
 /** Die geltende Fassung. Zwilling: `nutzung_fassung()` (Migration
  *  nutzung_community). Eine neue Fassung ändert beide Stellen in einem Zug;
- *  danach stimmen alle Konten erneut zu. Tippfehler sind keine neue Fassung. */
+ *  danach stimmen alle Konten erneut zu. Tippfehler sind keine neue Fassung.
+ *  Sie hebt immer auch VEREINBARUNG_FASSUNG an: Beim Gründen hält die
+ *  Datenebene nur diese fest, und sie belegt so auch die Nutzungsbedingungen. */
 export const NUTZUNG_FASSUNG = "2027-01-entwurf-2";
 
 /** Wo die Zustimmung in den Angaben des Kontos steht (`user_metadata`); ein
