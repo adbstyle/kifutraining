@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AuswahlFilter, AuswahlLeiste, Badge, Button, ChoiceChip, ChoiceChipGroup, FilterKnopf, FilterSuche, Leerzustand, Radio } from "@/components/ui";
+import { AssistChip, AuswahlFilter, AuswahlLeiste, Button, ChoiceChip, ChoiceChipGroup, FilterKnopf, FilterSuche, Leerzustand, Radio } from "@/components/ui";
 import { useSnackbar } from "@/components/layout/SnackbarKontext";
 import {
   aendereBesetzungAktion,
@@ -29,6 +29,7 @@ import {
   PLAN_STATUS,
   personenZahl,
   trifft,
+  zurueckstellen,
   zuteilen,
   type Auswahl,
   type Ort,
@@ -43,7 +44,7 @@ import {
 } from "@/lib/planung";
 import { bereinigeSuche } from "@/lib/verein-spielerliste";
 import { NameDialog, PlatzhalterDialog, Rueckfrage, TeamDialog } from "./Dialoge";
-import { Ablage, Personenliste, TeamKarte, ortSchluessel, type Sicht, type TeamAktionen } from "./TeamKarte";
+import { Abschnitt, Ablage, TeamKarte, ortSchluessel, type Sicht, type TeamAktionen } from "./TeamKarte";
 import type { ZeilenAktionen } from "./PersonZeile";
 import { ZuteilenDialog } from "./ZuteilenDialog";
 import { ausstehend, istOhneAntwort, sicher, sobaldErreichbar, usePlanungAktion } from "./usePlanungAktion";
@@ -89,6 +90,8 @@ function HeutigerStand({ option }: { option: string }) {
 export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Planung; option: string; vereinId: string; jahr: number }) {
   const router = useRouter();
   const melde = useSnackbar();
+  // Eine eigene Stelle: Sonst ersetzte die nächste Zuteilung eine Fehlermeldung.
+  const meldeZuteilung = useSnackbar();
   const darf = planung.rolle !== "ansicht";
   const vomServer = useMemo(() => planung.details.find((d) => d.id === option)?.teams ?? [], [planung, option]);
   const [teams, setTeams] = useState(vomServer);
@@ -141,7 +144,11 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
       clearTimeout(uhr.current);
       kette.current = kette.current.then(async () => {
         const r = await sicher(aktion);
-        if (!r.ok) melde(r.error);
+        if (!r.ok) {
+          // «… verschoben» stimmt nicht mehr und stünde vor dem Fehler.
+          meldeZuteilung(null);
+          melde(r.error);
+        }
         if (istOhneAntwort(r)) await sobaldErreichbar();
         laufend.current -= 1;
         clearTimeout(uhr.current);
@@ -150,15 +157,17 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
       });
       ausstehend.kette = kette.current;
     },
-    [melde, router],
+    [melde, meldeZuteilung, router],
   );
 
+  /** Meldet, ob sich etwas geändert hat. */
   const besetze = useCallback(
     (neu: PlanTeam[]) => {
       const a = aenderungZwischen(jetzt.current, neu);
-      if (!a) return;
+      if (!a) return false;
       uebernimm(neu);
       sende(() => aendereBesetzungAktion(option, a));
+      return true;
     },
     [option, sende, uebernimm],
   );
@@ -245,16 +254,42 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
     [darf],
   );
 
-  const fuehreZu = useCallback(
-    (liste: Auswahl[], ziel: Ort, art: Zuteilart) => {
-      besetze(zuteilen(jetzt.current, liste, ziel, art, rang));
+  // Jede Änderung der Besetzung lässt sich gleich wieder zurücknehmen. Es gilt
+  // der Stand der betroffenen Personen von vorher, nicht das ganze Brett: Was
+  // seither geschah, auch bei anderen, bleibt.
+  const besetzeMitMeldung = useCallback(
+    (neu: PlanTeam[], liste: Auswahl[], was: string) => {
+      const vorher = jetzt.current;
+      if (besetze(neu)) {
+        const ks = [...new Set(liste.map((a) => a.k))];
+        const wer = ks.length === 1 ? (personen.get(ks[0])?.name ?? personenZahl(1)) : personenZahl(ks.length);
+        meldeZuteilung(`${wer} ${was}.`, {
+          label: "Rückgängig",
+          onAction: () => {
+            // Inzwischen steht vielleicht ein anderes Brett da (Option gewechselt
+            // und zurück): Es holt den Stand, sobald er gespeichert ist.
+            if (besetze(zurueckstellen(jetzt.current, vorher, ks, rang)) && !offenesBrett.current) ausstehend.kette?.then(() => router.refresh());
+          },
+        });
+      }
       setAuswahl(new Map());
     },
-    [besetze, rang],
+    [besetze, meldeZuteilung, personen, rang, router],
+  );
+  const fuehreZu = useCallback(
+    (liste: Auswahl[], ziel: Ort, art: Zuteilart) => {
+      const team = jetzt.current.find((t) => t.id === ziel.team);
+      const kader = team?.kader.find((k) => k.id === ziel.kader);
+      const wohin = `${team?.name}${kader && liste.some((a) => a.art === "spieler") ? `, Kader ${kader.name}` : ""}`;
+      const was = !liste.some((a) => a.von) ? "zugeteilt" : art === "verschieben" ? "verschoben" : "zusätzlich zugeteilt";
+      // Am Brett wäre davon sonst nichts zu sehen.
+      const verborgen = !eingegrenzteTeams(jetzt.current, teamWahl).some((t) => t.id === ziel.team);
+      besetzeMitMeldung(zuteilen(jetzt.current, liste, ziel, art, rang), liste, `${was}: ${wohin}${verborgen ? " (ausgeblendet)" : ""}`);
+    },
+    [besetzeMitMeldung, rang, teamWahl],
   );
   function nimmHeraus(liste: Auswahl[]) {
-    besetze(herausnehmen(jetzt.current, liste, rang));
-    setAuswahl(new Map());
+    besetzeMitMeldung(herausnehmen(jetzt.current, liste, rang), liste, "herausgenommen");
   }
   const setzePlatz = useCallback(
     (id: string, platz: number) => {
@@ -325,14 +360,14 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
     trainer: filter.art !== "spieler" && filter.jahrgaenge.length === 0,
     zeigt: (k) => trefferMenge.has(k),
     aktionen: zeilen,
-    auch: (k, teamId, kaderId) => {
+    naeheres: (k, teamId, kaderId) => {
+      const kader = kaderId ? (teams.find((t) => t.id === teamId)?.kader ?? []).filter((x) => x.id !== kaderId && x.personen.includes(k)) : [];
+      return [kader.length > 0 && `auch im Kader ${kader.map((x) => x.name).join(", ")}`, personen.get(k)?.email].filter(Boolean).join(" · ");
+    },
+    auch: (k, teamId) => {
       const teile: string[] = [];
       const weitere = (teamsVon.get(k) ?? []).filter((t) => t.id !== teamId);
       if (weitere.length > 0) teile.push(`auch in ${weitere.map((t) => t.name).join(", ")}`);
-      if (kaderId) {
-        const kader = teams.find((t) => t.id === teamId)!.kader.filter((x) => x.id !== kaderId && x.personen.includes(k));
-        if (kader.length > 0) teile.push(`auch im Kader ${kader.map((x) => x.name).join(", ")}`);
-      }
       const heute = (personen.get(k)?.heute ?? []).flatMap((id) => nichtGeplant.get(id)?.name ?? []);
       if (heute.length > 0) teile.push(`heute in ${heute.join(", ")}`);
       return teile.join(" · ");
@@ -342,6 +377,18 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
   const einePerson = offen?.art === "zuteilen" && offen.einzeln ? (personen.get(offen.auswahl[0].k) ?? null) : null;
   const zu = () => setOffen(null);
   const gewaehlte = [...auswahl.values()];
+
+  // Wer mehrfach am Brett steht, hebt sich beim Überfahren überall hervor.
+  // Direkt am Element statt über den Zustand: Sonst zeichnete jede Bewegung
+  // der Maus alle Karten neu.
+  const brett = useRef<HTMLDivElement>(null);
+  const hebeHervor = (k: string | undefined) => {
+    brett.current?.querySelectorAll("[data-gleich]").forEach((e) => e.removeAttribute("data-gleich"));
+    if (!k || zug.current) return;
+    const gleiche = brett.current?.querySelectorAll(`[data-person="${CSS.escape(k)}"]`) ?? [];
+    if (gleiche.length > 1) gleiche.forEach((e) => e.setAttribute("data-gleich", ""));
+  };
+  const springeZu = (wahl: string) => brett.current?.querySelector(wahl)?.scrollIntoView({ inline: "start", block: "nearest", behavior: "smooth" });
 
   return (
     <>
@@ -419,37 +466,52 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
         )}
       </div>
 
+      {/* Am Telefon steht ein Team je Bildschirm da. */}
+      {gezeigte.length > 0 && (
+        <nav aria-label="Zu einem Team springen" className="mt-3 flex gap-2 overflow-x-auto p-0.5 sm:hidden">
+          <AssistChip className="shrink-0" onClick={() => springeZu("[data-frei]")}>
+            Ohne Team <span className="tabular-nums text-on-surface-mittel">{frei.length}</span>
+          </AssistChip>
+          {gezeigte.map((t) => (
+            <AssistChip key={t.id} className="shrink-0" onClick={() => springeZu(`[data-team="${CSS.escape(t.id)}"]`)}>
+              {t.name} <span className="tabular-nums text-on-surface-mittel">{t.personen.filter((k) => personen.get(k)?.art === "spieler").length}</span>
+            </AssistChip>
+          ))}
+        </nav>
+      )}
+
       <div
+        ref={brett}
         role="region"
         aria-label="Geplante Teams"
         tabIndex={0}
-        className="focus-ring mt-3 flex h-[calc(100dvh-3rem)] items-start gap-3 overflow-auto lg:h-dvh"
+        data-wahl={auswahl.size > 0 || undefined}
+        onPointerOver={(e) => e.pointerType === "mouse" && hebeHervor((e.target as Element).closest<HTMLElement>("[data-person]")?.dataset.person)}
+        onPointerLeave={() => hebeHervor(undefined)}
+        className="group/brett focus-ring mt-3 flex h-[calc(100dvh-3rem)] items-start gap-3 overflow-auto max-sm:snap-x max-sm:snap-mandatory lg:h-dvh"
       >
         <Ablage
           role="group"
           aria-label="In keinem geplanten Team"
+          data-frei=""
           nimmt={() => zug.current?.art === "personen"}
           onAblegen={() => {
             const z = zug.current;
             zug.current = null;
             if (z?.art === "personen") nimmHeraus(z.auswahl);
           }}
-          className="flex h-full w-[300px] shrink-0 flex-col gap-2 overflow-y-auto rounded-flaeche bg-elev-01 p-3 sm:sticky sm:left-0 sm:top-0 sm:z-10 sm:shadow-dp-08"
+          className="flex h-full w-[calc(100%-1.5rem)] shrink-0 snap-start flex-col gap-2 overflow-y-auto rounded-flaeche bg-elev-01 px-2 py-3 sm:w-[272px] sm:sticky sm:left-0 sm:top-0 sm:z-10 sm:shadow-dp-08"
         >
-          <h3 className="type-title-medium text-on-surface">In keinem geplanten Team</h3>
+          <h3 className="type-title-medium px-2 text-on-surface">In keinem geplanten Team</h3>
           {(["spieler", "trainer"] as const).map((a) => {
             if (!sicht[a]) return null;
             const liste = frei.filter((p) => p.art === a);
             const titel = a === "spieler" ? "Spieler:innen" : "Trainer:innen";
             return (
               <section key={a}>
-                <div className="flex min-h-9 items-center gap-2">
-                  <h4 className="type-title-small text-on-surface">{titel}</h4>
-                  <Badge>{liste.length}</Badge>
-                </div>
-                <Personenliste schluessel={liste.map((p) => p.k)} team={null} kader={null} sicht={sicht} wahl={wahlJeTeam.get(null) ?? ""} leer="Alle sind zugeteilt." label={`${titel} in keinem geplanten Team`} />
+                <Abschnitt titel={titel} schluessel={liste.map((p) => p.k)} team={null} kader={null} sicht={sicht} wahl={wahlJeTeam.get(null) ?? ""} leer="Alle sind zugeteilt." label={`${titel} in keinem geplanten Team`} />
                 {darf && (
-                  <Button variant="text" onClick={() => setOffen({ art: "platzhalter", personArt: a })}>
+                  <Button variant="text" className="ml-[18px]" onClick={() => setOffen({ art: "platzhalter", personArt: a })}>
                     {a === "spieler" ? "Nicht erfasste Spieler:in" : "Gesuchte Trainer:in"}
                   </Button>
                 )}
@@ -461,7 +523,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
           <TeamKarte key={t.id} team={t} platz={i} anzahl={gezeigte.length} sicht={sicht} wahl={wahlJeTeam.get(t.id) ?? ""} aktionen={teamAktionen} />
         ))}
         {darf ? (
-          <div className="w-[300px] shrink-0">
+          <div className="w-[300px] shrink-0 snap-end">
             {teams.length === 0 ? (
               <Leerzustand
                 titel="Noch kein geplantes Team"
@@ -483,7 +545,7 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
             )}
           </div>
         ) : (
-          teams.length === 0 && <p className="p-3 text-on-surface-mittel">Diese Option hat noch keine Teams.</p>
+          teams.length === 0 && <p className="shrink-0 snap-end p-3 text-on-surface-mittel">Diese Option hat noch keine Teams.</p>
         )}
       </div>
 
@@ -500,20 +562,19 @@ export function PlanungBoard({ planung, option, vereinId, jahr }: { planung: Pla
         <ZuteilenDialog
           auswahl={offen.auswahl}
           person={einePerson}
+          hinweise={einePerson ? sicht.naeheres(einePerson.k, offen.auswahl[0].von?.team ?? null, offen.auswahl[0].von?.kader ?? null) : undefined}
           teams={teams}
           onClose={zu}
           onZuteilen={(ziel, art) => {
             fuehreZu(offen.auswahl, ziel, art);
             zu();
-            // Am Brett wäre davon sonst nichts zu sehen.
-            if (!gezeigte.some((t) => t.id === ziel.team)) melde(`In ${teams.find((t) => t.id === ziel.team)?.name} zugeteilt. Das Team ist ausgeblendet.`);
           }}
           onHerausnehmen={() => {
             nimmHeraus(offen.auswahl);
             zu();
           }}
           onAusKader={() => {
-            besetze(ausKaderNehmen(jetzt.current, offen.auswahl, rang));
+            besetzeMitMeldung(ausKaderNehmen(jetzt.current, offen.auswahl, rang), offen.auswahl, "aus dem Kader genommen");
             zu();
           }}
           onHoertAuf={(an) => {

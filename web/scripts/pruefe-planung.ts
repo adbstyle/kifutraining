@@ -33,6 +33,7 @@ import {
   schonUebernommen,
   trifft,
   vergleiche,
+  zurueckstellen,
   zuteilen,
   type Hindernis,
   type PlanPerson,
@@ -93,6 +94,24 @@ pruefe("Mehrere aufs Mal, auch aus keinem Team; Herausnehmen leert Team und Kade
   assert.deepEqual(kurz(neu), { A: "s:1,s:2,s:3,t:1,s:9 rot=s:1 blau=s:1,s:2", B: " gelb=" });
   assert.equal(kurz(herausnehmen(stand(), [s("s:1", "A", "A-rot")], rang)).A, "s:2,t:1 rot= blau=s:2");
   assert.equal(aenderungZwischen(stand(), zuteilen(stand(), [s("s:9", null)], { team: "weg", kader: null }, "dazu", rang)), null, "ein verschwundenes Ziel ändert nichts");
+});
+pruefe("Rückgängig stellt nur die genannten Personen zurück, samt Kadern", () => {
+  const alt = stand();
+  const neu = zuteilen(alt, [s("s:1", "A", "A-rot")], { team: "B", kader: "B-gelb" }, "verschieben", rang);
+  assert.deepEqual(kurz(zurueckstellen(neu, alt, ["s:1"], rang)), kurz(alt));
+  // Was seither geschah, bleibt: s:3 ist inzwischen auch in A.
+  const spaeter = zuteilen(neu, [s("s:3", "B")], { team: "A", kader: null }, "dazu", rang);
+  assert.deepEqual(kurz(zurueckstellen(spaeter, alt, ["s:1"], rang)), { A: "s:1,s:2,s:3,t:1 rot=s:1 blau=s:1,s:2", B: "s:3 gelb=" });
+  assert.deepEqual(kurz(zurueckstellen([neu[1]], alt, ["s:1"], rang)), { B: "s:3 gelb=" }, "ein weggefallenes Team bleibt weg");
+  // Team C und Kader «neu» gab es vorher noch nicht: s:1 bleibt dort.
+  const dazu: PlanTeam[] = [
+    { ...neu[0], personen: [...neu[0].personen, "s:1"], kader: [...neu[0].kader, { ...neu[0].kader[0], id: "A-neu", name: "neu", personen: ["s:1"] }] },
+    neu[1],
+    { ...neu[1], id: "C", name: "C", personen: ["s:1"], kader: [] },
+  ];
+  const danach = zurueckstellen(dazu, alt, ["s:1"], rang);
+  assert.deepEqual(danach[2].personen, ["s:1"], "ein neues Team bleibt unberührt");
+  assert.deepEqual(danach[0].kader.find((k) => k.id === "A-neu")?.personen, ["s:1"], "ein neuer Kader bleibt unberührt");
 });
 pruefe("An die Datenebene geht nur der Unterschied", () => {
   const alt = stand();

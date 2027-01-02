@@ -239,6 +239,30 @@ export function ausKaderNehmen(teams: PlanTeam[], auswahl: Auswahl[], rang: Map<
   return zurueck(teams, b, rang);
 }
 
+/** «Rückgängig»: Die genannten Personen stehen wieder, wo sie in `vorher`
+ *  standen. Alles andere bleibt: Teams und Kader, die erst danach dazukamen,
+ *  rührt es nicht an, weggefallene lässt es aus. */
+export function zurueckstellen(teams: PlanTeam[], vorher: PlanTeam[], ks: string[], rang: Map<string, number>): PlanTeam[] {
+  const b = alsBesetzung(teams);
+  const v = alsBesetzung(vorher);
+  for (const [id, t] of b) {
+    const damals = v.get(id);
+    if (!damals) continue;
+    for (const k of ks) {
+      if (!damals.personen.has(k)) {
+        ausTeam(t, k);
+        continue;
+      }
+      t.personen.add(k);
+      t.kader.forEach((s, kader) => {
+        const war = damals.kader.get(kader);
+        if (war) void (war.has(k) ? s.add(k) : s.delete(k));
+      });
+    }
+  }
+  return zurueck(teams, b, rang);
+}
+
 /** Die Auswahl ohne Einträge, die am Brett nicht mehr stehen: Person, Team oder
  *  Kader ist weg, die Person steht dort nicht mehr, oder der Filter blendet sie
  *  aus. Sonst träfe die nächste Sammelaktion Unsichtbares. Bleibt alles gültig,
@@ -303,7 +327,7 @@ export function jahrgangPasst(p: PlanPerson, team: PlanTeam): boolean {
 
 /** Wonach der Filter «Status» eingrenzt; die Reihenfolge ist die der Auswahl.
  *  «vakant» ist die gesuchte Trainer:in, «nicht erfasst» die Spieler:in ohne
- *  Eintrag im Verein: dieselben Wörter trägt die Plakette an der Person. */
+ *  Eintrag im Verein: dieselben Wörter trägt die Zeile der Person. */
 export const PLAN_STATUS = { hoert_auf: "Hört auf", vakant: "Vakant", nicht_erfasst: "Nicht erfasst" } as const;
 export type PlanStatus = keyof typeof PLAN_STATUS;
 
@@ -313,7 +337,7 @@ export function hatStatus(p: PlanPerson, s: PlanStatus): boolean {
   return p.platzhalter && p.art === (s === "vakant" ? "trainer" : "spieler");
 }
 
-/** Das Wort an der Plakette eines freien Eintrags. */
+/** Das Wort unter dem Namen eines freien Eintrags. */
 export const platzhalterText = (art: PersonArt) => PLAN_STATUS[art === "spieler" ? "nicht_erfasst" : "vakant"].toLowerCase();
 
 export type PlanFilter = { suche: string; art: PersonArt | null; jahrgaenge: number[]; status: PlanStatus[] };
