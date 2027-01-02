@@ -81,7 +81,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
   // Die Fassung kommt aus dem Formular: Wer eine ältere Seite offen hatte,
   // liest zuerst die neue.
   if (formData.get("nutzung") !== NUTZUNG_FASSUNG) {
-    return { status: "error", feld: "nutzung", message: NUTZUNG_TEXT.fehlt, email };
+    return { status: "error", feld: "nutzung", message: formData.has("nutzung") ? NUTZUNG_TEXT.veraltet : NUTZUNG_TEXT.fehlt, email };
   }
 
   const origin = await oeffentlicherOrigin();
@@ -109,7 +109,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
  *  hat (siehe `brauchtZustimmung`). Danach weiter zum gewünschten Ziel. */
 export async function nutzungZustimmen(_prev: AuthState, formData: FormData): Promise<AuthState> {
   if (formData.get("nutzung") !== NUTZUNG_FASSUNG) {
-    return { status: "error", feld: "nutzung", message: NUTZUNG_TEXT.fehlt };
+    return { status: "error", feld: "nutzung", message: formData.has("nutzung") ? NUTZUNG_TEXT.veraltet : NUTZUNG_TEXT.fehlt };
   }
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ data: { [NUTZUNG_FELD]: NUTZUNG_FASSUNG } });

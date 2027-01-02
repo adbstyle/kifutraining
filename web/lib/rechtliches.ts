@@ -37,6 +37,7 @@ export const NUTZUNG_TEXT = {
   haken: "Ich stimme den Nutzungsbedingungen zu",
   lesen: "Nutzungsbedingungen lesen",
   fehlt: "Bitte stimme den Nutzungsbedingungen zu.",
+  veraltet: "Die Nutzungsbedingungen haben sich geändert. Bitte lade die Seite neu.",
   ki: (url: string) =>
     `Dieses Konto hat den geltenden Nutzungsbedingungen noch nicht zugestimmt. Das kann nur die Person selbst in KiFu tun: ${url}. Danach funktioniert der Zugang wieder, ohne neu zu verbinden.`,
 } as const;

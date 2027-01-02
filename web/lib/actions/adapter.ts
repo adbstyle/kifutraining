@@ -7,6 +7,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { hatNutzungZugestimmt } from "@/lib/rechtliches";
 import { revalidiereTraining } from "@/lib/revalidate";
 import type { TrainingActionResult } from "@/lib/actions/trainings";
 import { NICHT_GEFUNDEN, type KernErgebnis, type KernFehler } from "@/lib/kern/ergebnis";
@@ -16,12 +17,12 @@ export const NICHT_ANGEMELDET = "Nicht angemeldet.";
 
 /** Der Cookie-Client samt angemeldetem Nutzer, oder `null` ohne Anmeldung —
  *  der Anfang jeder Action, die den Kern aufruft. */
-export async function angemeldet(): Promise<{ supabase: SupabaseClient; userId: string } | null> {
+export async function angemeldet(): Promise<{ supabase: SupabaseClient; userId: string; zugestimmt: boolean } | null> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  return user ? { supabase, userId: user.id } : null;
+  return user ? { supabase, userId: user.id, zugestimmt: hatNutzungZugestimmt(user) } : null;
 }
 
 /** Die Meldung, wie die Oberfläche sie zeigt. Ein fremdes öffentliches

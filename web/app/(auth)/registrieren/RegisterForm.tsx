@@ -47,8 +47,12 @@ export function RegisterForm() {
       noValidate
       action={formAction}
       onSubmit={(e) => {
-        setHakenFehlt(!haken);
-        if (!haken) e.preventDefault();
+        // Das Feld selbst, nicht der Zustand: Der Haken kann gesetzt sein,
+        // bevor das JavaScript geladen ist.
+        const gesetzt = new FormData(e.currentTarget).has("nutzung");
+        setHaken(gesetzt);
+        setHakenFehlt(!gesetzt);
+        if (!gesetzt) e.preventDefault();
       }}
       className="flex flex-col gap-5"
     >

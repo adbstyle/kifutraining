@@ -5545,7 +5545,8 @@ pruefe("Verein und Konto löschen (#587): ein Weg je RPC, Bestätigung mit dem B
   assert.match(konto, /variant="danger" disabled=\{!passt \|\| pending\}/);
   // Verein löschen: Redirect und Flash in der Action, Teil der Gefahrenzone, nicht am Team-Ort.
   const aktionen = lies("lib/actions/verein.ts");
-  assert.match(aktionen, /export async function loescheVereinAktion[\s\S]*?raeumeVerwaisteBilder\(eigeneBildPfade\(r\.wert\.bilder\)\);\s*redirect\(`\/teams\?verein_weg=/);
+  assert.match(aktionen, /export async function loescheVereinAktion[\s\S]*?raeumeVerwaisteBilder\(eigeneBildPfade\(r\.wert\.bilder\)\);\s*redirect\(`\$\{nachDerVerwaltung\(a\)\}\?verein_weg=/);
+  assert.match(aktionen, /nachDerVerwaltung = [^;]*a\.zugestimmt \? "\/teams" : "\/konto\/daten"/);
   assert.ok(!/router\.(push|replace)\(/.test(loeschen), "die Weiterleitung steht in der Action");
   assert.match(lies("components/verein/VereinVerwaltung.tsx"), /<Gefahrenzone beschreibung=\{VEREIN_LOESCHEN_TEXT\.beschreibung\}>[\s\S]*?<VereinLoeschen\b/);
   assert.match(lies("app/(app)/teams/page.tsx"), /sp\.verein_weg && <Flash message=\{vereinGeloeschtText\(/);

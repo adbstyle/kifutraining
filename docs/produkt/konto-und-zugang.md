@@ -48,7 +48,7 @@ Zustimmen kann nur die Person selbst in der Anwendung.
 Wer nicht einverstanden ist, kann sich abmelden oder unter „Daten und Konto" das Konto löschen; für
 die letzte Vereinsverwaltung gelten dabei die üblichen Regeln (siehe [Konto löschen](#konto-löschen)).
 Darum bleibt auch die Verwaltung des Vereins ohne Zustimmung offen: Dort gibt sie die Aufgabe weiter
-oder löscht den Verein. Frei bleiben ausserdem „Cookies", „Versionen" und die Rechtstexte. Private Links und Kalender-Abos laufen
+oder löscht den Verein und kommt danach zu „Daten und Konto". Frei bleiben ausserdem „Cookies", „Versionen" und die Rechtstexte. Private Links und Kalender-Abos laufen
 weiter: Spieler:innen und Eltern stimmen nichts zu.
 
 Der Reiter „Daten und Konto" zeigt, wann man der geltenden Fassung zugestimmt hat. Gilt eine neue
