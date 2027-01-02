@@ -1,11 +1,7 @@
--- Sync-Baustein nach dem Restore (sync-staging.yml): Testkonto und Testdaten
--- für Tests auf Staging.
+-- Baustein von seed-staging.yml: Testkonto und Testdaten für Tests auf Staging.
 --
--- Der Sync spiegelt `auth.users` aus Prod und löscht damit jedes Staging-
--- Testkonto, ebenso reset-staging (danach fährt man ohnehin den Sync). Dieser
--- Baustein legt das Testkonto (psql-Variable `email`, auf Staging
--- `claude@tester.ch`) neu an und gibt ihm erfundene
--- Testdaten:
+-- Legt das Testkonto (psql-Variable `email`, auf Staging `claude@tester.ch`)
+-- an, falls es fehlt, und gibt ihm erfundene Testdaten:
 -- - einen Verein, das Konto in der Vereinsverwaltung,
 -- - drei Teams: «Claude Testteam F» und «Claude Testteam E» mit dem Konto
 --   als Trainer:in, «Claude Testteam D» nur verwaltet (das Konto ist dort
@@ -19,7 +15,7 @@
 -- - Termine in F in den nächsten Wochen: drei Trainings und ein Spiel; in E
 --   zwei Trainings, in D eines.
 --
--- Läuft in einer eigenen Transaktion NACH dem Restore, mit
+-- Läuft in einer eigenen Transaktion NACH dem Seed der Manual-Übungen, mit
 -- `session_replication_role = origin`: alle Trigger (Grenzen, Eindeutigkeit,
 -- erste Variante) greifen. Verein, Team und Spieler:innen entstehen über
 -- dieselben RPCs wie in der Anwendung, unter den Claims des Kontos

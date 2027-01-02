@@ -11,7 +11,7 @@ on:
   # Manuell auslösbar, z. B. um ein frisches Staging-Projekt initial zu befüllen.
   workflow_dispatch:
 
-# Dieselbe Gruppe wie reset-staging.yml und sync-staging.yml: Läufe auf der
+# Dieselbe Gruppe wie reset-staging.yml und seed-staging.yml: Läufe auf der
 # Staging-DB warten aufeinander, statt sich zu überschneiden. GitHub hält je
 # Gruppe einen laufenden und einen wartenden Lauf; ein neu wartender ersetzt
 # einen älteren wartenden.
@@ -46,5 +46,5 @@ jobs:
       - name: Migrationen nach Staging anwenden
         run: supabase db push
 
-  # Daten kommen NICHT über diesen Workflow: Staging wird per manuellem
-  # Prod-Spiegel befüllt (sync-staging.yml, workflow_dispatch).
+  # Daten kommen NICHT über diesen Workflow: Staging wird manuell mit
+  # erfundenen Daten befüllt (seed-staging.yml, workflow_dispatch).

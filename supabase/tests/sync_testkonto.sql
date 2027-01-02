@@ -1,4 +1,4 @@
--- Sync-Baustein supabase/sync/testkonto.sql (sync-staging.yml):
+-- Baustein supabase/sync/testkonto.sql (seed-staging.yml):
 -- (a) Ohne Passwort und ohne Konto geschieht nichts.
 -- (b) Mit Passwort entstehen Konto, Verein mit Verwaltung, drei Teams (F und
 --     E mit dem Konto als Trainer:in, D nur verwaltet), Spieler:innen (Lena
