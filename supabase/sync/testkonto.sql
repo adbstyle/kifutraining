@@ -1,11 +1,7 @@
--- Sync-Baustein nach dem Restore (sync-staging.yml): Testkonto und Testdaten
--- für Tests auf Staging.
+-- Baustein von seed-staging.yml: Testkonto und Testdaten für Tests auf Staging.
 --
--- Der Sync spiegelt `auth.users` aus Prod und löscht damit jedes Staging-
--- Testkonto, ebenso reset-staging (danach fährt man ohnehin den Sync). Dieser
--- Baustein legt das Testkonto (psql-Variable `email`, auf Staging
--- `claude@tester.ch`) neu an und gibt ihm erfundene
--- Testdaten:
+-- Legt das Testkonto (psql-Variable `email`, auf Staging `claude@tester.ch`)
+-- an, falls es fehlt, und gibt ihm erfundene Testdaten:
 -- - einen Verein, das Konto in der Vereinsverwaltung,
 -- - drei Teams: «Claude Testteam F» und «Claude Testteam E» mit dem Konto
 --   als Trainer:in, «Claude Testteam D» nur verwaltet (das Konto ist dort
@@ -19,7 +15,7 @@
 -- - Termine in F in den nächsten Wochen: drei Trainings und ein Spiel; in E
 --   zwei Trainings, in D eines.
 --
--- Läuft in einer eigenen Transaktion NACH dem Restore, mit
+-- Läuft in einer eigenen Transaktion NACH dem Seed der Manual-Übungen, mit
 -- `session_replication_role = origin`: alle Trigger (Grenzen, Eindeutigkeit,
 -- erste Variante) greifen. Verein, Team und Spieler:innen entstehen über
 -- dieselben RPCs wie in der Anwendung, unter den Claims des Kontos
@@ -29,7 +25,7 @@
 -- `passwort` (GitHub-Secret
 -- STAGING_TESTKONTO_PASSWORT). Das Passwort steht nie im Repo; ist es leer und
 -- fehlt das Konto, geschieht nichts (Warnung). Besteht das Konto schon,
--- braucht es kein Passwort und behält seines.
+-- bekommt es das Passwort aus dem Secret; ohne Secret behält es seines.
 --
 -- Wiederholbar: Steht das Konto schon in einem Verein, legt der Baustein
 -- keine Testdaten an. Übungen kommen aus der Manual-Bibliothek (öffentliche
@@ -52,6 +48,10 @@ declare
 begin
   select id into v_uid from auth.users where email = v_email;
   if v_uid is not null then
+    if coalesce(v_pw, '') <> '' then
+      update auth.users set encrypted_password = extensions.crypt(v_pw, extensions.gen_salt('bf', 10)), updated_at = now()
+       where id = v_uid;
+    end if;
     raise warning 'testkonto: Konto % besteht schon', v_email;
     return;
   end if;
@@ -69,7 +69,8 @@ begin
   values (
     '00000000-0000-0000-0000-000000000000', v_uid, 'authenticated', 'authenticated', v_email,
     extensions.crypt(v_pw, extensions.gen_salt('bf', 10)), now(),
-    '{"provider":"email","providers":["email"]}', '{"email_verified":true}', now(), now(),
+    '{"provider":"email","providers":["email"]}',
+    jsonb_build_object('email_verified', true, 'nutzung_fassung', public.nutzung_fassung()), now(), now(),
     '', '', '', '', '', '', '', '', false, false);
   insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
   values (v_uid::text, v_uid,

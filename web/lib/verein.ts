@@ -88,7 +88,7 @@ export const VEREIN_MELDUNG = {
    *  Oberfläche den Knopf schon sperrt. */
   BESTAETIGUNG_FEHLT: "Bestätige zuerst, dass du für den Verein handeln darfst.",
   /** … und die Zustimmung zur Vereinbarung zur Auftragsbearbeitung (#675 AK 2). */
-  ZUSTIMMUNG_FEHLT: "Stimme zuerst für den Verein der Vereinbarung zur Auftragsbearbeitung zu.",
+  ZUSTIMMUNG_FEHLT: "Stimme zuerst für den Verein den Nutzungsbedingungen und der Vereinbarung zur Auftragsbearbeitung zu.",
   /** Seit dem Öffnen des Dialogs gilt eine neue Fassung der Vereinbarung
    *  (`vereinbarung_fassung()`): Zugestimmt wird nur der geltenden. */
   VEREINBARUNG_VERALTET:
@@ -143,7 +143,8 @@ export const VEREIN_GRUENDEN_TEXT = {
   feld: "Name des Vereins",
   info: `Höchstens ${VEREIN_NAME_MAX} Zeichen. Den Namen kannst du später ändern.`,
   haken1: "Ich bin berechtigt, für diesen Verein zu handeln.",
-  haken2: "Ich stimme für den Verein der Vereinbarung zur Auftragsbearbeitung zu.",
+  haken2: "Ich stimme für den Verein den Nutzungsbedingungen und der Vereinbarung zur Auftragsbearbeitung zu.",
+  lesenNutzung: "Nutzungsbedingungen lesen",
   lesen: "Vereinbarung lesen",
   erste: "Du wirst die erste Person der Vereinsverwaltung. Solange du dabei bist, kannst du keinem anderen Verein angehören.",
   knopf: "Verein gründen",

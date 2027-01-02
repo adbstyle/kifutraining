@@ -1,6 +1,6 @@
 # Verein
 
-Stand 2026-12-30 (Release 1.59.0). Wie ein Verein in der Anwendung entsteht, wer ihn führt und was er mit seinen
+Stand 2027-01-02 (Release 1.60.0). Wie ein Verein in der Anwendung entsteht, wer ihn führt und was er mit seinen
 Teams, Trainer:innen und Spieler:innen tun kann. Was ein Team im Alltag plant, steht im
 [Team-Bereich](team-bereich.md).
 
@@ -71,9 +71,9 @@ mit, und die Grenzen für eigene Übungen und Trainings fallen weg.
 
 Gründen kann nur ein Konto ohne Verein. Der Dialog „Verein gründen" verlangt den „Name des
 Vereins" — höchstens 60 Zeichen, später änderbar — und zwei Häkchen: „Ich bin berechtigt,
-für diesen Verein zu handeln." und „Ich stimme für den Verein der Vereinbarung zur
-Auftragsbearbeitung zu." Unter dem zweiten führt „Vereinbarung lesen" in einem neuen Tab zur Seite
-„Vereinbarung zur Auftragsbearbeitung"; der Dialog bleibt dabei offen. Erst mit beiden Häkchen ist
+für diesen Verein zu handeln." und „Ich stimme für den Verein den Nutzungsbedingungen und der
+Vereinbarung zur Auftragsbearbeitung zu." Unter dem zweiten öffnen „Nutzungsbedingungen lesen" und
+„Vereinbarung lesen" die beiden Texte in einem neuen Tab; festgehalten wird für den Verein die Fassung der Vereinbarung. Der Dialog bleibt dabei offen. Erst mit beiden Häkchen ist
 der Knopf frei. Darunter steht, dass man die erste Person der Vereinsverwaltung wird und solange
 keinem anderen Verein angehören kann. Ein leerer Name oder einer über 60 Zeichen wird am Feld
 abgewiesen.
@@ -85,10 +85,8 @@ Vereinbarung zur Auftragsbearbeitung. Lade die Seite neu, lies sie und stimme ih
 festgehaltene Zustimmung verschwindet mit dem Verein; löscht die Person, die zugestimmt hat, ihr
 Konto, bleiben Fassung und Zeitpunkt beim Verein, ohne die Person.
 
-Die Vereinbarung ist wie Impressum und Datenschutzerklärung ein Entwurf: Ihre Seite trägt oben
-„Entwurf – rechtlich noch nicht geprüft.", nennt Stand und Fassung, und Angaben in eckigen
-Klammern sind Platzhalter, etwa für die Schutzmassnahmen; farbig hinterlegt sind sie alle, auch
-die Trägerschaft von KiFu, die noch gegründet wird. Die Seite ist ohne Anmeldung
+Die Seite der Vereinbarung nennt oben Stand und Fassung, darunter die Schutzmassnahmen; als
+Betreiberin steht dort die „Trägerschaft in Gründung". Die Seite ist ohne Anmeldung
 erreichbar; Suchmaschinen nehmen sie nicht auf.
 
 Nach dem Gründen steht man im Bereich „Verein" eines Vereins ohne Teams und ohne Spieler:innen.
@@ -461,8 +459,7 @@ die Vereinsliste mit Namen, Jahrgang und Teams aller Spieler:innen des Vereins; 
 sich das nicht. Ob die gründende Person für den Verein handeln darf, prüft niemand, und gespeichert
 wird diese Bestätigung nicht.
 
-Die Vereinbarung zur Auftragsbearbeitung ist ein Entwurf, den die Rechtsberatung noch nicht geprüft
-hat, mit Platzhaltern für Trägerschaft, Schutzmassnahmen und Testumgebung. Zugestimmt wird nur beim
+Die Vereinbarung zur Auftragsbearbeitung ist rechtlich noch nicht geprüft. Zugestimmt wird nur beim
 Gründen: Vereine von vor Release 1.53.0 haben keine festgehaltene Zustimmung, und weder sie noch
 ein Verein nach einer neuen Fassung können über die Anwendung (erneut) zustimmen. Welche Person
 zugestimmt hat, zeigt die Anwendung nicht an, und frühere Fassungen der Vereinbarung lassen sich

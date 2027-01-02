@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { KontaktAdresse, Platzhalter, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
+import { KontaktAdresse, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
 import { BENACHRICHTIGUNG_TAGE } from "@/lib/benachrichtigung";
 import { AUFBEWAHRUNG_MONATE } from "@/lib/feedback/regeln";
-import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, TRAEGERSCHAFT, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
+import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, NUTZUNG_PFAD, TRAEGERSCHAFT, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
 
-/* Datenschutzerklärung (#672 AK 3–7). ENTWURF aus dem Ist-Zustand
+/* Datenschutzerklärung (#672 AK 3–7). Aus dem Ist-Zustand
    (docs/produkt/, Seite «Cookies», lib/browser-speicher.ts): welche Daten,
    wozu, wie lange; die Spielerdaten und die Kaderplanung (Epic #731) im
    Auftrag der Vereine; wo die Daten
@@ -22,8 +22,12 @@ export default function DatenschutzSeite() {
     <RechtsSeite titel="Datenschutzerklärung">
       <RechtsAbschnitt titel="Wer verantwortlich ist">
         <p>
-          KiFu wird von der <Platzhalter>{TRAEGERSCHAFT}</Platzhalter> betrieben (siehe{" "}
+          KiFu wird von der {TRAEGERSCHAFT} betrieben (siehe{" "}
           <TextLink href={IMPRESSUM_PFAD}>Impressum</TextLink>). Fragen zum Datenschutz: <KontaktAdresse />
+        </p>
+        <p>
+          Diese Erklärung gilt für ki-fu.ch. Betreibt jemand anderes eine eigene Kopie von KiFu, ist diese Person
+          oder Organisation für die Daten dort verantwortlich.
         </p>
         <p>
           Für die Daten der Spieler:innen und für seine Kaderplanung ist der Verein verantwortlich, der sie in KiFu
@@ -44,8 +48,9 @@ export default function DatenschutzSeite() {
           </li>
           <li>
             was man in KiFu anlegt: Übungen, Trainings, Bilder, Teams, Termine, Zuteilungen, Kalender-Abos und
-            Zugänge für KI-Assistenten.
+            Zugänge für KI-Assistenten,
           </li>
+          <li>die Zustimmung zu den <TextLink href={NUTZUNG_PFAD}>Nutzungsbedingungen</TextLink>: wann und welcher Fassung.</li>
         </ul>
         <p>
           Wozu: damit KiFu funktioniert — anmelden, planen, im Team und im Verein zusammenarbeiten. Wie lange: bis
@@ -133,6 +138,10 @@ export default function DatenschutzSeite() {
         </p>
         <ul>
           <li>
+            <strong>E-Mails zur Anmeldung:</strong> Sie verschickt Resend. Der Dienst speichert deine E-Mail-Adresse
+            und den Inhalt dieser E-Mails in den USA.
+          </li>
+          <li>
             <strong>Fragen und Feedback:</strong> Das Gespräch führt ein KI-Modell von Anthropic in den USA.
           </li>
           <li>
@@ -149,9 +158,7 @@ export default function DatenschutzSeite() {
           </li>
         </ul>
         <p>
-          E-Mails zur Anmeldung verschickt ein E-Mail-Dienst <Platzhalter>[Anbieter und Ort ergänzen]</Platzhalter>.
-          Für Tests übernimmt der Betrieb eine Kopie der Daten in eine getrennte Testumgebung{" "}
-          <Platzhalter>[Ort und Umfang ergänzen]</Platzhalter>.
+          Tests laufen in einer getrennten Testumgebung mit erfundenen Daten.
         </p>
       </RechtsAbschnitt>
 
@@ -159,8 +166,7 @@ export default function DatenschutzSeite() {
         <p>
           Du kannst Auskunft über deine Daten verlangen, sie berichtigen oder löschen lassen und eine Kopie
           verlangen. Dafür brauchst du kein Konto: Schreib an <KontaktAdresse />. Damit wir keine Daten an die
-          falsche Person geben, fragen wir nach, wer du bist{" "}
-          <Platzhalter>[Vorgehen zum Ausweisen ergänzen]</Platzhalter>.
+          falsche Person geben, fragen wir nach, wer du bist.
         </p>
         <p>
           Betrifft die Anfrage die Daten einer Spieler:in oder die Kaderplanung eines Vereins,

@@ -1,6 +1,6 @@
 # Team-Bereich
 
-Stand 2026-12-30 (Release 1.59.0). Was Trainerteams heute mit der Anwendung tun können.
+Stand 2027-01-02 (Release 1.60.0). Was Trainerteams heute mit der Anwendung tun können.
 
 ## Teams
 
@@ -1336,8 +1336,7 @@ Wer den Link öffnet, braucht weder Konto noch Anmeldung. Die Seite ist fürs Te
 ohne Seitenleiste aus; unten am Bildschirmrand klebt nur eine schmale Leiste mit „Fragen und
 Feedback" (siehe [Navigation](navigation.md#fragen-und-feedback)). Erst ganz am Ende der Seite,
 unter dieser Leiste, stehen die Links „Impressum" und „Datenschutz"; sie stehen ebenso auf der
-Seite „Infos" und auf der Abholseite, nicht aber im Ausdruck. Beide Seiten sind Entwürfe und
-tragen oben „Entwurf – rechtlich noch nicht geprüft." Der Kopf der Seite hinter dem Link lautet „Termine für"
+Seite „Infos" und auf der Abholseite, nicht aber im Ausdruck. Der Kopf der Seite hinter dem Link lautet „Termine für"
 mit dem Namen der Spieler:in; gleich dahinter stehen das ⓘ „Infos und Erklärungen", das
 Kalender-Zeichen und die Glocke der Benachrichtigungen, darunter ihre Teams alphabetisch als
 Plaketten. Erklärungen stehen im Kopf keine: Wie man meldet, die Infos zum Team und wer die
@@ -2204,8 +2203,7 @@ nie alle auf einmal. Welche Angaben gespeichert sind, sagt nur die Abholseite; d
 Link nennt, wer sie sieht und wer verantwortlich ist, die Ansicht „Benachrichtigungen" nur, wie
 lange diese bleiben und dass das Gerät sich das Gesehene merkt, und der Dialog vor dem Einschalten
 der Mitteilungen, was KiFu dafür speichert. Die Datenschutzerklärung hinter dem Link „Datenschutz"
-am Seitenende ist ein Entwurf, den die Rechtsberatung noch nicht geprüft hat, mit Platzhaltern
-etwa für die Trägerschaft.
+am Seitenende beschreibt, welche Daten KiFu bearbeitet, wozu und wie lange.
 
 Die Eingrenzung auf Trainings oder Spiele merkt sich die Seite nicht: Neu geöffnet oder neu geladen
 zeigt sie wieder alle Termine. Sie grenzt nur die Liste ein, nicht das Kalender-Abo, und nur nach

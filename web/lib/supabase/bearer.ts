@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { hatNutzungZugestimmt } from "@/lib/rechtliches";
 import { env } from "@/lib/env";
 
 /**
@@ -33,6 +34,8 @@ export type VerifizierterZugang = {
   clientId: string;
   /** Ablauf des Tokens, Sekunden seit Epoche (für `AuthInfo.expiresAt`). */
   expiresAt: number;
+  /** Hat das Konto den geltenden Nutzungsbedingungen zugestimmt? */
+  zugestimmt: boolean;
 };
 
 /** Die Claims eines JWT lesen, OHNE die Signatur zu prüfen — das tut
@@ -80,5 +83,5 @@ export async function verifiziereZugang(token: string): Promise<VerifizierterZug
   if (error || !user) return null;
 
   const exp = typeof claims?.exp === "number" ? claims.exp : 0;
-  return { userId: user.id, clientId, expiresAt: exp };
+  return { userId: user.id, clientId, expiresAt: exp, zugestimmt: hatNutzungZugestimmt(user) };
 }

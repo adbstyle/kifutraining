@@ -1,6 +1,6 @@
 # Navigation
 
-Stand 2026-11-28 (Release 1.56.0). Wie man sich in der Anwendung bewegt und wie sie sich bedienen lässt.
+Stand 2027-01-02 (Release 1.60.0). Wie man sich in der Anwendung bewegt und wie sie sich bedienen lässt.
 
 ## Die Startadresse
 
@@ -100,8 +100,8 @@ die Startseite, Impressum, Datenschutz, die Vereinbarung zur Auftragsbearbeitung
 der Startseite. Oben steht eine Kopfzeile, die beim Scrollen stehen bleibt: die Marke, die zur
 Startseite führt, ab mittlerer Breite die Sprünge „Funktionen" und „KI-Assistent" zu den
 Abschnitten der Startseite, dazu „Anmelden" und, ausser auf einem Telefon, „Kostenlos
-registrieren". Unten steht eine Fusszeile mit „Versionen", „Cookies", „Impressum", „Datenschutz"
-und „GitHub", das ausserhalb von KiFu öffnet. Die Seiten der Anwendung behalten darin ihre
+registrieren". Unten steht eine Fusszeile mit „Versionen", „Cookies", „Impressum", „Datenschutz",
+„Nutzungsbedingungen" und „GitHub", das ausserhalb von KiFu öffnet. Die Seiten der Anwendung behalten darin ihre
 Brotkrumen, deren Zeile klebt aber nicht, weil oben schon die Kopfzeile des Rahmens steht; den
 Knopf zum Verkleinern der Leiste gibt es nicht. Übungen und Trainings gibt es ohne Konto nicht
 (siehe [Konto und Zugang](konto-und-zugang.md#ohne-konto)).
@@ -439,8 +439,8 @@ geteilten Seiten; sie gilt für Übung und Training gemeinsam. Die Teilung gibt 
 Hochformat oder einem Telefon steht alles untereinander, und die Breite lässt sich dort nicht
 ziehen.
 
-Impressum und Datenschutzerklärung sind ein sichtbar als Entwurf markierter Text, rechtlich noch
-nicht geprüft; Trägerschaft und Postadresse stehen dort als Platzhalter. Die Seite
+Impressum und Datenschutzerklärung sind rechtlich noch nicht geprüft; Name und Postadresse der
+Trägerschaft folgen mit ihrer Gründung. Die Seite
 „Cookies" beschreibt nur, was im Browser liegt, und die Besucherstatistik. Diese lässt sich nicht
 abwählen, und eine Seite, die über einen ungültigen Link nicht gefunden wird (etwa ein
 Training, das es nicht gibt), zählt sie unter dem eingegebenen Pfad. Eine eigene Einstellung, um Cookies abzuschalten, gibt

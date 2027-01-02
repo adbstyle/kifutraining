@@ -5,6 +5,7 @@ import { oeffentlicherOriginAus } from "@/lib/origin";
 import { registriereWerkzeuge } from "@/lib/mcp/server";
 import { MCP_PFAD } from "@/lib/mcp/pfad";
 import { KEIN_ABO, aboAbweisung } from "@/lib/mcp/abo";
+import { KI_EINGABE_GRENZE, groessenAbweisung } from "@/lib/mcp/grenzen";
 import type { ZugangExtra } from "@/lib/mcp/werkzeug";
 import { APP_VERSION } from "@/lib/version";
 
@@ -31,14 +32,17 @@ export const maxDuration = 60;
 const mcp = createMcpHandler((server) => registriereWerkzeuge(server), {
   serverInfo: { name: "ki-fu", version: APP_VERSION },
   ...KEIN_ABO,
+  ...KI_EINGABE_GRENZE,
 });
-const mcpOhneAbo = async (req: Request) => (await aboAbweisung(req)) ?? mcp(req);
+// Erst die Grösse: Auch die Abo-Abweisung liest den Inhalt.
+const mcpMitGrenzen = async (req: Request) =>
+  (await groessenAbweisung(req)) ?? (await aboAbweisung(req)) ?? mcp(req);
 
 async function pruefeToken(token: string | undefined, origin: string): Promise<AuthInfo | undefined> {
   if (!token) return undefined;
   const zugang = await verifiziereZugang(token);
   if (!zugang) return undefined;
-  const extra: ZugangExtra = { userId: zugang.userId, origin };
+  const extra: ZugangExtra = { userId: zugang.userId, origin, zugestimmt: zugang.zugestimmt };
   return {
     token,
     clientId: zugang.clientId,
@@ -54,7 +58,7 @@ async function pruefeToken(token: string | undefined, origin: string): Promise<A
 // Werkzeuge. mcp-handler hängt den Pfad an den Origin an.
 function handler(req: Request): Promise<Response> {
   const origin = oeffentlicherOriginAus(req);
-  return withMcpAuth(mcpOhneAbo, (_req, token) => pruefeToken(token, origin), {
+  return withMcpAuth(mcpMitGrenzen, (_req, token) => pruefeToken(token, origin), {
     required: true,
     resourceMetadataPath: `/.well-known/oauth-protected-resource${MCP_PFAD}`,
     resourceUrl: origin,

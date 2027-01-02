@@ -177,7 +177,7 @@ import {
 } from "@/lib/farben";
 import { Seitenrahmen } from "@/components/layout/Seitenrahmen";
 import { RechtlicheLinks, RechtsLink } from "@/components/layout/RechtlicheLinks";
-import { Platzhalter, RechtsAbschnitt, TextLink } from "@/components/start/RechtsSeite";
+import { RechtsAbschnitt, TextLink } from "@/components/start/RechtsSeite";
 import { KaderLozenge } from "@/components/team/KaderLozenge";
 import { SchnupperLozenge } from "@/components/spieler/SchnupperLozenge";
 import { VERZEICHNIS_COOKIE, leseVerzeichnis } from "@/lib/verzeichnis";
@@ -2758,7 +2758,7 @@ export default async function Styleguide() {
           <p className="type-body-medium mb-5 max-w-2xl text-on-surface-mittel">
             Die Darstellung (<code>appearance</code>) trägt Atlassians Namen und
             Bedeutung: <code>neutral</code> sagt, woher etwas stammt oder in
-            welchem Zwischenstand es liegt (Kifu-Manual, Entwurf, Altersstufe,
+            welchem Zwischenstand es liegt (KiFu, Entwurf, Altersstufe,
             ausgefallen), <code>information</code>, was nach aussen gilt
             (Community), <code>discovery</code> etwas Zusätzliches
             (mehrere Varianten, «Neu» an der Version), <code>warning</code> eine Lücke, die jemand
@@ -4186,13 +4186,9 @@ export default async function Styleguide() {
               Links derselben Reihe auf (<code>RechtsLink</code>), etwa «Cookies».
             </li>
             <li>
-              <strong>Rechtsseite</strong> (<code>RechtsSeite</code>, <code>RechtsAbschnitt</code>) - Titel, Stand
-              und Entwurfshinweis als Warning-<code>SectionMessage</code>, dann Abschnitte als Fliesstext in einer
+              <strong>Rechtsseite</strong> (<code>RechtsSeite</code>, <code>RechtsAbschnitt</code>) - Titel und
+              Stand, dann Abschnitte als Fliesstext in einer
               lesbaren Spalte; Verweise im Text als <code>TextLink</code>.
-            </li>
-            <li>
-              <strong>Platzhalter</strong> (<code>Platzhalter</code>) - eine noch fehlende Angabe im Fliesstext,
-              in eckigen Klammern auf der Warning-Fläche. Nur für Entwürfe: Auf Produktion steht keiner mehr.
             </li>
             <li>
               <strong>Startseiten-Palette</strong> (<code>.start-palette</code> in <code>globals.css</code>, am
@@ -4238,7 +4234,7 @@ export default async function Styleguide() {
             <RechtlicheLinks davor={<RechtsLink href="/cookies">Cookies</RechtsLink>} />
             <RechtsAbschnitt titel="Wer KiFu betreibt">
               <p>
-                <Platzhalter>[Trägerschaft in Gründung]</Platzhalter>, erreichbar über die{" "}
+                Trägerschaft in Gründung, erreichbar über die{" "}
                 <TextLink href="/datenschutz">Datenschutzerklärung</TextLink>.
               </p>
             </RechtsAbschnitt>

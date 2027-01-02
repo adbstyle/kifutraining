@@ -91,6 +91,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { KernFehler } from "../lib/kern/ergebnis";
 import { createMcpHandler } from "mcp-handler";
 import { ABO_ABGEWIESEN, KEIN_ABO, aboAbweisung } from "../lib/mcp/abo";
+import { KI_ANFRAGE_BYTES_MAX, KI_EINGABE_GRENZE, groessenAbweisung } from "../lib/mcp/grenzen";
 
 let gelaufen = 0;
 
@@ -971,6 +972,66 @@ pruefe("Die Frühabweisung antwortet wie das SDK und lässt alles andere durch",
   assert.equal(fruehAufruf, null);
 });
 
+// ── Grösse einer Anfrage (lib/mcp/grenzen.ts) ───────────────────────────────
+// Auch hier am echten Handler: `mcp-handler` kennt die Option nicht im Typ und
+// könnte sie nach einem Update still fallen lassen.
+let grenzAufrufe = 0;
+const grenzHandler = createMcpHandler(
+  (server) => {
+    server.registerTool(
+      "liste",
+      { description: "Liste", inputSchema: z.object({ werte: z.array(z.number()) }) },
+      async () => {
+        grenzAufrufe++;
+        return { content: [] };
+      },
+    );
+  },
+  { serverInfo: { name: "probe", version: "0" }, ...KEIN_ABO, ...KI_EINGABE_GRENZE },
+);
+function listenAufruf(anzahl: number): Request {
+  return new Request("http://localhost/api/mcp", {
+    method: "POST",
+    headers: { accept: "application/json, text/event-stream", "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: { name: "liste", arguments: { werte: Array(anzahl).fill(1) } },
+    }),
+  });
+}
+// `werte` selbst zählt als ein Feld mit.
+const LISTE_MAX = KI_EINGABE_GRENZE.maxToolInputElements - 1;
+await (await grenzHandler(listenAufruf(LISTE_MAX))).text();
+const aufrufeAnDerGrenze = grenzAufrufe;
+const ueberDerGrenze = await (await grenzHandler(listenAufruf(LISTE_MAX + 1))).text();
+
+// Ohne angekündigte Länge (Stream), damit der Inhalt zählt.
+function anfrageMit(bytes: number): Request {
+  return new Request("http://localhost/api/mcp", {
+    method: "POST",
+    body: new Blob([new Uint8Array(bytes)]).stream(),
+    duplex: "half",
+  } as RequestInit);
+}
+const genauGross = anfrageMit(KI_ANFRAGE_BYTES_MAX);
+const genauGrossAntwort = await groessenAbweisung(genauGross);
+const genauGrossRest = (await genauGross.arrayBuffer()).byteLength;
+const zuGrossAntwort = await groessenAbweisung(anfrageMit(KI_ANFRAGE_BYTES_MAX + 1));
+
+pruefe("Ein Werkzeugaufruf an der Grenze läuft, einer darüber nicht", () => {
+  assert.equal(aufrufeAnDerGrenze, 1);
+  assert.equal(grenzAufrufe, 1);
+  assert.match(ueberDerGrenze, /more than the maximum/);
+});
+
+pruefe("Eine zu grosse Anfrage erhält 413, eine erlaubte bleibt lesbar", () => {
+  assert.equal(genauGrossAntwort, null);
+  assert.equal(genauGrossRest, KI_ANFRAGE_BYTES_MAX);
+  assert.equal(zuGrossAntwort?.status, 413);
+});
+
 // ── Konten ohne Verein: die Grenzen im KI-Zugang (Story #588 AK 2, 3, 7, 8) ──
 //
 // Ohne Datenbank: Ein Client, der auf jedes Einfügen mit dem Marker der
@@ -1433,6 +1494,7 @@ pruefe("#598 AK 9: die Infos zum Team über zwei Werkzeuge, mit Gliederung, Gren
 // Am echten Werkzeug mit Wrapper: Ein Zugang mit Origin, ein `fetch`, das
 // Supabase spielt (Aufruf-Zählung, Anzeigename) — die Adresse entsteht über
 // `zugang.url(...)` und endet dort, wo sich der Zugang widerrufen lässt.
+let ohneZustimmung: CallToolResult[] = [];
 const werBinIchErgebnis = await (async () => {
   let aufruf: ((args: unknown, ctx: unknown) => Promise<CallToolResult>) | undefined;
   registriereWerkzeuge({
@@ -1450,7 +1512,10 @@ const werBinIchErgebnis = await (async () => {
     return new Response(JSON.stringify(wert), { status: wert === null ? 404 : 200, headers: { "content-type": "application/json" } });
   }) as typeof fetch;
   try {
-    return await aufruf({}, { http: { authInfo: { token: "t", clientId: "c", scopes: [], extra: { userId: "u", origin: "https://ki-fu.test/" } } } });
+    const mit = (zugestimmt?: boolean) =>
+      aufruf!({}, { http: { authInfo: { token: "t", clientId: "c", scopes: [], extra: { userId: "u", origin: "https://ki-fu.test/", zugestimmt } } } });
+    ohneZustimmung = [await mit(false), await mit(undefined)];
+    return await mit(true);
   } finally {
     globalThis.fetch = vorher.fetch;
     if (vorher.url === undefined) delete process.env.SUPABASE_URL;
@@ -1459,6 +1524,14 @@ const werBinIchErgebnis = await (async () => {
     else process.env.SUPABASE_ANON_KEY = vorher.key;
   }
 })();
+
+pruefe("Nutzungsbedingungen: ohne Zustimmung lehnt jeder Werkzeugaufruf ab und nennt, wo man zustimmt", () => {
+  assert.equal(ohneZustimmung.length, 2);
+  for (const e of ohneZustimmung) {
+    assert.equal(e.isError, true);
+    assert.match(JSON.stringify(e), /https:\/\/ki-fu\.test\/nutzungsbedingungen\/zustimmen/);
+  }
+});
 
 pruefe("#662 AK 5: wer_bin_ich nennt als konto_url die Seite «Verbindungen» im Konto", () => {
   assert.notEqual(werBinIchErgebnis.isError, true, JSON.stringify(werBinIchErgebnis));

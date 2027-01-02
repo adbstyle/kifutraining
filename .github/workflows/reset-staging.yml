@@ -27,7 +27,7 @@ name: Reset Staging (Schema auf main, manuell)
 # - die Auth-Einstellungen im Dashboard (Site URL, Redirects, E-Mail-Vorlagen):
 #   sie liegen nicht in der Datenbank.
 #
-# Danach braucht Staging einen Sync (sync-staging.yml), sonst ist es leer.
+# Danach seed-staging.yml fahren, sonst ist Staging leer.
 #
 # Auslösen: GitHub bietet workflow_dispatch erst an, wenn diese Datei auf dem
 # Default-Branch (main) liegt. Danach lässt sich der Workflow für jeden Branch
@@ -44,7 +44,7 @@ on:
 permissions:
   contents: read
 
-# Dieselbe Gruppe wie deploy-staging.yml und sync-staging.yml: Läufe auf der
+# Dieselbe Gruppe wie deploy-staging.yml und seed-staging.yml: Läufe auf der
 # Staging-DB warten aufeinander, statt sich zu überschneiden. GitHub hält je
 # Gruppe einen laufenden und einen wartenden Lauf; ein neu wartender ersetzt
 # einen älteren wartenden.

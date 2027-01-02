@@ -135,7 +135,7 @@ export const uebungenSuchen = werkzeug({
   name: "uebungen_suchen",
   titel: "Übungen suchen",
   beschreibung:
-    "Durchsucht den Übungsbestand, den dein Konto in KiFu sieht (Kifu-Manual, " +
+    "Durchsucht den Übungsbestand, den dein Konto in KiFu sieht (Bestand von KiFu, " +
     "Community-Übungen und eigene Übungen), mit denselben Filtern und " +
     "derselben Sortierung (nach Name) wie der Katalog. Dimensionen wirken als UND, " +
     "mehrere Werte innerhalb einer Dimension als ODER. Die zulässigen Werte und ihre " +

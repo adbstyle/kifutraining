@@ -180,12 +180,12 @@ export const uebungKopieren = werkzeug({
   name: "uebung_kopieren",
   titel: "Übung in den eigenen Bestand kopieren",
   beschreibung:
-    "Kopiert eine Übung, die dein Konto sieht - aus dem Kifu-Manual, die Community-Übung eines " +
+    "Kopiert eine Übung, die dein Konto sieht - aus dem Bestand von KiFu, die Community-Übung eines " +
     "anderen Kontos oder eine eigene, in beiden Altersstufen - in deinen Bestand, wie «Übung " +
     "kopieren» in KiFu. Es entsteht ein privater Entwurf mit allen Angaben, eigener Kopie von Bild " +
     "und Feld-Diagramm und derselben Altersstufe, ohne Verbindung zur Quelle: Spätere Änderungen " +
     "wirken in keine Richtung, und die Quelle bleibt unberührt. Die Kopie einer eigenen Übung " +
-    "trägt im Namen den Zusatz «(Kopie)», die einer Manual- oder fremden Übung behält den Namen. " +
+    "trägt im Namen den Zusatz «(Kopie)», die einer Übung von KiFu oder einer fremden behält den Namen. " +
     "Danach lässt sich die Kopie mit «uebung_aendern» anpassen. Je Aufruf entsteht genau eine " +
     "Kopie; scheitert es mit einer Meldung, bleibt nichts zurück (siehe «hinweis»); bei " +
     "«technisch» oder «konflikt» ist ein zweiter Versuch gefahrlos. " +

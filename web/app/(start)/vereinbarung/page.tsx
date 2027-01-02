@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { KontaktAdresse, Platzhalter, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
+import { KontaktAdresse, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
 import { BENACHRICHTIGUNG_TAGE } from "@/lib/benachrichtigung";
-import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, TRAEGERSCHAFT, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
+import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, NUTZUNG_PFAD, NUTZUNG_TITEL, TRAEGERSCHAFT, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
 
-/* Vereinbarung zur Auftragsbearbeitung (#675 AK 1, 3). ENTWURF wie Impressum
-   und Datenschutz (Entscheid 5): aus dem Ist-Zustand (docs/produkt/,
-   Datenschutzerklärung) abgeleitet, die Rechtsberatung prüft den Text vor
-   Produktion. Die Seite zeigt immer die geltende Fassung
+/* Vereinbarung zur Auftragsbearbeitung (#675 AK 1, 3). Aus dem Ist-Zustand
+   (docs/produkt/, Datenschutzerklärung) abgeleitet (Entscheid 5). Die Seite zeigt immer die geltende Fassung
    (VEREINBARUNG_FASSUNG, SQL-Zwilling `vereinbarung_fassung()`); ihr stimmt
    zu, wer einen Verein gründet. Ohne Anmeldung erreichbar, damit sie auch vor
    dem Gründen und ausserhalb von KiFu lesbar ist; Suchmaschinen sperrt
@@ -23,7 +21,7 @@ export default function VereinbarungSeite() {
       <RechtsAbschnitt titel="Wer sie miteinander abschliesst">
         <p>
           Diese Vereinbarung gilt zwischen dem Verein, der KiFu nutzt (Verantwortlicher), und der{" "}
-          <Platzhalter>{TRAEGERSCHAFT}</Platzhalter>, die KiFu betreibt (Auftragsbearbeiterin, siehe{" "}
+          {TRAEGERSCHAFT}, die KiFu betreibt (Auftragsbearbeiterin, siehe{" "}
           <TextLink href={IMPRESSUM_PFAD}>Impressum</TextLink>). Wer einen Verein in KiFu gründet, stimmt ihr für
           den Verein zu und bestätigt, für ihn handeln zu dürfen.
         </p>
@@ -98,8 +96,9 @@ export default function VereinbarungSeite() {
             Fehlerbehebung nötig ist.
           </li>
           <li>
-            KiFu schützt die Daten mit angemessenen technischen und organisatorischen Massnahmen{" "}
-            <Platzhalter>[Massnahmen ergänzen]</Platzhalter>.
+            KiFu schützt die Daten mit angemessenen technischen und organisatorischen Massnahmen: verschlüsselte
+            Übertragung, Passwörter nur als Prüfwert, Zugriffsregeln je Team und Verein in der Datenbank, Zugangsdaten
+            zur Datenbank nur auf dem Server und private Links, die sich erneuern lassen.
           </li>
           <li>
             KiFu meldet dem Verein eine Verletzung der Datensicherheit, die seine Daten betrifft, so rasch wie
@@ -130,9 +129,8 @@ export default function VereinbarungSeite() {
           </li>
         </ul>
         <p>
-          Für Tests übernimmt der Betrieb eine Kopie der Daten in eine getrennte Testumgebung{" "}
-          <Platzhalter>[Ort und Umfang ergänzen]</Platzhalter>. Kommt ein Dienst dazu, steht er in einer neuen
-          Fassung dieser Vereinbarung.
+          Kommt ein Dienst dazu, steht er in einer neuen Fassung dieser Vereinbarung. Tests laufen in einer
+          getrennten Testumgebung mit erfundenen Daten.
         </p>
       </RechtsAbschnitt>
 
@@ -143,6 +141,14 @@ export default function VereinbarungSeite() {
           eine Option übernommen ist. Löscht sie den Verein, löscht KiFu alle seine Teams und Spieler:innen samt Links
           und Abos, die Kaderplanung und den Nachweis dieser Zustimmung. Benachrichtigungen am privaten Link bewahrt KiFu{" "}
           {BENACHRICHTIGUNG_TAGE} Tage auf.
+        </p>
+      </RechtsAbschnitt>
+
+      <RechtsAbschnitt titel="Haftung">
+        <p>
+          Die Haftung richtet sich nach Ziffer 4 der{" "}
+          <TextLink href={NUTZUNG_PFAD}>{NUTZUNG_TITEL}</TextLink>. Jede Seite steht für die Pflichten ein, die sie
+          nach dem Datenschutzgesetz selbst treffen.
         </p>
       </RechtsAbschnitt>
 

@@ -1,6 +1,6 @@
 # Startseite und Rechtliches
 
-Stand 2026-11-23 (Release 1.53.0). Was man von KiFu ohne Konto sieht: die öffentliche
+Stand 2027-01-02 (Release 1.60.0). Was man von KiFu ohne Konto sieht: die öffentliche
 Startseite, Impressum, Datenschutzerklärung und Vereinbarung zur Auftragsbearbeitung, und wie
 KiFu in Suchmaschinen und beim Teilen eines Links erscheint.
 
@@ -73,8 +73,8 @@ Bild der nächsten Termine.
 
 Der Abschnitt **Training und Übungen** zeigt acht fest ausgewählte Übungen aus dem Manual als
 Karten mit Feld-Diagramm, nach Teil des Trainings geordnet. Die Karten führen nirgends hin. Darunter
-steht, wie viele Übungen es rund gibt und wie viele davon aus dem Manual Kinderfussball stammen,
-und der Hinweis, dass es eigene Fassungen nach dem Manual des SFV sind, nicht vom SFV geprüft.
+steht, wie viele Übungen es rund gibt und wie viele davon von KiFu selbst stammen. Das Manual
+Kinderfussball des SFV, nach dem sie entstanden sind, nennt die Danksagung im Impressum.
 Lassen sich die Beispiele nicht lesen, fehlen die Karten und der Abschnitt bleibt.
 
 Der dunkle Abschnitt **Grundlegend anders** nennt faire Preise ohne Gewinn, Open Source,
@@ -84,8 +84,8 @@ mitreden". Zuletzt die **Preise**: heute gratis mit allen Funktionen und den Gre
 und Konto ohne Verein, und der geplante Preis pro Team und Monat ab Einführung des Preismodells.
 Durchgesetzt oder abgerechnet wird nichts.
 
-Die Fusszeile nennt KiFu als Open Source unter CC BY-SA 4.0 und verlinkt „Versionen",
-„Cookies", „Impressum", „Datenschutz" und das Repository auf GitHub.
+Die Fusszeile nennt KiFu als Open Source (Code unter AGPL-3.0, Übungen von KiFu unter CC BY-SA 4.0) und verlinkt „Versionen",
+„Cookies", „Impressum", „Datenschutz", „Nutzungsbedingungen" und das Repository auf GitHub.
 
 ## Nach dem Löschen eines Kontos
 
@@ -142,24 +142,21 @@ einem Weg zur Verwaltung; eine erneute Zustimmung verlangt KiFu nicht. Ist für 
 keine Zustimmung festgehalten — etwa bei Vereinen, die vor Release 1.53.0 gegründet wurden —,
 erscheint derselbe Hinweis, und die Karte sagt dazu, dass die Zustimmung fehlt. Löscht die Verwaltung den Verein, verschwindet der Nachweis mit ihm.
 
-## Entwurf
+## Stand der Rechtstexte
 
-Impressum, Datenschutzerklärung und Vereinbarung sind Entwürfe aus dem heutigen Stand der
-Anwendung. Jede der drei Seiten trägt oben sichtbar den Hinweis „Entwurf – rechtlich noch nicht
-geprüft." mit dem Zusatz, dass die Rechtsberatung den Text prüft, bevor er gilt, und dass Angaben
-in eckigen Klammern Platzhalter sind. Platzhalter sind farbig hinterlegt: die Trägerschaft, die
-noch gegründet wird, ihre Postadresse und offene Angaben wie der E-Mail-Dienst für die Anmeldung,
-die Testumgebung, das Vorgehen zum Ausweisen und die Schutzmassnahmen.
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung gelten, wie sie dastehen, und
+nennen oben ihren Stand. Als Betreiberin nennen sie die „Trägerschaft in Gründung"; im Impressum
+steht statt der Adresse „Postadresse folgt mit der Gründung".
 
 ## Suchmaschinen und Link-Vorschau
 
-Auf Produktion dürfen Suchmaschinen nur die Startseite, „Versionen", das Impressum und die
+Auf Produktion dürfen Suchmaschinen nur die Startseite, „Versionen", das Impressum, die Nutzungsbedingungen und die
 Datenschutzerklärung lesen; alles andere ist für sie gesperrt, auch die Vereinbarung, Übungen,
-Trainings und private Links. Eine Sitemap nennt genau diese vier Seiten. Die Startseite tritt im
+Trainings und private Links. Eine Sitemap nennt genau diese fünf Seiten. Die Startseite tritt im
 Suchergebnis als Werkzeug für Vereinsverwaltung, Team und Abmeldungen, Trainingsplanung und
 KI-Assistent im Kinder- und Juniorenfussball auf. Die Startseite unter ihrer eigenen Adresse für
 Angemeldete verweist auf „/" als massgebliche Adresse und soll selbst nicht im Index stehen; auch
-Impressum, Datenschutzerklärung und Vereinbarung nennen ihre massgebliche Adresse. Auf Staging und
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung nennen ihre massgebliche Adresse. Auf Staging und
 in Vorschau-Umgebungen ist für Suchmaschinen alles gesperrt.
 
 Teilt man irgendeinen Link von KiFu in einem Chat oder sozialen Netzwerk, zeigt die Vorschau
@@ -169,8 +166,8 @@ jede Adresse abrufen.
 
 ## Bekannte Grenzen
 
-Impressum, Datenschutzerklärung und Vereinbarung sind ungeprüfte Entwürfe mit Platzhaltern;
-die Trägerschaft und ihre Postadresse fehlen. Besucher:innen ohne Konto haben ausser dieser E-Mail-Adresse und GitHub
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung sind rechtlich noch nicht geprüft;
+Name und Postadresse der Trägerschaft fehlen bis zur Gründung. Besucher:innen ohne Konto haben ausser dieser E-Mail-Adresse und GitHub
 keinen Kontaktweg.
 Vereine, die vor dieser Version gegründet wurden, haben der Vereinbarung nicht zugestimmt und
 werden in KiFu auch nicht dazu aufgefordert; weitere Personen der Verwaltung stimmen nie zu.

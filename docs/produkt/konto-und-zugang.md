@@ -1,6 +1,6 @@
 # Konto und Zugang
 
-Stand 2026-12-30 (Release 1.59.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
+Stand 2027-01-02 (Release 1.60.0). Wie man in die Anwendung hineinkommt und was ein Konto mit sich bringt.
 
 ## Registrieren und Anmelden
 
@@ -9,7 +9,8 @@ Anmeldung über fremde Dienste gibt es nicht. Zum Anmelden und Registrieren füh
 „Kostenlos registrieren" auf der Startseite. Die Seite zum Registrieren sagt, was danach kommt:
 „Erstelle ein Konto. Danach gründest du einen Verein oder lässt dich in Verein und Team
 aufnehmen." Bei der Registrierung braucht es die Adresse, ein
-Passwort von mindestens acht Zeichen und dessen Wiederholung. Danach erscheint immer derselbe
+Passwort von mindestens acht Zeichen, dessen Wiederholung und die Zustimmung zu den
+Nutzungsbedingungen (siehe unten). Danach erscheint immer derselbe
 Hinweis, dass ein Bestätigungslink unterwegs sei — auch dann, wenn die Adresse längst
 registriert ist. So verrät die Anwendung nicht, wer bei ihr ein Konto hat. Nutzbar wird das
 Konto erst, wenn der Link in der Mail angeklickt wurde; er führt angemeldet in den eigenen
@@ -30,6 +31,30 @@ Ein vergessenes Passwort setzt man über die eigene Adresse zurück. Auch hier a
 Anwendung immer gleich, ob das Konto existiert oder nicht. Der Link führt auf eine Seite, auf
 der ein neues Passwort zweimal einzugeben ist; das alte Passwort wird dabei abgelehnt. Einen
 Weg, das Passwort im laufenden Betrieb ohne diesen Mailversand zu wechseln, gibt es nicht.
+
+## Nutzungsbedingungen
+
+Die Nutzungsbedingungen stehen ohne Anmeldung offen, verlinkt neben Impressum und Datenschutz. Als
+Betreiberin nennen sie die „Trägerschaft in Gründung". Sie beschreiben KiFu als Community-Projekt, laden
+zum Mitmachen und Selbstbetreiben ein und halten fest, dass man KiFu auf eigene Verantwortung nutzt: für
+die eigenen Trainings, Einträge, Zugänge, KI-Antworten, wichtige Termine und eine eigene Kopie der Daten.
+Die Haftung ist auf Absicht und grobe Fahrlässigkeit beschränkt, soweit das Gesetz es zulässt.
+
+Jedes Konto stimmt ihnen ausdrücklich zu. Beim Registrieren geschieht das mit einem Häkchen, das nie
+vorausgewählt ist. Ein Konto, das der geltenden Fassung noch nicht zugestimmt hat, kommt beim Öffnen
+von Übungen, Trainings, Teams, Verein und der Erlauben-Seite für KI-Assistenten zuerst auf eine Seite
+zum Zustimmen und danach an sein Ziel. Ein verbundener KI-Assistent erhält bis dahin auf jeden Aufruf
+die Antwort, dass die Zustimmung fehlt und wo man sie gibt; neu verbinden muss man ihn danach nicht.
+Zustimmen kann nur die Person selbst in der Anwendung.
+
+Wer nicht einverstanden ist, kann sich abmelden oder unter „Daten und Konto" das Konto löschen; für
+die letzte Vereinsverwaltung gelten dabei die üblichen Regeln (siehe [Konto löschen](#konto-löschen)).
+Darum bleibt auch die Verwaltung des Vereins ohne Zustimmung offen: Dort gibt sie die Aufgabe weiter
+oder löscht den Verein und kommt danach zu „Daten und Konto". Frei bleiben ausserdem „Cookies", „Versionen" und die Rechtstexte. Private Links und Kalender-Abos laufen
+weiter: Spieler:innen und Eltern stimmen nichts zu.
+
+Der Reiter „Daten und Konto" zeigt, wann man der geltenden Fassung zugestimmt hat. Gilt eine neue
+Fassung, stimmen alle Konten erneut zu. Mit dem Konto verschwindet auch der Nachweis.
 
 ## Was im Konto steht
 

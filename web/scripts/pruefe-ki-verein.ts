@@ -65,7 +65,7 @@ async function lauf() {
     const w = werkzeuge.get(name);
     assert.ok(w, `Werkzeug ${name} nicht registriert`);
     const r = await w.aufruf(w.eingabe.parse(args), {
-      http: { authInfo: { token: k.token, clientId: "ki-verein", scopes: [], extra: { userId: k.id, origin: "http://localhost:3000" } } },
+      http: { authInfo: { token: k.token, clientId: "ki-verein", scopes: [], extra: { userId: k.id, origin: "http://localhost:3000", zugestimmt: true } } },
     });
     if (!r.isError) w.ausgabe.parse(r.structuredContent);
     return r;

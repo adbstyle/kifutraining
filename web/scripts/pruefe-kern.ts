@@ -529,12 +529,11 @@ import {
   UEBUNGEN_RUND,
   NUR_MIT_KONTO_TEXT,
   REPO_URL,
-  SFV_HINWEIS,
   STARTSEITE_BEISPIELE,
   katalogWeiterleitung,
   nurMitKontoZiel,
 } from "../lib/startseite";
-import { NUR_MIT_KONTO_PRAEFIXE, abfrageAus, angemeldetWeiter, istNurMitKonto, nurMitKontoAdresse } from "../lib/weiterleitung";
+import { NUR_MIT_KONTO_PRAEFIXE, abfrageAus, angemeldetWeiter, brauchtZustimmung, istNurMitKonto, nurMitKontoAdresse, zustimmungAdresse } from "../lib/weiterleitung";
 import { HERKUNFT_LABEL } from "../lib/labels";
 import {
   FREIGEGEBEN,
@@ -546,7 +545,7 @@ import {
   basisOrigin,
   robotsRegeln,
 } from "../lib/auffindbar";
-import { DATENSCHUTZ_PFAD, ENTWURF_HINWEIS, IMPRESSUM_PFAD, KONTAKT_EMAIL, RECHTLICHE_LINKS, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "../lib/rechtliches";
+import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, KONTAKT_EMAIL, NUTZUNG_FASSUNG, NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, RECHTLICHE_LINKS, hatNutzungZugestimmt, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "../lib/rechtliches";
 import { TRAGWEITE_VEROEFFENTLICHEN, ZUM_VEROEFFENTLICHEN_FEHLT } from "../lib/training-bedingungen";
 import { FILTER_SCHLUESSEL, REISENDE_SCHLUESSEL, SPIELER_BEREICHE, TEAM_SEITEN, teamBereichAusPfad, teamBereichHref, teamSeitePfad, teamSpielerPfad } from "../lib/team-bereiche";
 import {
@@ -783,7 +782,7 @@ pruefe("Standard-Texte des Kerns sind eingefroren", () => {
   assert.equal(NICHT_GEFUNDEN.uebung, "Diese Übung gibt es nicht oder sie ist für dein Konto nicht sichtbar.");
   assert.equal(
     FREMDE_UEBUNG,
-    "Diese Übung stammt aus dem Kifu-Manual oder gehört jemand anderem. Du kannst sie ansehen und " +
+    "Diese Übung gehört zum Bestand von KiFu oder jemand anderem. Du kannst sie ansehen und " +
       "in deinen Bestand kopieren, aber nicht ändern.",
   );
   assert.ok(MELDUNG_WIEDERHOLEN.includes("noch einmal zu versuchen"), "Wiederholen muss genannt sein (#192 NFR 5)");
@@ -5295,7 +5294,8 @@ pruefe("Verein gründen (#587 AK 1–5): Sätze des Dialogs und des Einstiegs, M
     feld: "Name des Vereins",
     info: "Höchstens 60 Zeichen. Den Namen kannst du später ändern.",
     haken1: "Ich bin berechtigt, für diesen Verein zu handeln.",
-    haken2: "Ich stimme für den Verein der Vereinbarung zur Auftragsbearbeitung zu.",
+    haken2: "Ich stimme für den Verein den Nutzungsbedingungen und der Vereinbarung zur Auftragsbearbeitung zu.",
+    lesenNutzung: "Nutzungsbedingungen lesen",
     lesen: "Vereinbarung lesen",
     erste: "Du wirst die erste Person der Vereinsverwaltung. Solange du dabei bist, kannst du keinem anderen Verein angehören.",
     knopf: "Verein gründen",
@@ -5546,7 +5546,8 @@ pruefe("Verein und Konto löschen (#587): ein Weg je RPC, Bestätigung mit dem B
   assert.match(konto, /variant="danger" disabled=\{!passt \|\| pending\}/);
   // Verein löschen: Redirect und Flash in der Action, Teil der Gefahrenzone, nicht am Team-Ort.
   const aktionen = lies("lib/actions/verein.ts");
-  assert.match(aktionen, /export async function loescheVereinAktion[\s\S]*?raeumeVerwaisteBilder\(eigeneBildPfade\(r\.wert\.bilder\)\);\s*redirect\(`\/teams\?verein_weg=/);
+  assert.match(aktionen, /export async function loescheVereinAktion[\s\S]*?raeumeVerwaisteBilder\(eigeneBildPfade\(r\.wert\.bilder\)\);\s*redirect\(`\$\{nachDerVerwaltung\(a\)\}\?verein_weg=/);
+  assert.match(aktionen, /nachDerVerwaltung = [^;]*a\.zugestimmt \? "\/teams" : "\/konto\/daten"/);
   assert.ok(!/router\.(push|replace)\(/.test(loeschen), "die Weiterleitung steht in der Action");
   assert.match(lies("components/verein/VereinVerwaltung.tsx"), /<Gefahrenzone beschreibung=\{VEREIN_LOESCHEN_TEXT\.beschreibung\}>[\s\S]*?<VereinLoeschen\b/);
   assert.match(lies("app/(app)/teams/page.tsx"), /sp\.verein_weg && <Flash message=\{vereinGeloeschtText\(/);
@@ -6653,14 +6654,6 @@ pruefe("Mitteilungen (#483): Route und Schlüssel — force-dynamic, nodejs, kei
   assert.ok(!gleicherSchluessel(null, key));
 });
 
-pruefe("Mitteilungen (#483 PC 5): sync-staging leert die Geräte nach dem Restore, die Tabellen stehen in PUBLIC_TABLES", () => {
-  const yml = readFileSync(join(web, "../.github/workflows/sync-staging.yml"), "utf8");
-  const liste = /PUBLIC_TABLES: "([^"]+)"/.exec(yml)?.[1].split(" ") ?? [];
-  assert.ok(liste.includes("push_abos") && liste.includes("push_auftraege"));
-  assert.deepEqual(liste, [...liste].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), "bytewise sortiert");
-  assert.match(yml, /delete from public\.push_auftraege;\s*\n\s*delete from public\.push_abos;/);
-});
-
 pruefe("Mitteilungen (#483 AK 2–4, 10, 11, 13; PC 6): Texte — Begriff «Mobile», was gespeichert wird, wer zustellt, wann es verschwindet", () => {
   const v = "Lena";
   const dialog = [
@@ -7003,7 +6996,7 @@ pruefe("Startseite (#670): eigene Gruppe ohne Seitenleiste, immer hell, feste An
   // AK 4: feste Zahl der Manual-Übungen (OoS 1: von Hand nachgeführt, hier am Bestand gehalten) und feste Beispiele mit Diagramm.
   const yaml = readdirSync(join(web, "..", "data/uebungen")).filter((f) => f.endsWith(".yaml"));
   assert.equal(MANUAL_UEBUNGEN_ANZAHL, yaml.length, "Zahl der Manual-Übungen = data/uebungen/*.yaml");
-  assert.match(seite, /\{MANUAL_UEBUNGEN_ANZAHL\} Übungen aus dem Manual Kinderfussball/);
+  assert.match(seite, /\{MANUAL_UEBUNGEN_ANZAHL\} Übungen von KiFu, die übrigen hat die Community beigesteuert\./);
   // Die Gesamtzahl ist fester Text (PO 2026-11-23) und liegt über der des Manuals.
   assert.ok(UEBUNGEN_RUND > MANUAL_UEBUNGEN_ANZAHL, "rund mehr Übungen als im Manual");
   assert.match(seite, /Rund \{UEBUNGEN_RUND\} Übungen/);
@@ -7019,10 +7012,9 @@ pruefe("Startseite (#670): eigene Gruppe ohne Seitenleiste, immer hell, feste An
   assert.equal((seite.match(/<ExerciseCard\b/g) ?? []).length, 1, "jede Karte der Startseite ohne Link");
   const karte = ohneKommentare(lies("components/ui/ExerciseCard.tsx"));
   assert.match(karte, /\{ohneLink \? \(\s*<div className="rounded-flaeche">\{inhalt\}<\/div>\s*\) : \(\s*<Link href=\{`\/uebung\/\$\{ex\.slug\}`\}/);
-  // AK 5: Der SFV erscheint nur mit dem Hinweis — nirgends sonst auf der Seite.
-  assert.match(SFV_HINWEIS, /eigene Fassungen nach dem Manual Kinderfussball des SFV, nicht vom SFV geprüft/i);
-  assert.ok(!/\bSFV\b/.test(seite + layout), "der SFV steht nur in SFV_HINWEIS");
-  assert.match(seite, /\{SFV_HINWEIS\}/);
+  // Der SFV steht nicht auf der Startseite, sondern in der Danksagung im Impressum (PO 2027-01-02).
+  assert.ok(!/\bSFV\b/.test(seite + layout), "kein SFV auf der Startseite");
+  assert.match(lies("app/(start)/impressum/page.tsx"), /titel="Danksagung"[\s\S]*Manual Kinderfussball/);
   // AK 6: Kinder- und Juniorenfussball.
   assert.match(seite, /im Schweizer Kinder- und Juniorenfussball\./);
   // AK 7, 8: heute gratis, geplanter Preis, Grenzen (Konto ohne Verein, Verein, Team) aus der einen Quelle.
@@ -7053,7 +7045,7 @@ pruefe("Startseite (#670): eigene Gruppe ohne Seitenleiste, immer hell, feste An
     assert.ok(!seite.includes(name) && !bilder.includes(name), `«${name}» nur über BEISPIEL_NAMEN`);
   // Die Bilder sind Bilder: beschrieben, ihr Inhalt stumm, nichts darin antippbar.
   assert.ok(!/<(a|button|Link|ButtonLink|input)\b/.test(bilder), "nichts Antippbares in den Bildern");
-  assert.ok(!/\bSFV\b/.test(bilder), "der SFV steht nur in SFV_HINWEIS");
+  assert.ok(!/\bSFV\b/.test(bilder), "kein SFV in den Bildern");
   // AK 11: Von den Anmeldeseiten und «Nicht gefunden» ohne Anmeldung zur Startseite.
   const auth = ohneKommentare(lies("app/(auth)/layout.tsx"));
   assert.match(auth, /<Link\s+href="\/"[\s\S]*?Zur Startseite\s*<\/Link>/);
@@ -7149,7 +7141,7 @@ pruefe("Übungen und Trainings nur mit Konto (#669): Umleitung mit Hinweis und R
   assert.equal(angemeldetWeiter("/login", q("redirect=%2Fregistrieren")), "/", "keine Schleife");
   assert.equal(angemeldetWeiter("/registrieren", q("redirect=%2Fteams")), "/");
   for (const p of ["/", "/passwort-neu", "/passwort-vergessen", "/oauth/zustimmen", "/loginx"]) assert.equal(angemeldetWeiter(p, q("")), null, p);
-  assert.match(ohneKommentare(readFileSync(join(web, "lib/supabase/middleware.ts"), "utf8")), /const weiter = user \? angemeldetWeiter\(request\.nextUrl\.pathname, request\.nextUrl\.searchParams\) : null;/);
+  assert.match(ohneKommentare(readFileSync(join(web, "lib/supabase/middleware.ts"), "utf8")), /request\.method === "GET" && brauchtZustimmung\(pfad\) && !hatNutzungZugestimmt\(user\)\s*\? zustimmungAdresse\(pfad, request\.nextUrl\.search\)\s*: angemeldetWeiter\(pfad, request\.nextUrl\.searchParams\);/);
   assert.equal(nurMitKontoZiel({ nur_mit_konto: "1", redirect: "/training/x?variante=2" }), "/training/x?variante=2");
   assert.equal(nurMitKontoZiel({ nur_mit_konto: "1", redirect: "//boese.example" }), UEBUNGEN_PFAD, "fremdes Ziel fällt auf den Katalog");
   assert.equal(nurMitKontoZiel({ nur_mit_konto: "1" }), UEBUNGEN_PFAD);
@@ -7220,7 +7212,7 @@ pruefe("Auffindbar und Link-Vorschau (#673 AK 1–3): robots nur auf Produktion 
   const prod = robotsRegeln("production");
   assert.deepEqual(prod[0], {
     userAgent: "*",
-    allow: ["/$", "/startseite", "/versionen", "/impressum", "/datenschutz", "/opengraph-image", "/twitter-image", "/_next/static/", "/_next/image", "/icon.svg"],
+    allow: ["/$", "/startseite", "/versionen", "/impressum", "/datenschutz", "/nutzungsbedingungen", "/opengraph-image", "/twitter-image", "/_next/static/", "/_next/image", "/icon.svg"],
     disallow: "/",
   });
   assert.deepEqual([...FREIGEGEBEN], prod[0].allow);
@@ -7233,7 +7225,7 @@ pruefe("Auffindbar und Link-Vorschau (#673 AK 1–3): robots nur auf Produktion 
   assert.match(robots, /rules: robotsRegeln\(process\.env\.VERCEL_ENV\)/);
   assert.match(robots, /produktion \? \{ sitemap:/, "Sitemap nur auf Produktion angekündigt");
   // Sitemap = die freigegebenen Seiten.
-  assert.deepEqual([...SITEMAP_PFADE], ["/", "/versionen", "/impressum", "/datenschutz"]);
+  assert.deepEqual([...SITEMAP_PFADE], ["/", "/versionen", "/impressum", "/datenschutz", "/nutzungsbedingungen"]);
   for (const p of SITEMAP_PFADE.filter((p) => p !== "/")) assert.ok(FREIGEGEBEN.includes(p as (typeof FREIGEGEBEN)[number]), `${p} in robots frei`);
   assert.match(ohneKommentare(lies("app/sitemap.ts")), /SITEMAP_PFADE\.map/);
   assert.equal(basisOrigin(undefined), PRODUKTION_ORIGIN);
@@ -7283,27 +7275,26 @@ pruefe("Auffindbar und Link-Vorschau (#673 AK 1–3): robots nur auf Produktion 
   assert.match(lies("middleware.ts"), /\|robots\\\\\.txt\|sitemap\\\\\.xml\|opengraph-image\|twitter-image\|/);
 });
 
-pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, erreichbar von Startseite, Anmeldung und privatem Link, für Suchmaschinen frei", () => {
+pruefe("Impressum und Datenschutz (#672): Seiten ohne Entwurfshinweis, erreichbar von Startseite, Anmeldung und privatem Link, für Suchmaschinen frei", () => {
   const lies = (d: string) => readFileSync(join(web, d), "utf8");
   const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.equal(IMPRESSUM_PFAD, "/impressum");
   assert.equal(DATENSCHUTZ_PFAD, "/datenschutz");
-  assert.deepEqual(RECHTLICHE_LINKS.map((l) => [l.href, l.label]), [["/impressum", "Impressum"], ["/datenschutz", "Datenschutz"]]);
-  // Entscheid 2: Entwurf, bis die Rechtsberatung geprüft hat — sichtbar auf jeder Seite über das gemeinsame Gerüst.
-  assert.match(ENTWURF_HINWEIS, /^Entwurf – rechtlich noch nicht geprüft\./);
-  const geruest = ohneKommentare(lies("components/start/RechtsSeite.tsx"));
-  assert.match(geruest, /<SectionMessage appearance="warning"[^>]*>\s*\{ENTWURF_HINWEIS\}/);
+  assert.deepEqual(RECHTLICHE_LINKS.map((l) => [l.href, l.label]), [["/impressum", "Impressum"], ["/datenschutz", "Datenschutz"], ["/nutzungsbedingungen", "Nutzungsbedingungen"]]);
+  // PO-Entscheid 2027-01-02: Die Texte gelten, ohne Entwurfshinweis und ohne offene Angaben in eckigen Klammern.
+  for (const d of ["components/start/RechtsSeite.tsx", ...["impressum", "datenschutz", "nutzungsbedingungen", "vereinbarung"].map((s) => `app/(start)/${s}/page.tsx`)])
+    assert.ok(!/Entwurf|>\s*\[|Platzhalter/.test(ohneKommentare(lies(d))), `${d}: kein Entwurf, keine Platzhalter`);
   // Die Seiten liegen in der Gruppe (start) (ohne Seitenleiste, ohne Anmeldung), nutzen das Gerüst und sperren Suchmaschinen nicht.
   const impressum = ohneKommentare(lies("app/(start)/impressum/page.tsx"));
   const datenschutz = ohneKommentare(lies("app/(start)/datenschutz/page.tsx"));
   for (const [name, t] of [["impressum", impressum], ["datenschutz", datenschutz]] as const) {
-    assert.match(t, /<RechtsSeite titel=/, `${name}: Gerüst mit Entwurfshinweis`);
+    assert.match(t, /<RechtsSeite titel=/, `${name}: Gerüst`);
     assert.ok(!/robots\s*:/.test(t), `${name}: indexierbar (AK 8)`);
     assert.match(t, /alternates: \{ canonical: (IMPRESSUM_PFAD|DATENSCHUTZ_PFAD) \}/, `${name}: canonical`);
   }
-  // AK 2: Trägerschaft, Postadresse und E-Mail-Adresse für Anfragen (Platzhalter bis zur Gründung).
+  // AK 2: Trägerschaft, Postadresse und E-Mail-Adresse für Anfragen (folgt mit der Gründung).
   assert.match(impressum, /\{TRAEGERSCHAFT\}/);
-  assert.match(impressum, /POSTADRESSE_PLATZHALTER\.map/);
+  assert.match(impressum, /\{POSTADRESSE\}/);
   assert.match(impressum, /<KontaktAdresse \/>/);
   // Epic EK 16, AK 2/6: Auf Produktion steht eine echte E-Mail-Adresse, kein Platzhalter.
   assert.match(KONTAKT_EMAIL, /^[^\s@\[\]]+@[^\s@\[\]]+\.[a-z]{2,}$/i, "KONTAKT_EMAIL ist eine E-Mail-Adresse");
@@ -7312,7 +7303,7 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
   assert.match(datenschutz, /\{AUFBEWAHRUNG_MONATE\} Monaten/);
   assert.match(datenschutz, /KiFu bearbeitet\s+diese Daten in seinem Auftrag/);
   assert.match(datenschutz, /titel="Wo die Daten liegen"/);
-  for (const w of ["Fragen und Feedback:", "Mitteilungen aufs Mobile:", "KI-Assistenten, die du selbst verbindest:", "Kalender, die du selbst abonnierst:"])
+  for (const w of ["E-Mails zur Anmeldung:", "Fragen und Feedback:", "Mitteilungen aufs Mobile:", "KI-Assistenten, die du selbst verbindest:", "Kalender, die du selbst abonnierst:"])
     assert.ok(datenschutz.includes(w), `Ausnahme «${w}»`);
   assert.match(datenschutz, /Dafür brauchst du kein Konto: Schreib an <KontaktAdresse \/>/);
   assert.match(datenschutz, /leiten wir sie an den Verein weiter/);
@@ -7331,15 +7322,32 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
   }
 });
 
-pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfshinweis, Zustimmung beim Gründen mit der geltenden Fassung, Hinweis für die Verwaltung", () => {
+pruefe("Nutzungsbedingungen: öffentlich lesbar, Fassung mit SQL-Zwilling, ohne Zustimmung nur Konto und Rechtsseiten", () => {
+  const lies = (d: string) => readFileSync(join(web, d), "utf8");
+  const migration = lies("../supabase/migrations/20270102160000_rechtstexte_gelten.sql");
+  assert.ok(migration.includes(`as $$ select '${NUTZUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
+  assert.match(lies("app/(start)/nutzungsbedingungen/page.tsx"), /fassung=\{NUTZUNG_FASSUNG\}/);
+  assert.ok((FREIGEGEBEN as readonly string[]).includes(NUTZUNG_PFAD) && (SITEMAP_PFADE as readonly string[]).includes(NUTZUNG_PFAD));
+  assert.ok(hatNutzungZugestimmt({ user_metadata: { nutzung_fassung: NUTZUNG_FASSUNG } }));
+  for (const user_metadata of [undefined, {}, { nutzung_fassung: "2027-01-entwurf" }]) assert.ok(!hatNutzungZugestimmt({ user_metadata }));
+  for (const p of ["/uebungen", "/uebung/x/edit", "/trainings", "/training/neu", "/team/1", "/teams", "/verein", "/verein/planung", "/neu", "/oauth/consent"])
+    assert.ok(brauchtZustimmung(p), `${p} erst nach der Zustimmung`);
+  for (const p of ["/", "/konto", "/konto/daten", "/cookies", "/versionen", "/datenschutz", NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, "/passwort-neu", "/abholen/x", "/verein/verwaltung"])
+    assert.ok(!brauchtZustimmung(p), `${p} bleibt frei`);
+  assert.equal(zustimmungAdresse("/team/1", "?termin=2"), "/nutzungsbedingungen/zustimmen?redirect=%2Fteam%2F1%3Ftermin%3D2");
+  // Der KI-Zugang prüft vor jedem Werkzeug.
+  assert.match(lies("lib/mcp/werkzeug.ts"), /zugestimmt !== true[\s\S]*?NUTZUNG_TEXT\.ki[\s\S]*?pruefeAufrufgrenze\(zugang\.supabase\)/);
+});
+
+pruefe("Vereinbarung zur Auftragsbearbeitung (#675): Seite, Zustimmung beim Gründen mit der geltenden Fassung, Hinweis für die Verwaltung", () => {
   const lies = (d: string) => readFileSync(join(web, d), "utf8");
   const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.equal(VEREINBARUNG_PFAD, "/vereinbarung");
   assert.equal(VEREINBARUNG_TITEL, "Vereinbarung zur Auftragsbearbeitung");
   // Zwilling der Fassung: vereinbarung_fassung() in der Migration (check:kern-db vergleicht mit der laufenden DB).
-  const migration = readFileSync(join(web, "../supabase/migrations/20261226200000_vereinbarung_kaderplanung.sql"), "utf8");
+  const migration = readFileSync(join(web, "../supabase/migrations/20270102160000_rechtstexte_gelten.sql"), "utf8");
   assert.ok(migration.includes(`as $$ select '${VEREINBARUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
-  // Seite: Gerüst mit Entwurfshinweis, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
+  // Seite: Gerüst, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
   const seite = ohneKommentare(lies("app/(start)/vereinbarung/page.tsx"));
   assert.match(seite, /<RechtsSeite titel=\{VEREINBARUNG_TITEL\} fassung=\{VEREINBARUNG_FASSUNG\}>/);
   assert.match(seite, /alternates: \{ canonical: VEREINBARUNG_PFAD \}/);
@@ -7350,7 +7358,7 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   assert.match(ohneKommentare(lies("app/(start)/datenschutz/page.tsx")), /<TextLink href=\{VEREINBARUNG_PFAD\}>\{VEREINBARUNG_TITEL\}<\/TextLink>/);
   // AK 1, 2: Der Dialog verlinkt die Vereinbarung (neuer Tab, der Dialog bleibt) und schickt die geltende Fassung.
   const dialog = ohneKommentare(lies("components/verein/VereinGruenden.tsx"));
-  assert.match(dialog, /href=\{VEREINBARUNG_PFAD\}\s+target="_blank"/);
+  assert.match(dialog, /\{ href: NUTZUNG_PFAD, text: VEREIN_GRUENDEN_TEXT\.lesenNutzung \}[\s\S]*?\{ href: VEREINBARUNG_PFAD, text: VEREIN_GRUENDEN_TEXT\.lesen \}[\s\S]*?target="_blank"/);
   assert.match(dialog, /gruendeVereinAktion\(name, true, VEREINBARUNG_FASSUNG\)/);
   assert.match(lies("lib/kern/verein.ts"), /p_fassung: \(typeof e\.fassung === "string" \? e\.fassung : null\)/);
   // AK 3, 4: Lage der Verwaltung.
@@ -7384,9 +7392,6 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   // Auf der Übersicht ist sie nur ein Hinweis: Lesefehler lassen ihn weg (Deploy-Fenster), werfen nicht.
   assert.ok(!/vereinbarung\.ok\) throw/.test(uebersicht), "Übersicht wirft nicht wegen der Vereinbarung");
   assert.match(uebersicht, /vereinbarung\?\.ok === true &&/);
-  // sync-staging kennt die neue Tabelle.
-  const yml = readFileSync(join(web, "../.github/workflows/sync-staging.yml"), "utf8");
-  assert.ok((/PUBLIC_TABLES: "([^"]+)"/.exec(yml)?.[1].split(" ") ?? []).includes("verein_zustimmungen"));
 });
 
 // ── Teilnahme-Statistik (#700) ──────────────────────────────────────────────

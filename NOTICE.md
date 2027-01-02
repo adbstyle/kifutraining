@@ -1,6 +1,8 @@
 # Grundlagen, Fremdlizenzen und Namensnennungen
 
-Dieses Werk steht unter [CC BY-SA 4.0](LICENSE). Diese Datei nennt, worauf es
+Der Code steht unter der [AGPL-3.0](LICENSE), Übungstexte und Diagramme stehen
+unter [CC BY-SA 4.0](data/LICENSE). Die Aufteilung steht im
+[README](README.md#lizenz-und-grundlagen). Diese Datei nennt, worauf das Werk
 aufbaut und was es von Dritten verwendet.
 
 ## Fachliche Grundlagen
@@ -17,7 +19,7 @@ BASPO)**:
 | Lernbaustein «Der Einstieg» | J+S (tool.jugendundsport.ch) | Phasen und Richtwerte der Einstiegsphase im Juniorenfussball |
 
 Die Manuals selbst sind **nicht** Teil dieses Repositories und stehen nicht
-unter CC BY-SA. Übungstexte und Diagramme sind eigene Formulierung bzw. eigene
+unter einer dieser Lizenzen. Übungstexte und Diagramme sind eigene Formulierung bzw. eigene
 Zeichnung in eigener Symbolsprache; jede Übung nennt in `quelle` die Seite des
 Manuals, auf die sie zurückgeht. Die Namensnennung bedeutet keine Billigung
 durch SFV oder BASPO.

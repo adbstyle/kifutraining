@@ -32,6 +32,7 @@ export const FREIGEGEBEN = [
   "/versionen",
   "/impressum",
   "/datenschutz",
+  "/nutzungsbedingungen",
   "/opengraph-image",
   "/twitter-image",
   "/_next/static/",
@@ -40,7 +41,7 @@ export const FREIGEGEBEN = [
 ] as const;
 
 /** Die Seiten der Sitemap (Pfade unter dem Origin). */
-export const SITEMAP_PFADE = ["/", "/versionen", "/impressum", "/datenschutz"] as const;
+export const SITEMAP_PFADE = ["/", "/versionen", "/impressum", "/datenschutz", "/nutzungsbedingungen"] as const;
 
 /** Dienste, die nur eine Link-Vorschau holen, nicht indexieren. Sie dürfen
  *  jede Adresse lesen — sonst bliebe die Vorschau beim Teilen eines

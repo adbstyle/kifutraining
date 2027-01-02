@@ -2957,7 +2957,7 @@ try {
   // ── Übung ändern und öffentlich schalten (#144) ──────────────────────────
   const UNVERAENDERT = "Die Übung ist unverändert.";
   const FREMDE_UEBUNG =
-    "Diese Übung stammt aus dem Kifu-Manual oder gehört jemand anderem. Du kannst sie ansehen und " +
+    "Diese Übung gehört zum Bestand von KiFu oder jemand anderem. Du kannst sie ansehen und " +
     "in deinen Bestand kopieren, aber nicht ändern.";
   const NICHT_SICHTBAR = "Diese Übung gibt es nicht oder sie ist für dein Konto nicht sichtbar.";
   const UEBUNG_SPALTEN =
@@ -8451,7 +8451,7 @@ try {
   const ki = async (k: Konto, name: string, args: Record<string, unknown>) => {
     const aufruf = kiWerkzeuge.get(name);
     assert.ok(aufruf, `Werkzeug ${name} nicht registriert`);
-    return aufruf(args, { http: { authInfo: { token: k.token, clientId: "kern-db", scopes: [], extra: { userId: k.id, origin: "http://localhost:3000" } } } });
+    return aufruf(args, { http: { authInfo: { token: k.token, clientId: "kern-db", scopes: [], extra: { userId: k.id, zugestimmt: true, origin: "http://localhost:3000" } } } });
   };
   const kiWert = (r: KiErgebnis) => {
     assert.ok(!r.isError, `erwartet Erfolg, bekam ${r.content[0]?.text}`);
