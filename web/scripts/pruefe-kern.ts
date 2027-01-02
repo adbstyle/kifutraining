@@ -6653,14 +6653,6 @@ pruefe("Mitteilungen (#483): Route und Schlüssel — force-dynamic, nodejs, kei
   assert.ok(!gleicherSchluessel(null, key));
 });
 
-pruefe("Mitteilungen (#483 PC 5): sync-staging leert die Geräte nach dem Restore, die Tabellen stehen in PUBLIC_TABLES", () => {
-  const yml = readFileSync(join(web, "../.github/workflows/sync-staging.yml"), "utf8");
-  const liste = /PUBLIC_TABLES: "([^"]+)"/.exec(yml)?.[1].split(" ") ?? [];
-  assert.ok(liste.includes("push_abos") && liste.includes("push_auftraege"));
-  assert.deepEqual(liste, [...liste].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), "bytewise sortiert");
-  assert.match(yml, /delete from public\.push_auftraege;\s*\n\s*delete from public\.push_abos;/);
-});
-
 pruefe("Mitteilungen (#483 AK 2–4, 10, 11, 13; PC 6): Texte — Begriff «Mobile», was gespeichert wird, wer zustellt, wann es verschwindet", () => {
   const v = "Lena";
   const dialog = [
@@ -7384,9 +7376,6 @@ pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfs
   // Auf der Übersicht ist sie nur ein Hinweis: Lesefehler lassen ihn weg (Deploy-Fenster), werfen nicht.
   assert.ok(!/vereinbarung\.ok\) throw/.test(uebersicht), "Übersicht wirft nicht wegen der Vereinbarung");
   assert.match(uebersicht, /vereinbarung\?\.ok === true &&/);
-  // sync-staging kennt die neue Tabelle.
-  const yml = readFileSync(join(web, "../.github/workflows/sync-staging.yml"), "utf8");
-  assert.ok((/PUBLIC_TABLES: "([^"]+)"/.exec(yml)?.[1].split(" ") ?? []).includes("verein_zustimmungen"));
 });
 
 // ── Teilnahme-Statistik (#700) ──────────────────────────────────────────────

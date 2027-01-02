@@ -35,7 +35,7 @@
     "check:planung": "tsx scripts/pruefe-planung.ts",
     "check:ki-verein": "tsx --conditions=react-server scripts/pruefe-ki-verein.ts",
     "check:kern-db": "tsx --conditions=react-server scripts/pruefe-kern-db.ts",
-    "sync:storage": "tsx scripts/sync-storage-staging.ts",
+    "staging:bilder-leeren": "tsx scripts/staging-bilder-leeren.ts",
     "gen:feedback-wissen": "node scripts/gen-feedback-wissen.mjs",
     "gen:farb-ersatz": "tsx scripts/gen-farb-ersatz.ts",
     "check:feedback": "tsx scripts/pruefe-feedback.ts"

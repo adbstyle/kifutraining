@@ -1,34 +1,83 @@
-name: Seed Staging (manuell)
+name: Seed Staging (erfundene Daten, manuell)
 
-# Pendant zu seed-prod.yml für die Staging-Umgebung: lädt Manual-Übungen
-# und die gezeichneten Diagramme (data/diagramme/*.json)
-# idempotent nach Staging.
+# Füllt die Testumgebung. Auf Staging liegen nur Manual-Übungen samt Diagrammen
+# (aus dem Repo) und erfundene Daten, nie Daten aus der Produktion: Dieser
+# Workflow kennt kein Prod-Secret (Workflow-Wächter in pr-checks.yml).
 #
-# Warum überhaupt nötig: Diagramme und Manual-Daten liegen als Daten im Repo und
-# gelangen nur über `npm run seed` in eine Datenbank. deploy-staging.yml spielt
-# ausschliesslich Migrationen ein, sync-staging.yml spiegelt Prod-Daten — beide
-# bringen neue Manual-Daten also NICHT nach Staging.
+# Eingabe frei: lädt Manual-Übungen und Diagramme (data/) idempotent nach und
+# legt das Testkonto an, falls es fehlt. Übrige Daten bleiben.
+# Eingabe «leeren»: löscht vorher ALLE Konten, alle Daten in `public` und alle
+# Bilder im Storage. Schema, Vault, Cron und Auth-Einstellungen bleiben.
+#
+# Testkonto: supabase/sync/testkonto.sql legt claude@tester.ch mit erfundenem
+# Verein, Teams, Spieler:innen, Trainings und Terminen an. Das Passwort kommt
+# aus dem Secret STAGING_TESTKONTO_PASSWORT.
+#
+# Nach reset-staging.yml diesen Workflow fahren, sonst ist Staging leer.
 #
 # Läuft der Job ins Timeout oder meldet Verbindungsfehler: Staging ist ein
 # Supabase-Free-Projekt und pausiert nach ~7 Tagen Inaktivität. Dann zuerst im
 # Dashboard wecken und erneut auslösen.
 on:
   workflow_dispatch:
+    inputs:
+      leeren:
+        description: 'Zum Leeren "leeren" eintippen (löscht vorher ALLE Konten, Daten und Bilder auf Staging), sonst frei lassen'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Dieselbe Gruppe wie reset-staging.yml und deploy-staging.yml: Läufe auf der
+# Staging-DB warten aufeinander, statt sich zu überschneiden. GitHub hält je
+# Gruppe einen laufenden und einen wartenden Lauf; ein neu wartender ersetzt
+# einen älteren wartenden.
+concurrency:
+  group: staging-db
+  cancel-in-progress: false
+
+env:
+  # Testkonto auf Staging (supabase/sync/testkonto.sql und Anmeldeprobe).
+  TESTKONTO_EMAIL: claude@tester.ch
 
 jobs:
   seed:
-    name: npm run seed (Staging)
+    name: Erfundene Daten -> Staging
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
-    # Das Seed-Script liest SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY (siehe
-    # web/lib/env.ts) — hier bewusst mit den Staging-Secrets belegt, damit
-    # derselbe Code gegen Staging läuft. env.ts wirft bei fehlendem Secret.
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_STAGING_SERVICE_ROLE_KEY }}
     steps:
+      # Exakter Vergleich in der Shell: `==` in GitHub-Ausdrücken ignoriert
+      # Gross-/Kleinschreibung.
+      - name: Eingabe prüfen
+        id: eingabe
+        env:
+          LEEREN: ${{ inputs.leeren }}
+        run: |
+          case "$LEEREN" in
+            "") echo "leeren=nein" >> "$GITHUB_OUTPUT" ;;
+            leeren) echo "leeren=ja" >> "$GITHUB_OUTPUT" ;;
+            *) echo '::error::Abgebrochen: Eingabe frei lassen oder exakt "leeren" eintippen.'; exit 1 ;;
+          esac
+
+      # Vor jedem Schreibzugriff: Alle Ziele müssen das feste Staging-Projekt
+      # sein (Ref steht schon im öffentlichen Repo, kein Geheimnis). Die DB-URL
+      # muss eine Session-Pooler-URL sein (Port 5432): Die Direktverbindung ist
+      # IPv6-only und von GitHub-Runnern nicht erreichbar.
+      - name: Ziel prüfen (nur Staging)
+        env:
+          STAGING_REF_FEST: lcxxfugtuazsqcahrqou
+          SUPABASE_STAGING_REF: ${{ secrets.SUPABASE_STAGING_REF }}
+          SUPABASE_STAGING_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          SUPABASE_STAGING_DB_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+        run: |
+          fehler() { echo "::error::$1 zeigt nicht auf das feste Staging-Projekt $STAGING_REF_FEST."; exit 1; }
+          [ "$SUPABASE_STAGING_REF" = "$STAGING_REF_FEST" ] || fehler SUPABASE_STAGING_REF
+          [ "${SUPABASE_STAGING_URL%/}" = "https://$STAGING_REF_FEST.supabase.co" ] || fehler SUPABASE_STAGING_URL
+          case "$SUPABASE_STAGING_DB_URL" in
+            *"://postgres.$STAGING_REF_FEST:"*".pooler.supabase.com:5432/"*) ;;
+            *) fehler "SUPABASE_STAGING_DB_URL (Session-Pooler, Port 5432)" ;;
+          esac
+
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
@@ -36,4 +85,93 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      - run: npm run seed
+        working-directory: web
+
+      # Eine Transaktion: Scheitert sie, behält Staging den vorherigen Stand.
+      - name: Konten und Daten löschen
+        if: steps.eingabe.outputs.leeren == 'ja'
+        env:
+          SUPABASE_STAGING_DB_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+        run: |
+          psql "$SUPABASE_STAGING_DB_URL" -X --quiet -v ON_ERROR_STOP=1 \
+            --single-transaction -f supabase/sync/leeren.sql
+
+      # Über die Storage-API: Ein DELETE in storage.objects liesse die Dateien liegen.
+      - name: Bilder löschen
+        if: steps.eingabe.outputs.leeren == 'ja'
+        working-directory: web
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_STAGING_SERVICE_ROLE_KEY }}
+        run: npm run staging:bilder-leeren
+
+      # Das Seed-Script liest SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY, hier mit
+      # den Staging-Secrets belegt. Vor dem Testkonto: dessen Trainings nutzen
+      # die Manual-Übungen.
+      - name: Manual-Übungen und Diagramme laden
+        working-directory: web
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_STAGING_SERVICE_ROLE_KEY }}
+        run: npm run seed
+
+      - name: Testkonto claude@tester.ch und Testdaten anlegen
+        env:
+          SUPABASE_STAGING_DB_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+          STAGING_TESTKONTO_PASSWORT: ${{ secrets.STAGING_TESTKONTO_PASSWORT }}
+        run: |
+          if [ -z "$STAGING_TESTKONTO_PASSWORT" ]; then
+            echo "::warning::Secret STAGING_TESTKONTO_PASSWORT fehlt: kein Testkonto auf Staging."
+          fi
+          psql "$SUPABASE_STAGING_DB_URL" -X --quiet -v ON_ERROR_STOP=1 \
+            -v email="$TESTKONTO_EMAIL" -v passwort="$STAGING_TESTKONTO_PASSWORT" \
+            --single-transaction -f supabase/sync/testkonto.sql
+
+      # Anmeldeprobe wie in der App: Passwort-Anmeldung bei Supabase Auth mit
+      # dem Anon-Key (den Vercel der App gibt; hier über die Management-API
+      # geholt, weil er kein GitHub-Secret ist). Beweist, dass Konto und
+      # Passwort zusammenpassen. Das Passwort geht über stdin an curl, die
+      # Antwort (mit Sitzung) liegt nur in $RUNNER_TEMP und wird nie
+      # ausgegeben. curl wiederholt vorübergehende Fehler (u. a. 429, 5xx).
+      - name: Anmeldung des Testkontos prüfen
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_STAGING_REF: ${{ secrets.SUPABASE_STAGING_REF }}
+          SUPABASE_STAGING_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          STAGING_TESTKONTO_PASSWORT: ${{ secrets.STAGING_TESTKONTO_PASSWORT }}
+        run: |
+          if [ -z "$STAGING_TESTKONTO_PASSWORT" ]; then
+            echo "Kein Passwort-Secret, keine Anmeldeprobe."
+            exit 0
+          fi
+          antwort=$(mktemp "$RUNNER_TEMP/anmeldung.XXXXXX")
+          trap 'rm -f "$antwort"' EXIT
+          scheitern() {
+            echo "::error::Anmeldung als $TESTKONTO_EMAIL scheitert ($1)."
+            exit 1
+          }
+
+          anon=$(curl -fsS --retry 3 --retry-all-errors \
+                   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+                   "https://api.supabase.com/v1/projects/$SUPABASE_STAGING_REF/api-keys" \
+                 | jq -r '.[] | select(.name == "anon") | .api_key') \
+            || scheitern "Anon-Key über die Management-API nicht abrufbar"
+          [ -n "$anon" ] || scheitern "kein Anon-Key im Staging-Projekt"
+          echo "::add-mask::$anon"
+
+          code=$(jq -n --arg email "$TESTKONTO_EMAIL" --arg pw "$STAGING_TESTKONTO_PASSWORT" \
+                   '{email: $email, password: $pw}' \
+                 | curl -sS --retry 3 --retry-all-errors -o "$antwort" -w '%{http_code}' \
+                     -X POST "${SUPABASE_STAGING_URL%/}/auth/v1/token?grant_type=password" \
+                     -H "apikey: $anon" \
+                     -H "Content-Type: application/json" \
+                     --data-binary @-) \
+            || scheitern "Auth nicht erreichbar, curl-Exit $?"
+          ok=$(jq -r --arg email "$TESTKONTO_EMAIL" \
+                 'if (.access_token // "") != "" and .user.email == $email then "ja" else "nein" end' \
+                 "$antwort" 2>/dev/null || echo nein)
+          fehler=$(jq -r '.error_code // .error // empty' "$antwort" 2>/dev/null || true)
+          if [ "$code" != "200" ] || [ "$ok" != "ja" ]; then
+            scheitern "HTTP $code${fehler:+, $fehler}"
+          fi
+          echo "Anmeldung als $TESTKONTO_EMAIL klappt (HTTP 200, Sitzung erhalten)."
