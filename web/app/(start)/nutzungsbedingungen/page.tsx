@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { KontaktAdresse, Platzhalter, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
+import { KontaktAdresse, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
 import { ExternerLink } from "@/components/ui";
 import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, NUTZUNG_FASSUNG, NUTZUNG_PFAD, NUTZUNG_TITEL, TRAEGERSCHAFT, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
 import { REPO_URL } from "@/lib/startseite";
 
-/* Nutzungsbedingungen. ENTWURF, rechtlich noch nicht geprüft; jedes Konto
+/* Nutzungsbedingungen. Jedes Konto
    stimmt der geltenden Fassung zu (NUTZUNG_FASSUNG, SQL-Zwilling
    `nutzung_fassung()`). Wer den Inhalt ändert, setzt eine neue Fassung. */
 export const metadata: Metadata = {
@@ -18,12 +18,11 @@ export default function NutzungsbedingungenSeite() {
     <RechtsSeite
       titel={NUTZUNG_TITEL}
       fassung={NUTZUNG_FASSUNG}
-      hinweis="Diese Fassung gilt, sobald du ihr zustimmst. Ändert sich nach der Prüfung etwas Wesentliches, fragen wir dich erneut."
     >
       <RechtsAbschnitt titel="1. Worum es geht">
         <p>
           KiFu ist ein Community-Projekt für den Kinder- und Juniorenfussball. Es entsteht in der Freizeit, der Code ist
-          offen, und alle sind eingeladen, mitzumachen. «Wir» meint die <Platzhalter>{TRAEGERSCHAFT}</Platzhalter>, die
+          offen, und alle sind eingeladen, mitzumachen. «Wir» meint die {TRAEGERSCHAFT}, die
           KiFu unter ki-fu.ch betreibt (siehe <TextLink href={IMPRESSUM_PFAD}>Impressum</TextLink>). Diese Bedingungen
           gelten für alle, die dort ein Konto haben. Sie gelten weiter, wenn KiFu den Namen oder die Adresse ändert. Ist
           die Trägerschaft gegründet, tritt sie an unsere Stelle; wir sagen es dir dann.

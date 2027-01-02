@@ -142,14 +142,11 @@ einem Weg zur Verwaltung; eine erneute Zustimmung verlangt KiFu nicht. Ist für 
 keine Zustimmung festgehalten — etwa bei Vereinen, die vor Release 1.53.0 gegründet wurden —,
 erscheint derselbe Hinweis, und die Karte sagt dazu, dass die Zustimmung fehlt. Löscht die Verwaltung den Verein, verschwindet der Nachweis mit ihm.
 
-## Entwurf
+## Stand der Rechtstexte
 
-Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung sind Entwürfe aus dem heutigen
-Stand der Anwendung. Jede dieser Seiten trägt oben sichtbar den Hinweis „Entwurf – rechtlich noch nicht
-geprüft." mit dem Zusatz, dass die Rechtsberatung den Text prüft, bevor er gilt, und dass Angaben
-in eckigen Klammern Platzhalter sind. Platzhalter sind farbig hinterlegt: die Trägerschaft, die
-noch gegründet wird, ihre Postadresse und offene Angaben wie der E-Mail-Dienst für die Anmeldung,
-das Vorgehen zum Ausweisen und die Schutzmassnahmen.
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung gelten, wie sie dastehen, und
+nennen oben ihren Stand. Als Betreiberin nennen sie die „Trägerschaft in Gründung"; im Impressum
+steht statt der Adresse „Postadresse folgt mit der Gründung".
 
 ## Suchmaschinen und Link-Vorschau
 
@@ -169,8 +166,8 @@ jede Adresse abrufen.
 
 ## Bekannte Grenzen
 
-Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung sind ungeprüfte Entwürfe mit Platzhaltern;
-die Trägerschaft und ihre Postadresse fehlen. Besucher:innen ohne Konto haben ausser dieser E-Mail-Adresse und GitHub
+Impressum, Datenschutzerklärung, Nutzungsbedingungen und Vereinbarung sind rechtlich noch nicht geprüft;
+Name und Postadresse der Trägerschaft fehlen bis zur Gründung. Besucher:innen ohne Konto haben ausser dieser E-Mail-Adresse und GitHub
 keinen Kontaktweg.
 Vereine, die vor dieser Version gegründet wurden, haben der Vereinbarung nicht zugestimmt und
 werden in KiFu auch nicht dazu aufgefordert; weitere Personen der Verwaltung stimmen nie zu.

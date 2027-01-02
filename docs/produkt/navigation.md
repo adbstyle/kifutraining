@@ -439,8 +439,8 @@ geteilten Seiten; sie gilt für Übung und Training gemeinsam. Die Teilung gibt 
 Hochformat oder einem Telefon steht alles untereinander, und die Breite lässt sich dort nicht
 ziehen.
 
-Impressum und Datenschutzerklärung sind ein sichtbar als Entwurf markierter Text, rechtlich noch
-nicht geprüft; Trägerschaft und Postadresse stehen dort als Platzhalter. Die Seite
+Impressum und Datenschutzerklärung sind rechtlich noch nicht geprüft; Name und Postadresse der
+Trägerschaft folgen mit ihrer Gründung. Die Seite
 „Cookies" beschreibt nur, was im Browser liegt, und die Besucherstatistik. Diese lässt sich nicht
 abwählen, und eine Seite, die über einen ungültigen Link nicht gefunden wird (etwa ein
 Training, das es nicht gibt), zählt sie unter dem eingegebenen Pfad. Eine eigene Einstellung, um Cookies abzuschalten, gibt

@@ -545,7 +545,7 @@ import {
   basisOrigin,
   robotsRegeln,
 } from "../lib/auffindbar";
-import { DATENSCHUTZ_PFAD, ENTWURF_HINWEIS, IMPRESSUM_PFAD, KONTAKT_EMAIL, NUTZUNG_FASSUNG, NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, RECHTLICHE_LINKS, hatNutzungZugestimmt, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "../lib/rechtliches";
+import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, KONTAKT_EMAIL, NUTZUNG_FASSUNG, NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, RECHTLICHE_LINKS, hatNutzungZugestimmt, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "../lib/rechtliches";
 import { TRAGWEITE_VEROEFFENTLICHEN, ZUM_VEROEFFENTLICHEN_FEHLT } from "../lib/training-bedingungen";
 import { FILTER_SCHLUESSEL, REISENDE_SCHLUESSEL, SPIELER_BEREICHE, TEAM_SEITEN, teamBereichAusPfad, teamBereichHref, teamSeitePfad, teamSpielerPfad } from "../lib/team-bereiche";
 import {
@@ -7275,27 +7275,26 @@ pruefe("Auffindbar und Link-Vorschau (#673 AK 1–3): robots nur auf Produktion 
   assert.match(lies("middleware.ts"), /\|robots\\\\\.txt\|sitemap\\\\\.xml\|opengraph-image\|twitter-image\|/);
 });
 
-pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, erreichbar von Startseite, Anmeldung und privatem Link, für Suchmaschinen frei", () => {
+pruefe("Impressum und Datenschutz (#672): Seiten ohne Entwurfshinweis, erreichbar von Startseite, Anmeldung und privatem Link, für Suchmaschinen frei", () => {
   const lies = (d: string) => readFileSync(join(web, d), "utf8");
   const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.equal(IMPRESSUM_PFAD, "/impressum");
   assert.equal(DATENSCHUTZ_PFAD, "/datenschutz");
   assert.deepEqual(RECHTLICHE_LINKS.map((l) => [l.href, l.label]), [["/impressum", "Impressum"], ["/datenschutz", "Datenschutz"], ["/nutzungsbedingungen", "Nutzungsbedingungen"]]);
-  // Entscheid 2: Entwurf, bis die Rechtsberatung geprüft hat — sichtbar auf jeder Seite über das gemeinsame Gerüst.
-  assert.match(ENTWURF_HINWEIS, /^Entwurf – rechtlich noch nicht geprüft\./);
-  const geruest = ohneKommentare(lies("components/start/RechtsSeite.tsx"));
-  assert.match(geruest, /<SectionMessage appearance="warning"[^>]*>\s*\{ENTWURF_HINWEIS\}/);
+  // PO-Entscheid 2027-01-02: Die Texte gelten, ohne Entwurfshinweis und ohne offene Angaben in eckigen Klammern.
+  for (const d of ["components/start/RechtsSeite.tsx", ...["impressum", "datenschutz", "nutzungsbedingungen", "vereinbarung"].map((s) => `app/(start)/${s}/page.tsx`)])
+    assert.ok(!/Entwurf|>\s*\[|Platzhalter/.test(ohneKommentare(lies(d))), `${d}: kein Entwurf, keine Platzhalter`);
   // Die Seiten liegen in der Gruppe (start) (ohne Seitenleiste, ohne Anmeldung), nutzen das Gerüst und sperren Suchmaschinen nicht.
   const impressum = ohneKommentare(lies("app/(start)/impressum/page.tsx"));
   const datenschutz = ohneKommentare(lies("app/(start)/datenschutz/page.tsx"));
   for (const [name, t] of [["impressum", impressum], ["datenschutz", datenschutz]] as const) {
-    assert.match(t, /<RechtsSeite titel=/, `${name}: Gerüst mit Entwurfshinweis`);
+    assert.match(t, /<RechtsSeite titel=/, `${name}: Gerüst`);
     assert.ok(!/robots\s*:/.test(t), `${name}: indexierbar (AK 8)`);
     assert.match(t, /alternates: \{ canonical: (IMPRESSUM_PFAD|DATENSCHUTZ_PFAD) \}/, `${name}: canonical`);
   }
-  // AK 2: Trägerschaft, Postadresse und E-Mail-Adresse für Anfragen (Platzhalter bis zur Gründung).
+  // AK 2: Trägerschaft, Postadresse und E-Mail-Adresse für Anfragen (folgt mit der Gründung).
   assert.match(impressum, /\{TRAEGERSCHAFT\}/);
-  assert.match(impressum, /POSTADRESSE_PLATZHALTER\.map/);
+  assert.match(impressum, /\{POSTADRESSE\}/);
   assert.match(impressum, /<KontaktAdresse \/>/);
   // Epic EK 16, AK 2/6: Auf Produktion steht eine echte E-Mail-Adresse, kein Platzhalter.
   assert.match(KONTAKT_EMAIL, /^[^\s@\[\]]+@[^\s@\[\]]+\.[a-z]{2,}$/i, "KONTAKT_EMAIL ist eine E-Mail-Adresse");
@@ -7304,7 +7303,7 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
   assert.match(datenschutz, /\{AUFBEWAHRUNG_MONATE\} Monaten/);
   assert.match(datenschutz, /KiFu bearbeitet\s+diese Daten in seinem Auftrag/);
   assert.match(datenschutz, /titel="Wo die Daten liegen"/);
-  for (const w of ["Fragen und Feedback:", "Mitteilungen aufs Mobile:", "KI-Assistenten, die du selbst verbindest:", "Kalender, die du selbst abonnierst:"])
+  for (const w of ["E-Mails zur Anmeldung:", "Fragen und Feedback:", "Mitteilungen aufs Mobile:", "KI-Assistenten, die du selbst verbindest:", "Kalender, die du selbst abonnierst:"])
     assert.ok(datenschutz.includes(w), `Ausnahme «${w}»`);
   assert.match(datenschutz, /Dafür brauchst du kein Konto: Schreib an <KontaktAdresse \/>/);
   assert.match(datenschutz, /leiten wir sie an den Verein weiter/);
@@ -7323,9 +7322,9 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
   }
 });
 
-pruefe("Nutzungsbedingungen (ENTWURF): öffentlich lesbar, Fassung mit SQL-Zwilling, ohne Zustimmung nur Konto und Rechtsseiten", () => {
+pruefe("Nutzungsbedingungen: öffentlich lesbar, Fassung mit SQL-Zwilling, ohne Zustimmung nur Konto und Rechtsseiten", () => {
   const lies = (d: string) => readFileSync(join(web, d), "utf8");
-  const migration = lies("../supabase/migrations/20270102150000_nutzung_community.sql");
+  const migration = lies("../supabase/migrations/20270102160000_rechtstexte_gelten.sql");
   assert.ok(migration.includes(`as $$ select '${NUTZUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
   assert.match(lies("app/(start)/nutzungsbedingungen/page.tsx"), /fassung=\{NUTZUNG_FASSUNG\}/);
   assert.ok((FREIGEGEBEN as readonly string[]).includes(NUTZUNG_PFAD) && (SITEMAP_PFADE as readonly string[]).includes(NUTZUNG_PFAD));
@@ -7340,15 +7339,15 @@ pruefe("Nutzungsbedingungen (ENTWURF): öffentlich lesbar, Fassung mit SQL-Zwill
   assert.match(lies("lib/mcp/werkzeug.ts"), /zugestimmt !== true[\s\S]*?NUTZUNG_TEXT\.ki[\s\S]*?pruefeAufrufgrenze\(zugang\.supabase\)/);
 });
 
-pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfshinweis, Zustimmung beim Gründen mit der geltenden Fassung, Hinweis für die Verwaltung", () => {
+pruefe("Vereinbarung zur Auftragsbearbeitung (#675): Seite, Zustimmung beim Gründen mit der geltenden Fassung, Hinweis für die Verwaltung", () => {
   const lies = (d: string) => readFileSync(join(web, d), "utf8");
   const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.equal(VEREINBARUNG_PFAD, "/vereinbarung");
   assert.equal(VEREINBARUNG_TITEL, "Vereinbarung zur Auftragsbearbeitung");
   // Zwilling der Fassung: vereinbarung_fassung() in der Migration (check:kern-db vergleicht mit der laufenden DB).
-  const migration = readFileSync(join(web, "../supabase/migrations/20270102150000_nutzung_community.sql"), "utf8");
+  const migration = readFileSync(join(web, "../supabase/migrations/20270102160000_rechtstexte_gelten.sql"), "utf8");
   assert.ok(migration.includes(`as $$ select '${VEREINBARUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
-  // Seite: Gerüst mit Entwurfshinweis, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
+  // Seite: Gerüst, Fassung sichtbar, ohne Anmeldung, nicht für Suchmaschinen freigegeben.
   const seite = ohneKommentare(lies("app/(start)/vereinbarung/page.tsx"));
   assert.match(seite, /<RechtsSeite titel=\{VEREINBARUNG_TITEL\} fassung=\{VEREINBARUNG_FASSUNG\}>/);
   assert.match(seite, /alternates: \{ canonical: VEREINBARUNG_PFAD \}/);

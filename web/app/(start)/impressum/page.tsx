@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { KontaktAdresse, Platzhalter, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
+import { KontaktAdresse, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
 import { ExternerLink } from "@/components/ui";
-import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, POSTADRESSE_PLATZHALTER, TRAEGERSCHAFT } from "@/lib/rechtliches";
+import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, POSTADRESSE, TRAEGERSCHAFT } from "@/lib/rechtliches";
 import { REPO_URL } from "@/lib/startseite";
 
 /* Impressum (#672 AK 2): wer hinter KiFu steht, mit Postadresse und
-   E-Mail-Adresse für Anfragen. ENTWURF — Trägerschaft, Adresse und E-Mail
-   sind Platzhalter bis zur Gründung (Entscheid 1, 2). Für Suchmaschinen frei
+   E-Mail-Adresse für Anfragen. Name und Adresse der
+   Trägerschaft folgen mit der Gründung (Entscheid 1). Für Suchmaschinen frei
    (AK 8, lib/auffindbar.ts); ohne Anmeldung erreichbar. */
 export const metadata: Metadata = {
   title: "Impressum - KiFu",
@@ -19,12 +19,8 @@ export default function ImpressumSeite() {
     <RechtsSeite titel="Impressum">
       <RechtsAbschnitt titel="Betreiberin">
         <address className="not-italic">
-          <Platzhalter>{TRAEGERSCHAFT}</Platzhalter>
-          {POSTADRESSE_PLATZHALTER.map((zeile) => (
-            <span key={zeile} className="block">
-              <Platzhalter>{zeile}</Platzhalter>
-            </span>
-          ))}
+          {TRAEGERSCHAFT}
+          <span className="block">{POSTADRESSE}</span>
         </address>
         <p>
           KiFu wird von einer Trägerschaft betrieben, die zurzeit gegründet wird. Sobald sie besteht, stehen hier

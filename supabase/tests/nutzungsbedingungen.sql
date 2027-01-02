@@ -22,7 +22,7 @@ create temp table ids (name text primary key, id uuid not null default gen_rando
 insert into ids (name) values ('neu'), ('alt'), ('bestand');
 grant select on ids to authenticated;
 
-select pg_temp.pruefe(nutzung_fassung() = '2027-01-entwurf-2', 'Zwilling NUTZUNG_FASSUNG (web/lib/rechtliches.ts)');
+select pg_temp.pruefe(nutzung_fassung() = '2027-01', 'Zwilling NUTZUNG_FASSUNG (web/lib/rechtliches.ts)');
 
 insert into auth.users (id, email, raw_user_meta_data)
 select id, 'nutzung-' || name || '@test.local',
