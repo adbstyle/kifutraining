@@ -25,7 +25,7 @@
 -- `passwort` (GitHub-Secret
 -- STAGING_TESTKONTO_PASSWORT). Das Passwort steht nie im Repo; ist es leer und
 -- fehlt das Konto, geschieht nichts (Warnung). Besteht das Konto schon,
--- braucht es kein Passwort und behält seines.
+-- bekommt es das Passwort aus dem Secret; ohne Secret behält es seines.
 --
 -- Wiederholbar: Steht das Konto schon in einem Verein, legt der Baustein
 -- keine Testdaten an. Übungen kommen aus der Manual-Bibliothek (öffentliche
@@ -48,6 +48,10 @@ declare
 begin
   select id into v_uid from auth.users where email = v_email;
   if v_uid is not null then
+    if coalesce(v_pw, '') <> '' then
+      update auth.users set encrypted_password = extensions.crypt(v_pw, extensions.gen_salt('bf', 10)), updated_at = now()
+       where id = v_uid;
+    end if;
     raise warning 'testkonto: Konto % besteht schon', v_email;
     return;
   end if;

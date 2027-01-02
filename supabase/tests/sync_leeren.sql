@@ -1,4 +1,4 @@
--- Baustein supabase/sync/leeren.sql (seed-staging.yml, Schalter «leeren»):
+-- Baustein supabase/sync/leeren.sql (seed-staging.yml, Eingabe «leeren»):
 -- Danach gibt es kein Konto und in keiner public-Tabelle eine Zeile.
 -- Alles in einer Transaktion mit rollback; hinterlässt nichts.
 

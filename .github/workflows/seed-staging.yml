@@ -4,9 +4,9 @@ name: Seed Staging (erfundene Daten, manuell)
 # (aus dem Repo) und erfundene Daten, nie Daten aus der Produktion: Dieser
 # Workflow kennt kein Prod-Secret (Workflow-Wächter in pr-checks.yml).
 #
-# Ohne «leeren»: lädt Manual-Übungen und Diagramme (data/) idempotent nach und
+# Eingabe frei: lädt Manual-Übungen und Diagramme (data/) idempotent nach und
 # legt das Testkonto an, falls es fehlt. Übrige Daten bleiben.
-# Mit «leeren»: löscht vorher ALLE Konten, alle Daten in `public` und alle
+# Eingabe «leeren»: löscht vorher ALLE Konten, alle Daten in `public` und alle
 # Bilder im Storage. Schema, Vault, Cron und Auth-Einstellungen bleiben.
 #
 # Testkonto: supabase/sync/testkonto.sql legt claude@tester.ch mit erfundenem
@@ -22,9 +22,9 @@ on:
   workflow_dispatch:
     inputs:
       leeren:
-        description: "Vorher alle Konten, Daten und Bilder auf Staging löschen"
-        type: boolean
-        default: false
+        description: 'Zum Leeren "leeren" eintippen (löscht vorher ALLE Konten, Daten und Bilder auf Staging), sonst frei lassen'
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -46,6 +46,19 @@ jobs:
     name: Erfundene Daten -> Staging
     runs-on: ubuntu-latest
     steps:
+      # Exakter Vergleich in der Shell: `==` in GitHub-Ausdrücken ignoriert
+      # Gross-/Kleinschreibung.
+      - name: Eingabe prüfen
+        id: eingabe
+        env:
+          LEEREN: ${{ inputs.leeren }}
+        run: |
+          case "$LEEREN" in
+            "") echo "leeren=nein" >> "$GITHUB_OUTPUT" ;;
+            leeren) echo "leeren=ja" >> "$GITHUB_OUTPUT" ;;
+            *) echo '::error::Abgebrochen: Eingabe frei lassen oder exakt "leeren" eintippen.'; exit 1 ;;
+          esac
+
       # Vor jedem Schreibzugriff: Alle Ziele müssen das feste Staging-Projekt
       # sein (Ref steht schon im öffentlichen Repo, kein Geheimnis). Die DB-URL
       # muss eine Session-Pooler-URL sein (Port 5432): Die Direktverbindung ist
@@ -76,7 +89,7 @@ jobs:
 
       # Eine Transaktion: Scheitert sie, behält Staging den vorherigen Stand.
       - name: Konten und Daten löschen
-        if: ${{ inputs.leeren }}
+        if: steps.eingabe.outputs.leeren == 'ja'
         env:
           SUPABASE_STAGING_DB_URL: ${{ secrets.SUPABASE_STAGING_DB_URL }}
         run: |
@@ -85,7 +98,7 @@ jobs:
 
       # Über die Storage-API: Ein DELETE in storage.objects liesse die Dateien liegen.
       - name: Bilder löschen
-        if: ${{ inputs.leeren }}
+        if: steps.eingabe.outputs.leeren == 'ja'
         working-directory: web
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}

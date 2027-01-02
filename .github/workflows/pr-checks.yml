@@ -22,7 +22,9 @@ jobs:
       # Ohne Gross-/Kleinschreibung, wie GitHub Secret-Namen behandelt.
       - name: Staging-Workflows ohne Prod-Secrets
         run: |
-          for DATEI in $(grep -liE 'SUPABASE_STAGING_' .github/workflows/*.yml | grep -v '/pr-checks.yml$'); do
+          DATEIEN=$(grep -rliE 'SUPABASE_STAGING_' .github/workflows --include='*.yml' --include='*.yaml' | grep -v '/pr-checks.yml$' || true)
+          if [ -z "$DATEIEN" ]; then echo "::error::Kein Staging-Workflow gefunden, der Wächter prüft nichts."; exit 1; fi
+          for DATEI in $DATEIEN; do
             echo "Prüfe $DATEI"
             if grep -niE 'SUPABASE_PROD_|secrets\.SUPABASE_(DB_PASSWORD|URL|SERVICE_ROLE_KEY)\b|secrets[[:space:]]*\[|toJSON[[:space:]]*\([[:space:]]*secrets' "$DATEI"; then
               echo "::error::$DATEI nennt ein Prod-Secret oder greift auf secrets als Ganzes bzw. per Index zu (siehe Zeilen oben)."

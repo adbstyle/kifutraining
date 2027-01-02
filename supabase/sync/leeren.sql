@@ -1,4 +1,4 @@
--- Leert die Testumgebung (seed-staging.yml, Schalter «leeren»): alle Konten
+-- Leert die Testumgebung (seed-staging.yml, Eingabe «leeren»): alle Konten
 -- samt Sitzungen und KI-Zugängen und alle Zeilen in `public`. Schema, Vault,
 -- Cron, Storage und Auth-Einstellungen bleiben. Ein einziges `truncate`, darum
 -- spielt die Reihenfolge der Fremdschlüssel keine Rolle.

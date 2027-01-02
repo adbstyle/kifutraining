@@ -1,5 +1,5 @@
 // Löscht alle Dateien im Bucket «exercise-images» der Testumgebung. Teil von
-// .github/workflows/seed-staging.yml (Schalter «leeren»).
+// .github/workflows/seed-staging.yml (Eingabe «leeren»).
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (Staging). Das Skript
 // läuft nur gegen das feste Staging-Projekt.

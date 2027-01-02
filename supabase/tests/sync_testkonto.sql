@@ -6,7 +6,7 @@
 --     (eines mit zwei Varianten und vollständig, eines vollständig mit einer
 --     Variante, eines unvollständig) und in F vier anstehende Termine, davon
 --     ein Spiel, in E zwei, in D einer.
--- (c) Ein zweiter Lauf ändert nichts.
+-- (c) Ein zweiter Lauf legt nichts an und zieht nur das Passwort nach.
 -- Braucht die Manual-Übungen (in der CI läuft der Seed vor den psql-Tests
 -- nicht: dann fehlen sie, und der Test legt je Block eine Attrappe an).
 -- Alles in einer Transaktion mit rollback; hinterlässt nichts.
@@ -118,7 +118,8 @@ begin
   end if;
 end $$;
 
--- (c) Zweiter Lauf: keine neuen Zeilen.
+-- (c) Zweiter Lauf: keine neuen Zeilen, das Passwort folgt dem Secret.
+update auth.users set encrypted_password = 'veraltet' where email = 'claude@tester.ch';
 \ir ../sync/testkonto.sql
 do $$
 begin
@@ -127,6 +128,9 @@ begin
               (select count(*) from public.spieler), (select count(*) from public.trainings),
               (select count(*) from public.training_termine))) then
     raise exception '(c) zweiter Lauf hat Zeilen angelegt';
+  end if;
+  if (select encrypted_password = 'veraltet' from auth.users where email = 'claude@tester.ch') then
+    raise exception '(c) zweiter Lauf hat das Passwort nicht nachgezogen';
   end if;
 end $$;
 
