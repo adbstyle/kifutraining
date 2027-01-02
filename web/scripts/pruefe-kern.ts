@@ -533,7 +533,7 @@ import {
   katalogWeiterleitung,
   nurMitKontoZiel,
 } from "../lib/startseite";
-import { NUR_MIT_KONTO_PRAEFIXE, abfrageAus, angemeldetWeiter, istNurMitKonto, nurMitKontoAdresse } from "../lib/weiterleitung";
+import { NUR_MIT_KONTO_PRAEFIXE, abfrageAus, angemeldetWeiter, brauchtZustimmung, istNurMitKonto, nurMitKontoAdresse, zustimmungAdresse } from "../lib/weiterleitung";
 import { HERKUNFT_LABEL } from "../lib/labels";
 import {
   FREIGEGEBEN,
@@ -545,7 +545,7 @@ import {
   basisOrigin,
   robotsRegeln,
 } from "../lib/auffindbar";
-import { DATENSCHUTZ_PFAD, ENTWURF_HINWEIS, IMPRESSUM_PFAD, KONTAKT_EMAIL, RECHTLICHE_LINKS, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "../lib/rechtliches";
+import { DATENSCHUTZ_PFAD, ENTWURF_HINWEIS, IMPRESSUM_PFAD, KONTAKT_EMAIL, NUTZUNG_FASSUNG, NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, RECHTLICHE_LINKS, hatNutzungZugestimmt, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "../lib/rechtliches";
 import { TRAGWEITE_VEROEFFENTLICHEN, ZUM_VEROEFFENTLICHEN_FEHLT } from "../lib/training-bedingungen";
 import { FILTER_SCHLUESSEL, REISENDE_SCHLUESSEL, SPIELER_BEREICHE, TEAM_SEITEN, teamBereichAusPfad, teamBereichHref, teamSeitePfad, teamSpielerPfad } from "../lib/team-bereiche";
 import {
@@ -7139,7 +7139,7 @@ pruefe("Übungen und Trainings nur mit Konto (#669): Umleitung mit Hinweis und R
   assert.equal(angemeldetWeiter("/login", q("redirect=%2Fregistrieren")), "/", "keine Schleife");
   assert.equal(angemeldetWeiter("/registrieren", q("redirect=%2Fteams")), "/");
   for (const p of ["/", "/passwort-neu", "/passwort-vergessen", "/oauth/zustimmen", "/loginx"]) assert.equal(angemeldetWeiter(p, q("")), null, p);
-  assert.match(ohneKommentare(readFileSync(join(web, "lib/supabase/middleware.ts"), "utf8")), /const weiter = user \? angemeldetWeiter\(request\.nextUrl\.pathname, request\.nextUrl\.searchParams\) : null;/);
+  assert.match(ohneKommentare(readFileSync(join(web, "lib/supabase/middleware.ts"), "utf8")), /request\.method === "GET" && brauchtZustimmung\(pfad\) && !hatNutzungZugestimmt\(user\)\s*\? zustimmungAdresse\(pfad, request\.nextUrl\.search\)\s*: angemeldetWeiter\(pfad, request\.nextUrl\.searchParams\);/);
   assert.equal(nurMitKontoZiel({ nur_mit_konto: "1", redirect: "/training/x?variante=2" }), "/training/x?variante=2");
   assert.equal(nurMitKontoZiel({ nur_mit_konto: "1", redirect: "//boese.example" }), UEBUNGEN_PFAD, "fremdes Ziel fällt auf den Katalog");
   assert.equal(nurMitKontoZiel({ nur_mit_konto: "1" }), UEBUNGEN_PFAD);
@@ -7210,7 +7210,7 @@ pruefe("Auffindbar und Link-Vorschau (#673 AK 1–3): robots nur auf Produktion 
   const prod = robotsRegeln("production");
   assert.deepEqual(prod[0], {
     userAgent: "*",
-    allow: ["/$", "/startseite", "/versionen", "/impressum", "/datenschutz", "/opengraph-image", "/twitter-image", "/_next/static/", "/_next/image", "/icon.svg"],
+    allow: ["/$", "/startseite", "/versionen", "/impressum", "/datenschutz", "/nutzungsbedingungen", "/opengraph-image", "/twitter-image", "/_next/static/", "/_next/image", "/icon.svg"],
     disallow: "/",
   });
   assert.deepEqual([...FREIGEGEBEN], prod[0].allow);
@@ -7223,7 +7223,7 @@ pruefe("Auffindbar und Link-Vorschau (#673 AK 1–3): robots nur auf Produktion 
   assert.match(robots, /rules: robotsRegeln\(process\.env\.VERCEL_ENV\)/);
   assert.match(robots, /produktion \? \{ sitemap:/, "Sitemap nur auf Produktion angekündigt");
   // Sitemap = die freigegebenen Seiten.
-  assert.deepEqual([...SITEMAP_PFADE], ["/", "/versionen", "/impressum", "/datenschutz"]);
+  assert.deepEqual([...SITEMAP_PFADE], ["/", "/versionen", "/impressum", "/datenschutz", "/nutzungsbedingungen"]);
   for (const p of SITEMAP_PFADE.filter((p) => p !== "/")) assert.ok(FREIGEGEBEN.includes(p as (typeof FREIGEGEBEN)[number]), `${p} in robots frei`);
   assert.match(ohneKommentare(lies("app/sitemap.ts")), /SITEMAP_PFADE\.map/);
   assert.equal(basisOrigin(undefined), PRODUKTION_ORIGIN);
@@ -7278,7 +7278,7 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
   const ohneKommentare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.equal(IMPRESSUM_PFAD, "/impressum");
   assert.equal(DATENSCHUTZ_PFAD, "/datenschutz");
-  assert.deepEqual(RECHTLICHE_LINKS.map((l) => [l.href, l.label]), [["/impressum", "Impressum"], ["/datenschutz", "Datenschutz"]]);
+  assert.deepEqual(RECHTLICHE_LINKS.map((l) => [l.href, l.label]), [["/impressum", "Impressum"], ["/datenschutz", "Datenschutz"], ["/nutzungsbedingungen", "Nutzungsbedingungen"]]);
   // Entscheid 2: Entwurf, bis die Rechtsberatung geprüft hat — sichtbar auf jeder Seite über das gemeinsame Gerüst.
   assert.match(ENTWURF_HINWEIS, /^Entwurf – rechtlich noch nicht geprüft\./);
   const geruest = ohneKommentare(lies("components/start/RechtsSeite.tsx"));
@@ -7319,6 +7319,23 @@ pruefe("Impressum und Datenschutz (#672, ENTWURF): Seiten mit Entwurfshinweis, e
     assert.ok((FREIGEGEBEN as readonly string[]).includes(p), `${p} in robots frei`);
     assert.ok((SITEMAP_PFADE as readonly string[]).includes(p), `${p} in der Sitemap`);
   }
+});
+
+pruefe("Nutzungsbedingungen (ENTWURF): öffentlich lesbar, Fassung mit SQL-Zwilling, ohne Zustimmung nur Konto und Rechtsseiten", () => {
+  const lies = (d: string) => readFileSync(join(web, d), "utf8");
+  const migration = lies("../supabase/migrations/20270102120000_nutzungsbedingungen.sql");
+  assert.ok(migration.includes(`as $$ select '${NUTZUNG_FASSUNG}'::text $$;`), "SQL-Zwilling der Fassung");
+  assert.match(lies("app/(start)/nutzungsbedingungen/page.tsx"), /fassung=\{NUTZUNG_FASSUNG\}/);
+  assert.ok((FREIGEGEBEN as readonly string[]).includes(NUTZUNG_PFAD) && (SITEMAP_PFADE as readonly string[]).includes(NUTZUNG_PFAD));
+  assert.ok(hatNutzungZugestimmt({ user_metadata: { nutzung_fassung: NUTZUNG_FASSUNG } }));
+  for (const user_metadata of [undefined, {}, { nutzung_fassung: "2020-01-alt" }]) assert.ok(!hatNutzungZugestimmt({ user_metadata }));
+  for (const p of ["/uebungen", "/uebung/x/edit", "/trainings", "/training/neu", "/team/1", "/teams", "/verein", "/neu", "/oauth/consent"])
+    assert.ok(brauchtZustimmung(p), `${p} erst nach der Zustimmung`);
+  for (const p of ["/", "/konto", "/konto/daten", "/cookies", "/versionen", "/datenschutz", NUTZUNG_PFAD, NUTZUNG_ZUSTIMMEN_PFAD, "/passwort-neu", "/abholen/x"])
+    assert.ok(!brauchtZustimmung(p), `${p} bleibt frei`);
+  assert.equal(zustimmungAdresse("/team/1", "?termin=2"), "/nutzungsbedingungen/zustimmen?redirect=%2Fteam%2F1%3Ftermin%3D2");
+  // Der KI-Zugang prüft vor jedem Werkzeug.
+  assert.match(lies("lib/mcp/werkzeug.ts"), /zugestimmt !== true[\s\S]*?NUTZUNG_TEXT\.ki[\s\S]*?pruefeAufrufgrenze\(zugang\.supabase\)/);
 });
 
 pruefe("Vereinbarung zur Auftragsbearbeitung (#675, ENTWURF): Seite mit Entwurfshinweis, Zustimmung beim Gründen mit der geltenden Fassung, Hinweis für die Verwaltung", () => {

@@ -100,8 +100,8 @@ die Startseite, Impressum, Datenschutz, die Vereinbarung zur Auftragsbearbeitung
 der Startseite. Oben steht eine Kopfzeile, die beim Scrollen stehen bleibt: die Marke, die zur
 Startseite führt, ab mittlerer Breite die Sprünge „Funktionen" und „KI-Assistent" zu den
 Abschnitten der Startseite, dazu „Anmelden" und, ausser auf einem Telefon, „Kostenlos
-registrieren". Unten steht eine Fusszeile mit „Versionen", „Cookies", „Impressum", „Datenschutz"
-und „GitHub", das ausserhalb von KiFu öffnet. Die Seiten der Anwendung behalten darin ihre
+registrieren". Unten steht eine Fusszeile mit „Versionen", „Cookies", „Impressum", „Datenschutz",
+„Nutzungsbedingungen" und „GitHub", das ausserhalb von KiFu öffnet. Die Seiten der Anwendung behalten darin ihre
 Brotkrumen, deren Zeile klebt aber nicht, weil oben schon die Kopfzeile des Rahmens steht; den
 Knopf zum Verkleinern der Leiste gibt es nicht. Übungen und Trainings gibt es ohne Konto nicht
 (siehe [Konto und Zugang](konto-und-zugang.md#ohne-konto)).

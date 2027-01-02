@@ -69,7 +69,8 @@ begin
   values (
     '00000000-0000-0000-0000-000000000000', v_uid, 'authenticated', 'authenticated', v_email,
     extensions.crypt(v_pw, extensions.gen_salt('bf', 10)), now(),
-    '{"provider":"email","providers":["email"]}', '{"email_verified":true}', now(), now(),
+    '{"provider":"email","providers":["email"]}',
+    jsonb_build_object('email_verified', true, 'nutzung_fassung', public.nutzung_fassung()), now(), now(),
     '', '', '', '', '', '', '', '', false, false);
   insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
   values (v_uid::text, v_uid,

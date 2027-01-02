@@ -11,6 +11,7 @@ import type { z } from "zod";
 import { createBearerClient } from "@/lib/supabase/bearer";
 import type { KernErgebnis, KernFehler } from "@/lib/kern/ergebnis";
 import { ausKern, fehlerErgebnis } from "@/lib/mcp/ergebnis";
+import { NUTZUNG_TEXT } from "@/lib/rechtliches";
 import { pruefeAufrufgrenze } from "@/lib/mcp/aufrufgrenze";
 import { meldungGebremst } from "@/lib/mcp/regeln";
 
@@ -57,7 +58,7 @@ export type Zugang = {
 };
 
 /** Was die Token-Prüfung in `AuthInfo.extra` ablegt (app/api/mcp/route.ts). */
-export type ZugangExtra = { userId: string; origin: string };
+export type ZugangExtra = { userId: string; origin: string; zugestimmt: boolean };
 
 function zugangAus(authInfo: AuthInfo | undefined): Zugang | null {
   const extra = authInfo?.extra as Partial<ZugangExtra> | undefined;
@@ -119,6 +120,14 @@ export function werkzeug<E extends z.ZodObject, A extends z.ZodObject>(
       return fehlerErgebnis({
         art: "technisch",
         meldung: "Kein gültiger Zugang. Bitte die Verbindung zu KiFu neu herstellen.",
+      });
+    }
+    // Ohne Zustimmung zu den Nutzungsbedingungen arbeitet auch der KI-Zugang
+    // nicht. Kein 401: Der Client meldete sich sonst vergeblich neu an.
+    if ((ctx.http?.authInfo?.extra as Partial<ZugangExtra> | undefined)?.zugestimmt !== true) {
+      return fehlerErgebnis({
+        art: "keine_rechte",
+        meldung: NUTZUNG_TEXT.ki(zugang.url("nutzungsbedingungen", "zustimmen")),
       });
     }
     try {

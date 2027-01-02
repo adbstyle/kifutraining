@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { oeffentlicherOrigin } from "@/lib/origin";
-import { sichererRuecksprung } from "@/lib/weiterleitung";
+import { brauchtZustimmung, sichererRuecksprung, zustimmungAdresse } from "@/lib/weiterleitung";
+import { NUTZUNG_FASSUNG, NUTZUNG_FELD, NUTZUNG_TEXT, hatNutzungZugestimmt } from "@/lib/rechtliches";
 import { STORAGE_BUCKET, bildUrlToPath } from "@/lib/storage";
 import { eigeneBildPfade } from "@/lib/fassung";
 import { loescheKonto } from "@/lib/kern/verein";
@@ -25,6 +26,8 @@ export type AuthState = {
   status: "idle" | "error" | "confirm" | "reset-sent" | "needs-confirmation";
   message?: string;
   email?: string;
+  /** Betrifft die Meldung die Zustimmung, steht sie dort statt am Passwort. */
+  feld?: "nutzung";
 };
 
 /** Login per E-Mail + Passwort (Story 5). */
@@ -40,7 +43,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     const notConfirmed =
@@ -51,7 +54,12 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     if (notConfirmed) return { status: "needs-confirmation", email };
     return { status: "error", email, message: "E-Mail oder Passwort ist falsch." };
   }
-  redirect(next);
+  // Direkt zum Zustimmen: Lenkte erst die Middleware um, stünde die Seite zum
+  // Zustimmen unter der Adresse des Ziels (Weiterleitung aus einer Aktion).
+  // «/» führt Angemeldete in den Arbeitsbereich, braucht sie also auch.
+  const [pfad, ...rest] = next.split(/(?=[?#])/);
+  const offen = !hatNutzungZugestimmt(data.user) && (pfad === "/" || brauchtZustimmung(pfad));
+  redirect(offen ? zustimmungAdresse(pfad, rest.join("")) : next);
 }
 
 /** Registrierung. Zeigt IMMER den Bestätigungs-Screen (Supabase obfuskiert
@@ -70,13 +78,18 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
   if (password !== confirm) {
     return { status: "error", message: "Die Passwörter stimmen nicht überein.", email };
   }
+  // Die Fassung kommt aus dem Formular: Wer eine ältere Seite offen hatte,
+  // liest zuerst die neue.
+  if (formData.get("nutzung") !== NUTZUNG_FASSUNG) {
+    return { status: "error", feld: "nutzung", message: NUTZUNG_TEXT.fehlt, email };
+  }
 
   const origin = await oeffentlicherOrigin();
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/confirm` },
+    options: { emailRedirectTo: `${origin}/auth/confirm`, data: { [NUTZUNG_FELD]: NUTZUNG_FASSUNG } },
   });
 
   if (error) {
@@ -90,6 +103,21 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
     };
   }
   return { status: "confirm", email };
+}
+
+/** Den Nutzungsbedingungen zustimmen, mit einem Konto, das es noch nicht getan
+ *  hat (siehe `brauchtZustimmung`). Danach weiter zum gewünschten Ziel. */
+export async function nutzungZustimmen(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  if (formData.get("nutzung") !== NUTZUNG_FASSUNG) {
+    return { status: "error", feld: "nutzung", message: NUTZUNG_TEXT.fehlt };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ data: { [NUTZUNG_FELD]: NUTZUNG_FASSUNG } });
+  if (error) {
+    console.error("[konto] Nutzungsbedingungen", error);
+    return { status: "error", message: "Das liess sich gerade nicht speichern. Bitte erneut versuchen." };
+  }
+  redirect(sichererRuecksprung(formData.get("redirect")));
 }
 
 /** Bestätigungsmail erneut senden (für „E-Mail noch nicht bestätigt"). */

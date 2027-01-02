@@ -9,7 +9,8 @@ Anmeldung über fremde Dienste gibt es nicht. Zum Anmelden und Registrieren füh
 „Kostenlos registrieren" auf der Startseite. Die Seite zum Registrieren sagt, was danach kommt:
 „Erstelle ein Konto. Danach gründest du einen Verein oder lässt dich in Verein und Team
 aufnehmen." Bei der Registrierung braucht es die Adresse, ein
-Passwort von mindestens acht Zeichen und dessen Wiederholung. Danach erscheint immer derselbe
+Passwort von mindestens acht Zeichen, dessen Wiederholung und die Zustimmung zu den
+Nutzungsbedingungen (siehe unten). Danach erscheint immer derselbe
 Hinweis, dass ein Bestätigungslink unterwegs sei — auch dann, wenn die Adresse längst
 registriert ist. So verrät die Anwendung nicht, wer bei ihr ein Konto hat. Nutzbar wird das
 Konto erst, wenn der Link in der Mail angeklickt wurde; er führt angemeldet in den eigenen
@@ -30,6 +31,27 @@ Ein vergessenes Passwort setzt man über die eigene Adresse zurück. Auch hier a
 Anwendung immer gleich, ob das Konto existiert oder nicht. Der Link führt auf eine Seite, auf
 der ein neues Passwort zweimal einzugeben ist; das alte Passwort wird dabei abgelehnt. Einen
 Weg, das Passwort im laufenden Betrieb ohne diesen Mailversand zu wechseln, gibt es nicht.
+
+## Nutzungsbedingungen
+
+Die Nutzungsbedingungen stehen ohne Anmeldung offen, verlinkt neben Impressum und Datenschutz. Wie
+die anderen Rechtstexte sind sie ein sichtbar markierter, rechtlich ungeprüfter Entwurf; als
+Betreiberin nennen sie die „Trägerschaft in Gründung".
+
+Jedes Konto stimmt ihnen ausdrücklich zu. Beim Registrieren geschieht das mit einem Häkchen, das nie
+vorausgewählt ist. Ein Konto, das der geltenden Fassung noch nicht zugestimmt hat, kommt beim Öffnen
+von Übungen, Trainings, Teams, Verein und der Erlauben-Seite für KI-Assistenten zuerst auf eine Seite
+zum Zustimmen und danach an sein Ziel. Ein verbundener KI-Assistent erhält bis dahin auf jeden Aufruf
+die Antwort, dass die Zustimmung fehlt und wo man sie gibt; neu verbinden muss man ihn danach nicht.
+Zustimmen kann nur die Person selbst in der Anwendung.
+
+Wer nicht einverstanden ist, kann sich abmelden oder unter „Daten und Konto" das Konto löschen; für
+die letzte Vereinsverwaltung gelten dabei die üblichen Regeln (siehe [Konto löschen](#konto-löschen)).
+Frei bleiben auch „Cookies", „Versionen" und die Rechtstexte. Private Links und Kalender-Abos laufen
+weiter: Spieler:innen und Eltern stimmen nichts zu.
+
+Der Reiter „Daten und Konto" zeigt, wann man der geltenden Fassung zugestimmt hat. Gilt eine neue
+Fassung, stimmen alle Konten erneut zu. Mit dem Konto verschwindet auch der Nachweis.
 
 ## Was im Konto steht
 

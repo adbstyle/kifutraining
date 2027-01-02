@@ -8,7 +8,7 @@ import { ENTWURF_HINWEIS, KONTAKT_EMAIL, RECHTLICHES_STAND } from "@/lib/rechtli
    bis die Rechtsberatung den Text geprüft hat — der Entwurfshinweis, danach
    die Abschnitte als ruhiger Fliesstext in einer lesbaren Spalte. Kein neuer
    Baustein im Kit: SectionMessage für den Hinweis, sonst Typo-Rollen. */
-export function RechtsSeite({ titel, fassung, children }: { titel: string; fassung?: string; children: ReactNode }) {
+export function RechtsSeite({ titel, fassung, hinweis = "Die Rechtsberatung prüft den Text, bevor er gilt.", children }: { titel: string; fassung?: string; hinweis?: string; children: ReactNode }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="type-headline-medium text-on-surface">{titel}</h1>
@@ -17,8 +17,7 @@ export function RechtsSeite({ titel, fassung, children }: { titel: string; fassu
         {fassung && <> · Fassung {fassung}</>}
       </p>
       <SectionMessage appearance="warning" className="mt-6">
-        {ENTWURF_HINWEIS} Die Rechtsberatung prüft den Text, bevor er gilt. Angaben in eckigen Klammern sind
-        Platzhalter.
+        {ENTWURF_HINWEIS} {hinweis} Angaben in eckigen Klammern sind Platzhalter.
       </SectionMessage>
       <div className="mt-8 flex flex-col gap-8">{children}</div>
     </article>

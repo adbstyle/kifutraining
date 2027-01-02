@@ -8,6 +8,8 @@
 //
 // REIN: ohne Server-Importe, damit `check:ki-zugang` sie prüfen kann.
 
+import { NUTZUNG_ZUSTIMMEN_PFAD } from "@/lib/rechtliches";
+
 /** Nur relative Pfade dieser Anwendung; alles andere fällt auf `rueckfall`. */
 export function sichererRuecksprung(roh: unknown, rueckfall = "/"): string {
   const v = typeof roh === "string" ? roh : "";
@@ -37,6 +39,21 @@ export const NUR_MIT_KONTO_PARAMETER = "nur_mit_konto";
 
 export function istNurMitKonto(pfad: string): boolean {
   return NUR_MIT_KONTO_PRAEFIXE.some((p) => pfad === p || pfad.startsWith(p + "/"));
+}
+
+/** Was ein Konto erst nach der Zustimmung zu den Nutzungsbedingungen öffnet:
+ *  alles, womit man arbeitet, und das Verbinden eines KI-Assistenten. Frei
+ *  bleiben das Konto (dort lässt es sich löschen), die Rechtsseiten, «Cookies»
+ *  und «Versionen»; private Links und Kalender-Abos hängen an keinem Konto. */
+const NUR_MIT_ZUSTIMMUNG_PRAEFIXE = [...NUR_MIT_KONTO_PRAEFIXE, "/neu", "/team", "/teams", "/verein", "/oauth/consent"];
+
+export function brauchtZustimmung(pfad: string): boolean {
+  return NUR_MIT_ZUSTIMMUNG_PRAEFIXE.some((p) => pfad === p || pfad.startsWith(p + "/"));
+}
+
+/** Die Seite zum Zustimmen; der Rücksprung trägt Pfad UND Abfrage. */
+export function zustimmungAdresse(pfad: string, abfrage: string): string {
+  return `${NUTZUNG_ZUSTIMMEN_PFAD}?${new URLSearchParams({ redirect: pfad + abfrage })}`;
 }
 
 /** Die Startseite mit Hinweis; der Rücksprung trägt Pfad UND Abfrage, damit

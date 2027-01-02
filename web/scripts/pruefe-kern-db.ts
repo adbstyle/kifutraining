@@ -8451,7 +8451,7 @@ try {
   const ki = async (k: Konto, name: string, args: Record<string, unknown>) => {
     const aufruf = kiWerkzeuge.get(name);
     assert.ok(aufruf, `Werkzeug ${name} nicht registriert`);
-    return aufruf(args, { http: { authInfo: { token: k.token, clientId: "kern-db", scopes: [], extra: { userId: k.id, origin: "http://localhost:3000" } } } });
+    return aufruf(args, { http: { authInfo: { token: k.token, clientId: "kern-db", scopes: [], extra: { userId: k.id, zugestimmt: true, origin: "http://localhost:3000" } } } });
   };
   const kiWert = (r: KiErgebnis) => {
     assert.ok(!r.isError, `erwartet Erfolg, bekam ${r.content[0]?.text}`);

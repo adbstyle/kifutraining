@@ -42,7 +42,7 @@ async function pruefeToken(token: string | undefined, origin: string): Promise<A
   if (!token) return undefined;
   const zugang = await verifiziereZugang(token);
   if (!zugang) return undefined;
-  const extra: ZugangExtra = { userId: zugang.userId, origin };
+  const extra: ZugangExtra = { userId: zugang.userId, origin, zugestimmt: zugang.zugestimmt };
   return {
     token,
     clientId: zugang.clientId,

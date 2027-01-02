@@ -2,7 +2,8 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { PFAD_HEADER } from "@/lib/pfad";
-import { angemeldetWeiter, istNurMitKonto, loginAdresse, nurMitKontoAdresse } from "@/lib/weiterleitung";
+import { hatNutzungZugestimmt } from "@/lib/rechtliches";
+import { angemeldetWeiter, brauchtZustimmung, istNurMitKonto, loginAdresse, nurMitKontoAdresse, zustimmungAdresse } from "@/lib/weiterleitung";
 
 // URL-Präfixe, die ein eingeloggtes Konto erfordern (UX-Guard; die echte
 // Durchsetzung bleibt RLS). Route-Groups wie (app) wirken nicht auf die URL,
@@ -69,7 +70,14 @@ export async function updateSession(request: NextRequest) {
 
   // Angemeldet keine Anmelde- oder Registrierseite: gleich zum Ziel bzw. in
   // den Arbeitsbereich. Die eben aufgefrischten Sitzungs-Cookies gehen mit.
-  const weiter = user ? angemeldetWeiter(request.nextUrl.pathname, request.nextUrl.searchParams) : null;
+  // Ohne Zustimmung zu den Nutzungsbedingungen zuerst dorthin. Nur beim
+  // Öffnen (GET): Eine Aktion aus einer schon offenen Seite läuft zu Ende.
+  const pfad = request.nextUrl.pathname;
+  const weiter = !user
+    ? null
+    : request.method === "GET" && brauchtZustimmung(pfad) && !hatNutzungZugestimmt(user)
+      ? zustimmungAdresse(pfad, request.nextUrl.search)
+      : angemeldetWeiter(pfad, request.nextUrl.searchParams);
   if (weiter) {
     const umleitung = NextResponse.redirect(new URL(weiter, request.url));
     for (const c of response.cookies.getAll()) umleitung.cookies.set(c);

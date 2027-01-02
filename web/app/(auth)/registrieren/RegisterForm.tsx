@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { MailCheck, UserPlus } from "lucide-react";
 import { TextField, PasswordField, Button } from "@/components/ui";
+import { NutzungHaken } from "@/components/konto/NutzungHaken";
 import { register, type AuthState } from "@/lib/actions/auth";
 
 const initial: AuthState = { status: "idle" };
@@ -35,7 +36,7 @@ export function RegisterForm() {
     );
   }
 
-  const isError = state.status === "error";
+  const isError = state.status === "error" && state.feld !== "nutzung";
   return (
     <form noValidate action={formAction} className="flex flex-col gap-5">
       <TextField
@@ -64,6 +65,7 @@ export function RegisterForm() {
         minLength={8}
         error={isError}
       />
+      <NutzungHaken fehler={state.feld === "nutzung" ? state.message : undefined} />
       <SubmitButton />
     </form>
   );
