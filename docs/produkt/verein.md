@@ -85,10 +85,8 @@ Vereinbarung zur Auftragsbearbeitung. Lade die Seite neu, lies sie und stimme ih
 festgehaltene Zustimmung verschwindet mit dem Verein; löscht die Person, die zugestimmt hat, ihr
 Konto, bleiben Fassung und Zeitpunkt beim Verein, ohne die Person.
 
-Die Vereinbarung ist wie Impressum und Datenschutzerklärung ein Entwurf: Ihre Seite trägt oben
-„Entwurf – rechtlich noch nicht geprüft.", nennt Stand und Fassung, und Angaben in eckigen
-Klammern sind Platzhalter, etwa für die Schutzmassnahmen; farbig hinterlegt sind sie alle, auch
-die Trägerschaft von KiFu, die noch gegründet wird. Die Seite ist ohne Anmeldung
+Die Seite der Vereinbarung nennt oben Stand und Fassung, darunter die Schutzmassnahmen; als
+Betreiberin steht dort die „Trägerschaft in Gründung". Die Seite ist ohne Anmeldung
 erreichbar; Suchmaschinen nehmen sie nicht auf.
 
 Nach dem Gründen steht man im Bereich „Verein" eines Vereins ohne Teams und ohne Spieler:innen.
@@ -461,8 +459,7 @@ die Vereinsliste mit Namen, Jahrgang und Teams aller Spieler:innen des Vereins; 
 sich das nicht. Ob die gründende Person für den Verein handeln darf, prüft niemand, und gespeichert
 wird diese Bestätigung nicht.
 
-Die Vereinbarung zur Auftragsbearbeitung ist ein Entwurf, den die Rechtsberatung noch nicht geprüft
-hat, mit Platzhaltern für Trägerschaft und Schutzmassnahmen. Zugestimmt wird nur beim
+Die Vereinbarung zur Auftragsbearbeitung ist rechtlich noch nicht geprüft. Zugestimmt wird nur beim
 Gründen: Vereine von vor Release 1.53.0 haben keine festgehaltene Zustimmung, und weder sie noch
 ein Verein nach einer neuen Fassung können über die Anwendung (erneut) zustimmen. Welche Person
 zugestimmt hat, zeigt die Anwendung nicht an, und frühere Fassungen der Vereinbarung lassen sich

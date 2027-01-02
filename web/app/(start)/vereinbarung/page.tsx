@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { KontaktAdresse, Platzhalter, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
+import { KontaktAdresse, RechtsAbschnitt, RechtsSeite, TextLink } from "@/components/start/RechtsSeite";
 import { BENACHRICHTIGUNG_TAGE } from "@/lib/benachrichtigung";
 import { DATENSCHUTZ_PFAD, IMPRESSUM_PFAD, NUTZUNG_PFAD, NUTZUNG_TITEL, TRAEGERSCHAFT, VEREINBARUNG_FASSUNG, VEREINBARUNG_PFAD, VEREINBARUNG_TITEL } from "@/lib/rechtliches";
 
-/* Vereinbarung zur Auftragsbearbeitung (#675 AK 1, 3). ENTWURF wie Impressum
-   und Datenschutz (Entscheid 5): aus dem Ist-Zustand (docs/produkt/,
-   Datenschutzerklärung) abgeleitet, die Rechtsberatung prüft den Text vor
-   Produktion. Die Seite zeigt immer die geltende Fassung
+/* Vereinbarung zur Auftragsbearbeitung (#675 AK 1, 3). Aus dem Ist-Zustand
+   (docs/produkt/, Datenschutzerklärung) abgeleitet (Entscheid 5). Die Seite zeigt immer die geltende Fassung
    (VEREINBARUNG_FASSUNG, SQL-Zwilling `vereinbarung_fassung()`); ihr stimmt
    zu, wer einen Verein gründet. Ohne Anmeldung erreichbar, damit sie auch vor
    dem Gründen und ausserhalb von KiFu lesbar ist; Suchmaschinen sperrt
@@ -23,7 +21,7 @@ export default function VereinbarungSeite() {
       <RechtsAbschnitt titel="Wer sie miteinander abschliesst">
         <p>
           Diese Vereinbarung gilt zwischen dem Verein, der KiFu nutzt (Verantwortlicher), und der{" "}
-          <Platzhalter>{TRAEGERSCHAFT}</Platzhalter>, die KiFu betreibt (Auftragsbearbeiterin, siehe{" "}
+          {TRAEGERSCHAFT}, die KiFu betreibt (Auftragsbearbeiterin, siehe{" "}
           <TextLink href={IMPRESSUM_PFAD}>Impressum</TextLink>). Wer einen Verein in KiFu gründet, stimmt ihr für
           den Verein zu und bestätigt, für ihn handeln zu dürfen.
         </p>
@@ -98,8 +96,9 @@ export default function VereinbarungSeite() {
             Fehlerbehebung nötig ist.
           </li>
           <li>
-            KiFu schützt die Daten mit angemessenen technischen und organisatorischen Massnahmen{" "}
-            <Platzhalter>[Massnahmen ergänzen]</Platzhalter>.
+            KiFu schützt die Daten mit angemessenen technischen und organisatorischen Massnahmen: verschlüsselte
+            Übertragung, Passwörter nur als Prüfwert, Zugriffsregeln je Team und Verein in der Datenbank, Zugangsdaten
+            zur Datenbank nur auf dem Server und private Links, die sich erneuern lassen.
           </li>
           <li>
             KiFu meldet dem Verein eine Verletzung der Datensicherheit, die seine Daten betrifft, so rasch wie
